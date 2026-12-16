@@ -1,0 +1,183 @@
+# NLP_Lab — Patch Roadmap
+
+Approved December 16, 2026. Independent repository; current-work priority within the PAH ecosystem. This repository roadmap implements the NLP direction in the Universal Roadmap, not a replacement for it. Computation Lab is the shared composition of scientific applications, not an additional NLP engine. The separate Code Analyzer/ATLAS sprint collection, suspended Unified Analysis and deferred PAH setup repairs are outside this scope.
+
+## Standing requirements
+
+- PAH_Shared owns canonical reusable objects; NLP_Lab owns NLP-specific scientific functionality. PAH consumes shared objects and manages application lifecycle. Reuse compatible ML_Lab algorithms; do not create a circular required GUI dependency.
+- Native standalone operation is required. Future HML and LLM_Lab are optional; missing shared or provider functionality must be diagnosed rather than silently substituted. Audit actual interfaces before claiming compatibility or implementing adapters.
+- Preserve original text, stable record/column identities, source revision, character spans, transformation provenance and explicit missing/empty/failed/ambiguous states. Rejoin by stable identities, never row position alone. Preserve selection and column ordering in explicitly materialized artifacts; represent one-to-many action records separately.
+- Support all current research aims: recurring terminology, semantic grouping, attribute extraction, quantitative predictors, and relationships with associated variables. Procedural data can contain multiple actions with inconsistent punctuation, delimiters, clauses and ordering. Never assume every comma splits an action or that mention order proves execution order. Retain repeated, conditional, attempted, planned, negated and unsuccessful actions; permit human review and user-defined/empirically derived taxonomies.
+- No arbitrary dataset, vocabulary, record or sequence ceilings. Use sparse/file-backed/chunked representations where warranted; retain integrity and resource diagnostics. No silent truncation or automatic backend fallback.
+- Non-destructive exploration, explicit artifact materialization; reproducible transformations, leakage prevention and appropriate scientific validation. Distinguish deterministic matches, predictions and unverified model interpretations; association is not causality.
+- Local/private operation by default. No unauthorized external communication, acquisition, installation, hardware discovery or benchmarking. Optional providers and CPU/GPU choices require explicit configuration; preserve CPU-only operation. No external services required by the foundation.
+- Every patch includes targeted tests and updates the progress ledger; distinguish implementation delivered, local validation, actual installation and live/scientific acceptance. Documentation is maintained at repository root; no licensing decision is introduced here.
+
+The following 127 patch identifiers preserve the approved phase order (the earlier summary count of 122 was an arithmetic error). Testing, interoperability contracts and evaluation begin at foundation, rather than waiting for the closing phases. Consolidation requires explicit mapping of every covered patch ID and acceptance criterion; it must not drop scope. Prioritize the first complete text-column and procedural-feature round trip without requiring completion of unrelated future applications or deferred PAH infrastructure.
+
+## Phase 0 — Foundation and architecture
+
+- [x] **NLP-00A** — Repository initialization, package structure, Git exclusions, roadmap and progress ledger
+- [ ] **NLP-00B** — Existing ecosystem capability audit and scientific functionality ownership
+- [ ] **NLP-00C** — Shared data, artifact and provider contracts
+- [ ] **NLP-00D** — Native application interface foundation using PAH_Shared objects
+- [ ] **NLP-00E** — Local execution, dependency management and external communication restrictions
+
+## Phase 1 — Data ingestion and corpus management
+
+- [ ] **NLP-01A** — Canonical text and corpus objects
+- [ ] **NLP-01B** — CSV, TSV, JSON, plain-text and compatible matrix ingestion
+- [ ] **NLP-01C** — PAH_Shared matrix integration and text-column selection
+- [ ] **NLP-01D** — ML_Lab data import and explicit artifact transfer
+- [ ] **NLP-01E** — Document grouping, record identities and associated metadata
+- [ ] **NLP-01F** — Corpus inspection, text profiling and missing-value analysis
+- [ ] **NLP-01G** — Non-destructive corpus manipulation and export
+- [ ] **NLP-01H** — Initial standalone data and corpus workbench
+
+## Phase 2 — Text preprocessing and segmentation
+
+- [ ] **NLP-02A** — Configurable text cleaning and normalization
+- [ ] **NLP-02B** — Word, sentence and paragraph tokenization
+- [ ] **NLP-02C** — Configurable delimiter and regular-expression segmentation
+- [ ] **NLP-02D** — Linguistic clause and action-boundary segmentation
+- [ ] **NLP-02E** — Context-sensitive segmentation of irregularly formatted descriptions
+- [ ] **NLP-02F** — Stemming, lemmatization and stop-word management
+- [ ] **NLP-02G** — Custom terminology, abbreviations and domain dictionaries
+- [ ] **NLP-02H** — Segmentation inspection, manual correction and batch review
+- [ ] **NLP-02I** — Reusable preprocessing pipelines and transformation provenance
+
+## Phase 3 — Text statistics and numerical representations
+
+- [ ] **NLP-03A** — Descriptive text statistics and lexical profiling
+- [ ] **NLP-03B** — Vocabulary construction and frequency analysis
+- [ ] **NLP-03C** — Word and character n-gram extraction
+- [ ] **NLP-03D** — Bag-of-words and count vectorization
+- [ ] **NLP-03E** — TF-IDF vectorization
+- [ ] **NLP-03F** — Sparse and dense representation contracts
+- [ ] **NLP-03G** — Fitted vocabulary persistence and reusable transformations
+- [ ] **NLP-03H** — Local word, sentence and document embedding providers
+- [ ] **NLP-03I** — Representation inspection and comparative visualization
+- [ ] **NLP-03J** — Export and reintegration of derived features into ML_Lab
+
+## Phase 4 — Linguistic analysis
+
+- [ ] **NLP-04A** — Replaceable linguistic analysis provider contracts
+- [ ] **NLP-04B** — Part-of-speech tagging
+- [ ] **NLP-04C** — Grammatical dependency parsing
+- [ ] **NLP-04D** — Phrase and syntactic structure extraction
+- [ ] **NLP-04E** — Named entity recognition
+- [ ] **NLP-04F** — Custom domain-specific entity recognition
+- [ ] **NLP-04G** — Negation, modality, conditional and contextual expression detection
+- [ ] **NLP-04H** — Linguistic structure visualization using PAH_Shared
+- [ ] **NLP-04I** — Source-span synchronization and linguistic annotation review
+
+## Phase 5 — Procedural analysis and information extraction
+
+Primary current-research milestone.
+
+- [ ] **NLP-07A** — Canonical action and procedural representation contracts
+- [ ] **NLP-07B** — Action extraction from inconsistently delimited text
+- [ ] **NLP-07C** — Action-object-target relationship extraction
+- [ ] **NLP-07D** — Parameter, quantity, condition and outcome extraction
+- [ ] **NLP-07E** — Distinction between performed, attempted, planned, negated and unsuccessful actions
+- [ ] **NLP-07F** — Action terminology normalization
+- [ ] **NLP-07G** — Semantic candidate grouping of equivalent actions
+- [ ] **NLP-07H** — User-defined and empirically discovered action taxonomies
+- [ ] **NLP-07I** — Hierarchical action vocabulary management
+- [ ] **NLP-07J** — Manual merging, splitting and correction of extracted actions
+- [ ] **NLP-07K** — Batch extraction review and reusable correction rules
+- [ ] **NLP-07L** — Recorded action ordering and sequence reconstruction
+- [ ] **NLP-07M** — Conditional, repeated, unordered and ambiguous procedural structures
+- [ ] **NLP-07N** — Action presence and frequency matrix generation
+- [ ] **NLP-07O** — Action parameter and linked relational artifact generation
+- [ ] **NLP-07P** — Procedural feature integration into ML_Lab
+- [ ] **NLP-07Q** — Complete procedural analysis workbench
+
+## Phase 6 — Similarity and semantic analysis
+
+- [ ] **NLP-08A** — Lexical similarity and string-distance methods
+- [ ] **NLP-08B** — Vector-based document similarity
+- [ ] **NLP-08C** — Semantic similarity using local embedding providers
+- [ ] **NLP-08D** — Action similarity and terminology equivalence analysis
+- [ ] **NLP-08E** — Ordered and unordered procedure similarity
+- [ ] **NLP-08F** — Sequence alignment and procedural distance metrics
+- [ ] **NLP-08G** — Similarity matrices and relationship networks
+- [ ] **NLP-08H** — Semantic search and similar-record retrieval
+- [ ] **NLP-08I** — Duplicate and near-duplicate text detection
+- [ ] **NLP-08J** — Comparative semantic analysis workbench
+
+## Phase 7 — Unsupervised analysis and procedural pattern discovery
+
+- [ ] **NLP-06A** — ML_Lab clustering algorithm interoperability
+- [ ] **NLP-06B** — Document and description clustering
+- [ ] **NLP-06C** — Action and procedure clustering
+- [ ] **NLP-06D** — Hierarchical text and procedure clustering
+- [ ] **NLP-06E** — Conventional statistical topic modeling
+- [ ] **NLP-06F** — Embedding-based topic discovery
+- [ ] **NLP-06G** — Topic interpretation and vocabulary inspection
+- [ ] **NLP-06H** — Frequent action combinations and co-occurrence analysis
+- [ ] **NLP-06I** — Frequent sequential pattern discovery
+- [ ] **NLP-06J** — Action transition matrices and networks
+- [ ] **NLP-06K** — Conditional transition probabilities
+- [ ] **NLP-06L** — Procedural variants and process discovery
+- [ ] **NLP-06M** — Unusual text and procedure identification
+- [ ] **NLP-06N** — Unsupervised analysis visualization and export
+
+## Phase 8 — Supervised modeling
+
+- [ ] **NLP-05A** — Annotation and classification-target management
+- [ ] **NLP-05B** — ML_Lab supervised-learning interoperability
+- [ ] **NLP-05C** — Conventional text classification
+- [ ] **NLP-05D** — Multiclass, multilabel and hierarchical classification
+- [ ] **NLP-05E** — Sentiment and contextual classification
+- [ ] **NLP-05F** — Action and procedure classification
+- [ ] **NLP-05G** — Combined textual and non-textual predictor matrices
+- [ ] **NLP-05H** — Relationships between extracted actions, procedures and associated dataset variables
+- [ ] **NLP-05I** — Outcome and duration modeling using combined features
+- [ ] **NLP-05J** — Prediction interpretation and source-text attribution
+- [ ] **NLP-05K** — Classification and predictive-modeling workbench
+
+## Phase 9 — Local models and optional providers
+
+- [ ] **NLP-10A** — Optional pretrained model registry and provider discovery
+- [ ] **NLP-10B** — Local model artifact import and validation
+- [ ] **NLP-10C** — Configurable tokenizer and embedding backends
+- [ ] **NLP-10D** — Optional local LLM inference adapter
+- [ ] **NLP-10E** — Model-assisted structured information extraction
+- [ ] **NLP-10F** — Model-assisted procedural decomposition and normalization
+- [ ] **NLP-10G** — Structured output validation and malformed-response handling
+- [ ] **NLP-10H** — Deterministic, statistical and language-model pipeline composition
+- [ ] **NLP-10I** — Optional CPU/GPU execution and resource configuration
+- [ ] **NLP-10J** — Future LLM_Lab and HML interoperability contracts
+
+## Phase 10 — Experimental evaluation and scientific validation
+
+- [ ] **NLP-09A** — Reproducible experiment configuration
+- [ ] **NLP-09B** — Reference annotations and ground-truth dataset management
+- [ ] **NLP-09C** — Segmentation accuracy evaluation
+- [ ] **NLP-09D** — Entity and action extraction evaluation
+- [ ] **NLP-09E** — Normalization and semantic equivalence evaluation
+- [ ] **NLP-09F** — Procedure reconstruction and sequence evaluation
+- [ ] **NLP-09G** — Classification and clustering evaluation through ML_Lab
+- [ ] **NLP-09H** — Comparative preprocessing and representation experiments
+- [ ] **NLP-09I** — Conventional NLP versus neural and LLM-based method comparisons
+- [ ] **NLP-09J** — Training/test separation and data leakage prevention
+- [ ] **NLP-09K** — Computational performance and resource benchmarking
+- [ ] **NLP-09L** — Experiment comparison, persistence and reproducible exports
+
+## Phase 11 — Computation Lab integration and acceptance
+
+- [ ] **NLP-11A** — Native application registration and capability descriptors
+- [ ] **NLP-11B** — PAH_Shared Lab Workflow Rail compatibility
+- [ ] **NLP-11C** — Computation Lab configuration integration
+- [ ] **NLP-11D** — Bidirectional ML_Lab artifact interoperability
+- [ ] **NLP-11E** — Shared project, dataset and scientific context integration
+- [ ] **NLP-11F** — Standalone and hosted application parity
+- [ ] **NLP-11G** — Independent instances and workspace isolation
+- [ ] **NLP-11H** — Large-corpus processing, chunking and resource optimization
+- [ ] **NLP-11I** — Offline execution and optional dependency isolation acceptance
+- [ ] **NLP-11J** — Complete end-to-end procedural analysis acceptance
+- [ ] **NLP-11K** — Root-level README, USER_MANUAL and INSTALL documentation
+- [ ] **NLP-11L** — Release readiness and final regression validation
+
+Checked entries denote delivered implementation, not user-machine acceptance. See the progress ledger for evidence and limitations.

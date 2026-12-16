@@ -1,0 +1,40 @@
+# Python environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+# Build and local tooling
+build/
+dist/
+.idea/
+.vscode/
+*.swp
+# Local credentials and runtime configuration
+.env
+.env.*
+!.env.example
+# Generated analysis and application state (not source fixtures)
+/analysis/
+/nlp_lab_results/
+/results/
+/exports/
+/logs/
+/cache/
+/.cache/
+/runtime/
+/tmp/
+/models/
+*.log
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
