@@ -10,3 +10,14 @@
 - Local tests: source import, clean working-directory import, and development records. Clean Git patch replay and whitespace check required for delivery.
 - No NLP algorithms, provider backends, graphical interface, PAH registration, cross-module compatibility, or scientific validation claimed. No changes to other repositories. No network acquisition or installation of dependencies.
 - Next: **NLP-00B** — audit actual PAH_Shared and ML_Lab capabilities and establish ownership/reuse boundaries. Obtain or reuse current source evidence when necessary; do not invent existing contracts. All remaining 126 patch IDs are pending.
+
+## December 16, 2026 — NLP-00B (revised replacement)
+
+**Status:** Actual standalone source audit and ownership design delivered; targeted source matrix interoperability tests passed. NLP adapters, installed compatibility and live interoperability remain open.
+
+- Baseline: clean replay of NLP-00A against an empty Git repository; revised NLP-00B replaces the earlier provisional audit, not a new sprint. User's actual NLP_Lab checkout not inspected.
+- Audited supplied ML_Lab 0.32.0 (`ML_Lab-main(13).zip`), PAH_Shared 0.4.1 (`PAH_Shared-main(7).zip`) and earlier PAH source for the existing sidebar. Exact source archive hashes, verified API inventory and boundaries recorded in `NLP_LAB_CAPABILITY_AUDIT.md`.
+- Confirmed explicit Shared matrix exchange, ML_Lab owner finalization and portable table+sidecar reopening. Owner finalization currently requires all source rows. External NLP feature joining/publication is not established by native registration; preserve revision binding, row IDs, metadata and missingness. No general sparse support or fold-local text pipeline compatibility assumed.
+- Verified shared graph/table/matrix assets and runtime policy API. Generalized Lab Workflow Rail remains an existing LCF migration, not an NLP implementation responsibility. No PAH setup work, Code Analyzer/ATLAS work or other repository changes.
+- Existing targeted source tests: 34 passed, 1 browser test deselected. No dependency installation or external communication. No NLP runtime interoperability, model or provider validation claimed. Documentation consistency tests accompany this design-only patch; package version remains 0.0.1.
+- Next: **NLP-00C** — define NLP-specific data/artifact/provider contracts against verified Shared boundaries. 125 patch IDs remain pending; installed compatibility and actual user checkout acceptance remain open.

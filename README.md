@@ -4,7 +4,7 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Current status:** NLP-00A foundation only. No analytical engines, graphical interface, provider integrations, or cross-application transfers are implemented yet.
+**Current status:** NLP-00A foundation and NLP-00B source-backed ownership audit (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). No analytical engines, graphical interface, provider integrations, or cross-application transfers are implemented yet.
 
 ## Development direction
 
@@ -15,6 +15,8 @@ Local-first scientific natural-language and procedural analysis. NLP_Lab is an i
 - Keep external communication, model acquisition and dependency installation explicit and authorized. Importing this package initiates no network operations, system discovery or analysis.
 
 See [NLP_LAB_ROADMAP.md](NLP_LAB_ROADMAP.md) for the approved patch progression and [NLP_LAB_PROGRESS.md](NLP_LAB_PROGRESS.md) for delivery and acceptance status.
+
+See [NLP_LAB_CAPABILITY_AUDIT.md](NLP_LAB_CAPABILITY_AUDIT.md) for verified reuse candidates, source limitations and integration gates.
 
 ## Foundation validation
 
