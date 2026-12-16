@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NLP_Lab</title>
+  <link rel="stylesheet" href="static/app.css">
+  <script type="module" src="static/app.mjs"></script>
+</head>
+<body>
+  <header class="app-header"><h1>NLP_Lab</h1><span id="app-version">Native scientific workspace</span></header>
+  <p id="startup-status" role="status">Checking local shared components…</p>
+  <noscript>JavaScript is required to display the local shared workbench components.</noscript>
+  <main id="workspace" class="lab-mode hidden" hidden>
+    <aside id="workbench-rail"></aside>
+    <section class="workbench" aria-labelledby="workbench-title">
+      <p class="context" id="dataset-context">No dataset loaded</p>
+      <h2 id="workbench-title"></h2>
+      <p id="workbench-description"></p>
+      <p id="workbench-status" class="notice"></p>
+      <section aria-labelledby="inventory-title"><h3 id="inventory-title">Workbench inventory</h3>
+        <p>Planning metadata only. These entries are not executable analytical operations.</p>
+        <div id="inventory"></div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

@@ -4,7 +4,7 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). No analytical engines, graphical interface, provider execution or complete cross-application transfers are implemented yet.
+**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. No analytical engines, provider execution or complete cross-application transfers are implemented yet.
 
 ## Development direction
 
@@ -22,7 +22,7 @@ See [NLP_LAB_CONTRACTS.md](NLP_LAB_CONTRACTS.md) for the source selection, prove
 
 ## Foundation validation
 
-Python 3.10 or newer. No runtime third-party dependencies are required by this foundation.
+Python 3.10 or newer. No runtime third-party dependencies are required by the core foundation. The native UI uses the local PAH_Shared assets described below.
 
 From the repository root on Linux:
 
@@ -37,4 +37,12 @@ PIP_NO_INDEX=1 python -m pip install --no-build-isolation --no-deps -e .
 python -c 'import nlp_lab; print(nlp_lab.__version__)'
 ```
 
-No application launch command exists at this stage. Do not interpret a successful package import as a working NLP application.
+## Native shell (NLP-00D)
+
+The shell requires the actual local PAH_Shared LCF-01 assets (0.4.2 or compatible successor). Apply LCF-01 to the supplied Shared checkout first. Use the already-installed Shared distribution in the active environment or explicitly select its local source, e.g.:
+
+```bash
+PYTHONPATH="src:/path/to/PAH_Shared/src" python -m nlp_lab --port 0
+```
+
+Open the printed loopback URL. The shell binds only to `127.0.0.1`; port 0 selects an available port. Ctrl+C stops it. `/health` reports shell asset readiness separately from analytical readiness, which is false at this stage. The optional `ui` extra declares the Shared dependency for packaging; no automatic installation or download is performed by the application. Without the required assets, the page reports a diagnostic rather than rendering an independent replacement rail. Workbench selections are navigation only, not completed stages or executable operations. No dataset is opened or modified. Hosted PAH registration, scientific workflows, and broader execution policy enforcement remain pending.

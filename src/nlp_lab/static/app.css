@@ -1,0 +1,14 @@
+/* NLP-owned content styling; shared layout, rail and table rules come from PAH_Shared. */
+:root { color-scheme: light; --pah-page: #f4f6f8; --pah-surface: #fff; --pah-text: #203747; --pah-muted: #526575; font: 15px system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--pah-text); background: var(--pah-page); }
+[hidden] { display: none !important; }
+.app-header { background: #18334a; color: white; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1.2rem; }
+h1 { font-size: 1.2rem; margin: 0; }
+#startup-status { padding: .75rem 1.2rem; margin: 0; }
+#workspace { --lab-layout-height: calc(100dvh - 53px); }
+.workbench { min-width: 0; overflow: auto; padding: 1.5rem; }
+.context { color: var(--pah-muted); font-size: .9rem; }
+.notice { border-left: 3px solid #18739e; background: white; padding: .8rem; }
+#inventory { min-width: 0; }
+@media(max-width: 820px) { .workbench { padding: 1rem; } }

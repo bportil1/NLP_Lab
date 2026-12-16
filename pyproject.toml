@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nlp-lab"
-version = "0.0.1"
+version = "0.0.2"
 description = "Local-first scientific natural language and procedural analysis"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -14,3 +14,9 @@ dependencies = []
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["nlp_lab*"]
+
+[project.optional-dependencies]
+ui = ["pah-shared>=0.4.2,<0.5"]
+
+[tool.setuptools.package-data]
+nlp_lab = ["static/*.html", "static/*.mjs", "static/*.css"]
