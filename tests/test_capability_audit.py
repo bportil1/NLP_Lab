@@ -24,6 +24,6 @@ class CapabilityAuditTests(unittest.TestCase):
         roadmap = (ROOT / 'NLP_LAB_ROADMAP.md').read_text(encoding='utf-8')
         ledger = (ROOT / 'NLP_LAB_PROGRESS.md').read_text(encoding='utf-8')
         self.assertIn('- [x] **NLP-00B**', roadmap)
-        self.assertIn('- [ ] **NLP-00C**', roadmap)
+        self.assertIn('- [x] **NLP-00C**', roadmap)
         self.assertEqual(len(re.findall(r'^- \[[ x]\] \*\*NLP-', roadmap, re.M)), 127)
         self.assertIn('live interoperability remain open', ledger)

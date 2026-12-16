@@ -21,3 +21,13 @@
 - Verified shared graph/table/matrix assets and runtime policy API. Generalized Lab Workflow Rail remains an existing LCF migration, not an NLP implementation responsibility. No PAH setup work, Code Analyzer/ATLAS work or other repository changes.
 - Existing targeted source tests: 34 passed, 1 browser test deselected. No dependency installation or external communication. No NLP runtime interoperability, model or provider validation claimed. Documentation consistency tests accompany this design-only patch; package version remains 0.0.1.
 - Next: **NLP-00C** — define NLP-specific data/artifact/provider contracts against verified Shared boundaries. 125 patch IDs remain pending; installed compatibility and actual user checkout acceptance remain open.
+
+## December 16, 2026 — NLP-00C
+
+**Status:** Initial NLP-specific boundary contracts delivered and locally source-tested. User checkout application and live acceptance remain unverified.
+
+- Reconstructed baseline: empty repository plus NLP-00A and revised replacement NLP-00B; original provisional NLP-00B excluded. Reused actual supplied ML_Lab 0.32.0 and PAH_Shared 0.4.1 source archives.
+- Added versioned source/selection pins, stable text-cell references, Unicode source spans, result states, provider capability descriptors, method provenance and NLP result descriptors. Existing Shared validation and schema APIs are reused lazily. No generic matrix engine, alternate exchange format, installation, network operation or external provider implementation.
+- Shared export binding validates metadata and checksum only, not complete CSV/TSV content or source authority. Full decoding, corpus construction, scientific payload validation, runtime policy enforcement and reverse feature joining remain pending at their existing gates. `NLP_LAB_CONTRACTS.md` records contracts and limits.
+- Standalone tests: 12 passed, 4 optional source tests skipped. Both supplied sources on `PYTHONPATH`: 15 passed, 1 intentionally skipped (missing-Shared branch covered separately). Actual owner export test explicitly selects `header_mode='present'` for its small all-text fixture; no changes to ML_Lab header handling. No dependency installation. Package version remains 0.0.1.
+- Next: **NLP-00D** — native interface foundation using PAH_Shared objects. 124 patch IDs remain pending. No PAH setup work, Code Analysis Lab or ATLAS work, and no other repository changes.

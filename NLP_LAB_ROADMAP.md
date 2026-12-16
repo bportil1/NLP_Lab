@@ -19,7 +19,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 
 - [x] **NLP-00A** — Repository initialization, package structure, Git exclusions, roadmap and progress ledger
 - [x] **NLP-00B** — Existing ecosystem capability audit and scientific functionality ownership (actual ML_Lab 0.32.0 / PAH_Shared 0.4.1 snapshots audited; targeted matrix tests passed; installed interoperability remains open; see [capability audit](NLP_LAB_CAPABILITY_AUDIT.md))
-- [ ] **NLP-00C** — Shared data, artifact and provider contracts
+- [x] **NLP-00C** — Shared data, artifact and provider contracts (NLP-specific boundary implementation; full decoding, corpus and runtime integration pending)
 - [ ] **NLP-00D** — Native application interface foundation using PAH_Shared objects
 - [ ] **NLP-00E** — Local execution, dependency management and external communication restrictions
 
