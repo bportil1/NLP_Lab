@@ -4,7 +4,7 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. No analytical engines, provider execution or complete cross-application transfers are implemented yet.
+**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. No analytical engines, provider backends or complete cross-application transfers are implemented yet.
 
 ## Development direction
 
@@ -45,4 +45,18 @@ The shell requires the actual local PAH_Shared LCF-01 assets (0.4.2 or compatibl
 PYTHONPATH="src:/path/to/PAH_Shared/src" python -m nlp_lab --port 0
 ```
 
-Open the printed loopback URL. The shell binds only to `127.0.0.1`; port 0 selects an available port. Ctrl+C stops it. `/health` reports shell asset readiness separately from analytical readiness, which is false at this stage. The optional `ui` extra declares the Shared dependency for packaging; no automatic installation or download is performed by the application. Without the required assets, the page reports a diagnostic rather than rendering an independent replacement rail. Workbench selections are navigation only, not completed stages or executable operations. No dataset is opened or modified. Hosted PAH registration, scientific workflows, and broader execution policy enforcement remain pending.
+Open the printed loopback URL. The shell binds only to `127.0.0.1`; port 0 selects an available port. Ctrl+C stops it. `/health` reports shell asset readiness separately from analytical readiness, which is false at this stage. The optional `ui` extra declares the Shared dependency for packaging; no automatic installation or download is performed by the application. Without the required assets, the page reports a diagnostic rather than rendering an independent replacement rail. Workbench selections are navigation only, not completed stages or executable operations. No dataset is opened or modified. Hosted PAH registration, scientific workflows and actual provider-specific enforcement remain pending.
+
+## Local runtime and dependency diagnostics (NLP-00E)
+
+Inspect the actual executing package paths, source versions, installed distribution metadata, Shared asset compatibility and inherited communication policy without starting a server:
+
+```bash
+PYTHONPATH=src python -m nlp_lab --check
+```
+
+The command exits nonzero when the required stable Shared 0.4.2–0.4.x UI or policy contract is unavailable, or when loaded and installed package versions disagree. Source-only operation with no distribution metadata is supported. A successful check is not scientific readiness, permission to communicate, or proof that two equal-version source trees are identical. Prerelease/nonstandard Shared versions need compatibility review. No automatic dependency resolution, installation or acquisition is attempted. Use the explicit local editable installation command above if needed; install Shared from its patched local checkout in the same environment.
+
+The read-only `/health` and `/api/shell` responses expose current external-policy status; the shell displays it on startup. Reopening/reloading the page refreshes the displayed status. There is no module-specific network toggle. In managed mode, PAH's existing policy binding and inherited offline flags govern; standalone defaults to deny. Missing or incompatible Shared policy fails closed for external operations. Local provider paths do not require network permission.
+
+Future provider adapters must use `require_local_provider` before local-only operations, `require_external_provider` immediately before every external service request, and `require_external_acquisition` separately before model/dependency downloads. Standalone external permission must be explicitly supplied by the owner to an operation (no CLI or web switch added here); it cannot override managed restrictions. These checks reuse Shared's live policy and are not reusable authorization tokens. No external backend or downloader exists yet. Third-party code is not sandboxed by this API: future adapters must enforce offline options and prohibit implicit model acquisition, remote fallback and unsolicited transfers, including retries and redirects. No OS isolation or hardware discovery is performed.

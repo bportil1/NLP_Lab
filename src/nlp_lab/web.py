@@ -7,6 +7,7 @@ import json
 from urllib.parse import urlsplit
 
 from . import __version__
+from .runtime import policy_status, shared_ui_compatible
 
 # Domain configuration, not a reusable navigation implementation.
 WORKBENCHES = (
@@ -38,8 +39,9 @@ def shared_readiness() -> dict:
                     missing.append(name)
             except (ValueError, OSError, AttributeError):
                 missing.append(name)
-        return {'ready': not missing, 'version': version, 'missing': missing,
-                'message': ('Shared assets available' if not missing else
+        compatible = shared_ui_compatible(version)
+        return {'ready': compatible and not missing, 'version': version, 'missing': missing,
+                'message': ('Shared assets available' if compatible and not missing else
                             'Install the local PAH_Shared checkout with LCF-01 (0.4.2) or a compatible successor.')}
     except (ImportError, AttributeError) as exc:
         return {'ready': False, 'version': None, 'missing': list(SHARED_ASSETS),
@@ -48,7 +50,7 @@ def shared_readiness() -> dict:
 
 def shell_state() -> dict:
     return {'application': 'NLP_Lab', 'version': __version__, 'shared': shared_readiness(),
-            'active_dataset': None, 'analysis_ready': False,
+            'active_dataset': None, 'analysis_ready': False, 'policy': policy_status(),
             'workbenches': [{'id': key, 'label': label, 'description': description,
                              'sprint': sprint, 'status': 'Planned'}
                             for key, label, description, sprint in WORKBENCHES]}
@@ -83,7 +85,8 @@ class ShellHandler(BaseHTTPRequestHandler):
         if path == '/health':
             shared = shared_readiness()
             self._json(200 if shared['ready'] else 503,
-                       {'shell_ready': shared['ready'], 'analysis_ready': False, 'shared': shared})
+                       {'shell_ready': shared['ready'], 'analysis_ready': False, 'shared': shared,
+                        'policy': policy_status()})
             return
         if path == '/':
             name = 'index.html'

@@ -17,6 +17,9 @@ async function stylesheet(path) {
 async function start() {
   const state = await getState();
   byId('app-version').textContent = `Native workspace · ${state.version}`;
+  byId('runtime-policy').textContent = state.policy.base_external_permitted
+    ? 'External communication permitted by current policy; no external providers are implemented.'
+    : 'External communication blocked. ' + state.policy.blockers.join(' ');
   if (!state.shared.ready) throw new Error(state.shared.message + ' Missing: ' + state.shared.missing.join(', '));
   await Promise.all([stylesheet('shared/lab_workflow_rail.css'), stylesheet('shared/table.css')]);
   const [{mountLabWorkflowRail}, {mountTable}] = await Promise.all([
