@@ -393,3 +393,12 @@ PYTHONPATH=src python -m nlp_lab --native-file /path/to/procedures.csv --native-
 ```
 
 For a Shared matrix export, use `--matrix /path/to/export.tsv --manifest /path/to/export.matrix.json` and apply a text-column layout in the Shared inspector. The native workbench then provides a paginated original-text inspection, exact corpus profile, literal substring filter (non-destructive), and explicit JSON export-bundle download. The browser never writes back to ML_Lab. This is an initial workbench: grouping controls, advanced filters, disk export and NLP algorithms remain future work.
+
+### Configurable text normalization (NLP-02A)
+
+```python
+from nlp_lab.normalization import NormalizationConfig, normalize_corpus
+view = normalize_corpus(corpus, NormalizationConfig(unicode_form='NFC', case='casefold', newline='lf'))
+```
+
+The default configuration is an identity transform. The result is a detached, provenance-pinned view; original source records, missing-value states and matrix bindings are unchanged. Unicode normalization and case folding can change character offsets, so source-span alignment is not inferred. No segmentation or persistent export is performed.

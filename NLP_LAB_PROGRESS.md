@@ -127,3 +127,9 @@
 - Non-destructive exact substring filter from immutable source, explicit JSON export bundle via browser; no disk writes or external communication.
 - Uses PAH_Shared rail and table primitives. No new generic matrix or workflow component.
 - Live browser and user installation acceptance pending. Grouping UI and advanced corpus filters deferred.
+
+## December 18, 2026 — NLP-01H / NLP-02A
+
+- NLP-01H: native Data & Corpus workbench delivered in previous patch, v0.0.11; live browser acceptance remains pending.
+- NLP-02A: configurable pure, deterministic Unicode normalization, case conversion, newline and whitespace handling, optional control removal and trimming. Default is lossless. Derived views preserve original record IDs, original missingness, source content SHA-256, revision-pinned corpus digest, configuration and result digest. No source writes, offset mapping, segmentation, dependency acquisition or automatic processing. v0.0.12.
+- Next NLP-02B: word, sentence and paragraph tokenization.
