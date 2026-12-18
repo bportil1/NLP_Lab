@@ -729,3 +729,48 @@ This patch offers a headless Python API. Graph visualization, manual review,
 trained model adapters, precision/recall validation and context-aware phrase
 structures remain future work. No external services, dependencies, file I/O
 or modifications to PAH/PAH_Shared/ML_Lab were added.
+
+### NLP-04D — Source-bound phrase and syntactic-structure candidates
+
+`nlp_lab.phrase_structures` offers an **explicit local, replaceable provider**
+under the NLP-04A `nlp-lab.phrase-extract@1` capability. Its bundled English
+baseline uses the NLP-04C dependency parser and produces candidate sentence
+(`S`), noun (`NP`), prepositional (`PP`) and verb (`VP`) phrases. The original
+UPOS token annotations and proposed dependency edges are retained alongside
+child-to-nearest-parent `member_of` relationships. The phrase span and its
+`head_token_id` are tied to the original source, including Unicode offsets.
+
+```python
+from nlp_lab.phrase_structures import (
+    LocalRulePhraseExtractor, extract_phrase_corpus, validate_phrase_result,
+)
+
+provider = LocalRulePhraseExtractor(
+    lexicon={'valve': 'NOUN', 'pressure': 'NOUN'},
+    action_verbs=['inspect', 'measure'],
+)
+artifact = extract_phrase_corpus(corpus, provider, settings={
+    'language': 'en', 'sentence_newlines': True,
+    'include_punctuation': True,
+})
+validate_phrase_result(artifact, corpus, expected_provider=provider.describe())
+# artifact['rows'][0]['annotations'] -> source-spanned UPOS tokens + S/NP/PP/VP
+# artifact['rows'][0]['relations']   -> dependency edges + member_of nesting
+```
+
+The validator requires exactly one sentence-root phrase, correctly nested
+non-crossing phrases, token-aligned boundaries, one nearest parent for each
+non-root phrase/token, one acyclic dependency head/root per source token, and
+matching source/model integrity digests. The algorithm is iterative and imposes
+no fixed corpus, phrase or sentence length limit. Caller-defined lexical and
+verb overrides change the pinned model identity. Missing/null records remain
+unprocessed; empty inputs return `no_match`. Unsupported languages are reported,
+not silently replaced with English.
+
+**Interpretation warning:** This is an offline *heuristic candidate chunker*,
+not a trained constituency parser, and its S/NP/PP/VP labels are not verified
+linguistic ground truth. Irregular procedural text may produce incomplete or
+incorrect phrase boundaries. It does not execute procedures. Source/graph UI,
+manual editing, trained providers and quantitative accuracy evaluation remain
+future work. No new dependencies, network calls or writes to corpus data are
+introduced; only NLP_Lab is modified.
