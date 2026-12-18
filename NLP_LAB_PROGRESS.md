@@ -133,3 +133,9 @@
 - NLP-01H: native Data & Corpus workbench delivered in previous patch, v0.0.11; live browser acceptance remains pending.
 - NLP-02A: configurable pure, deterministic Unicode normalization, case conversion, newline and whitespace handling, optional control removal and trimming. Default is lossless. Derived views preserve original record IDs, original missingness, source content SHA-256, revision-pinned corpus digest, configuration and result digest. No source writes, offset mapping, segmentation, dependency acquisition or automatic processing. v0.0.12.
 - Next NLP-02B: word, sentence and paragraph tokenization.
+
+## December 18, 2026 — NLP-02B
+
+- Implemented opt-in Unicode-aware word, heuristic sentence and blank-line paragraph tokenization with original codepoint offsets, exact text slices, and stable record IDs. Optional punctuation and sentence newline splitting. No action segmentation or normalized-offset alignment.
+- Non-destructive revision/configuration-pinned corpus views, original missingness preserved. Version 0.0.13; NLP_Lab only.
+- Next: NLP-02C configurable delimiter and regular-expression segmentation. Live browser acceptance remains pending.

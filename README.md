@@ -402,3 +402,15 @@ view = normalize_corpus(corpus, NormalizationConfig(unicode_form='NFC', case='ca
 ```
 
 The default configuration is an identity transform. The result is a detached, provenance-pinned view; original source records, missing-value states and matrix bindings are unchanged. Unicode normalization and case folding can change character offsets, so source-span alignment is not inferred. No segmentation or persistent export is performed.
+
+### NLP-02B: opt-in source-aligned tokenization
+
+`nlp_lab.tokenization` provides `TokenizationConfig`, `tokenize_text`, and
+`tokenize_corpus`. Choose `level="word"`, `"sentence"`, or `"paragraph"`.
+Each token contains the exact original text and Python Unicode codepoint
+`start`/`end` offsets (end exclusive). Word punctuation retention and newline
+sentence splitting are optional. Missing, null, and empty inputs return no tokens
+without losing their original states. Results pin corpus and configuration
+digests. This is heuristic tokenization, **not** action segmentation, language
+identification, or a promise of normalized-to-original offset alignment.
+No external model, network access, or file mutation is involved.
