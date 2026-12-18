@@ -191,3 +191,8 @@
 
 - Added immutable, deterministic corpus vocabulary with term and observed-record document frequencies, configurable casefold/punctuation, explicit minimum frequency filters, stable lexical/frequency ordering and provenance digests. Null/absent records excluded from observed-document denominator; empty/blank records included. No fitted vectorizer or remote dependencies.
 - NLP_Lab v0.0.22. Next NLP-03C word and character n-gram extraction. Native UI acceptance pending.
+
+## December 18, 2026 — NLP-03C
+
+- Added deterministic overlapping word and Unicode-codepoint character n-gram extraction with caller-selected inclusive n ranges, configurable case folding, punctuation and character whitespace policies. Every n-gram retains exact original-text spans, even when casefold changes the derived key length. Character n-grams with whitespace excluded do not bridge removed whitespace.
+- Added corpus-level term/document frequencies, explicit null-vs-empty coverage, stable ordering and SHA-256 provenance. No fitted feature matrix, external dependencies or source mutation. NLP_Lab v0.0.23. Next NLP-03D bag-of-words/count vectorization.

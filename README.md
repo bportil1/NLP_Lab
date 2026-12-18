@@ -503,3 +503,7 @@ for entry in result['terms']:
 ```
 
 This is an immutable, revision-pinned descriptive vocabulary, not a fitted vectorizer. Document frequency counts observed records (including empty records in the denominator), not inferred document groups. Filtering never modifies source records.
+
+### Word and character n-grams (NLP-03C)
+
+Use `nlp_lab.ngrams.extract_ngrams(text, NgramConfig(...))` for exact original-text spans, or `extract_corpus_ngrams(corpus, config)` for record-aligned n-grams and frequency summaries. `mode="word"` reuses the existing heuristic tokenizer; `mode="character"` operates on Unicode codepoints rather than grapheme clusters. Configurable `min_n` and `max_n` are inclusive. These are descriptive features, not a fitted vectorizer. Original corpus text is never modified.
