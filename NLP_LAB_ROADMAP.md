@@ -31,7 +31,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 - [x] **NLP-01D** — ML_Lab data import and explicit artifact transfer (actual local owner replay, pinned Shared envelope, explicit optional ML owner publication with lineage and portable reopening; reverse transfer/hosted session integration pending)
 - [x] **NLP-01E** — Document grouping, record identities and associated metadata (immutable ordered partitions, explicit typed associated column projection and caller-declared native context; source identities and text preserved; UI/persistence pending)
 - [x] **NLP-01F** — Corpus inspection, text profiling and missing-value analysis (headless exact-state and Unicode statistics, source/row/document and metadata coverage, revision-pinned paged inspection; UI pending)
-- [ ] **NLP-01G** — Non-destructive corpus manipulation and export
+- [x] **NLP-01G** — Non-destructive corpus manipulation and export (ordered source-bound native/matrix projections, literal and metadata filters, exact replay, JSON/CSV/TSV record bundles with provenance; UI and reverse ML feature transfer pending)
 - [ ] **NLP-01H** — Initial standalone data and corpus workbench
 
 ## Phase 2 — Text preprocessing and segmentation

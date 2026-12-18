@@ -1,6 +1,6 @@
 # NLP_Lab — Boundary Contracts (NLP-00C / NLP-01A–E)
 
-**Status:** Initial Python boundary contracts, source-tested against PAH_Shared 0.4.1/0.4.2 and ML_Lab 0.32.0. NLP-01A adds canonical text and corpus objects; NLP-01B adds local ingestion; NLP-01C adds an export-bound text-column selection workspace; NLP-01D adds explicit forward transfer and optional publication through ML_Lab itself; NLP-01E adds grouped documents and corpus-bound context; NLP-01F adds exact descriptive inspection of those inputs. No NLP execution, reverse feature publication, provider discovery or runtime enforcement is implemented here. These contracts are NLP-specific and may evolve explicitly through the remaining sprints; they do not introduce a parallel generic matrix or artifact format.
+**Status:** Initial Python boundary contracts, source-tested against PAH_Shared 0.4.1/0.4.2 and ML_Lab 0.32.0. NLP-01A adds canonical text and corpus objects; NLP-01B adds local ingestion; NLP-01C adds an export-bound text-column selection workspace; NLP-01D adds explicit forward transfer and optional publication through ML_Lab itself; NLP-01E adds grouped documents and corpus-bound context; NLP-01F adds exact descriptive inspection of those inputs; NLP-01G adds source-bound corpus projections and explicit extraction. No NLP execution, reverse feature publication, provider discovery or runtime enforcement is implemented here. These contracts are NLP-specific and may evolve explicitly through the remaining sprints; they do not introduce a parallel generic matrix or artifact format.
 
 ## Ownership and import boundary
 
@@ -35,7 +35,7 @@ PYTHONPATH="src:$PAH_SHARED_SRC:$ML_LAB_SRC" python -m unittest discover -s test
 
 Use explicitly selected local source directories (`src` inside the supplied snapshots); no installation is necessary where dependencies are already available. The standalone run verifies failure with absent Shared, and the source-integrated run verifies real Shared CSV/TSV exports plus actual ML_Lab owner preview/finalization and decoding. The ML_Lab fixture explicitly declares a header (`header_mode='present'`), because automatic detection of small all-text tables is ambiguous. The test verifies source text with commas, newlines and Unicode, selected identities, spans and unchanged source bytes. The NLP-01B adapter now performs full local ingestion; the tests do not establish bidirectional interoperability acceptance. The API consumes in-memory envelopes or explicit local file pairs; scalable/file-backed parsing, corpus iteration and representations remain future sprints. No arbitrary NLP dataset or text-length ceiling is introduced, and existing Shared identity rules are retained.
 
-Next: NLP-01G non-destructive corpus manipulation and export. NLP-00D/E have delivered the native shell and runtime guards; actual provider execution and UI acceptance remain pending. No modifications to the other repositories, no network activity, no downloads.
+Next: NLP-01H initial standalone data and corpus workbench. NLP-00D/E have delivered the native shell and runtime guards; actual provider execution and UI acceptance remain pending. No modifications to the other repositories, no network activity, no downloads.
 
 ## Original text and corpus boundary (NLP-01A)
 
@@ -109,3 +109,49 @@ Next: NLP-01G non-destructive corpus manipulation and export. NLP-00D/E have del
   sampling, tokenization, action-boundary inference, durable storage or web
   exposure. Exact in-memory accumulation is bounded by available resources,
   not application-imposed count or length ceilings.
+
+## Source-bound projection and explicit extraction (NLP-01G)
+
+- `CorpusWorkspace` binds the original immutable `TextCorpus`, optional
+  exact grouping and associated sidecar. `CorpusView` is computed from a
+  canonical `nlp-lab.corpus-projection@1` recipe pinned to source corpus,
+  selection, grouping and metadata. It produces a canonical `TextCorpus`
+  (same logical corpus ID, selection-dependent digest) reusing original
+  immutable text records. Native recipe has ordered unique record IDs;
+  matrix recipe requires ordered unique original row and text column IDs,
+  at least one column. All selected matrix cells are retained including
+  missing. No arbitrary partial matrix, row-position association or new
+  generic matrix engine. Empty record/row projections are valid.
+- Selection/refinement is immutable and scoped to the current view; root
+  workspace replay/restore is explicit. State, literal substring, observed
+  blank/nonblank text and typed metadata predicates produce stable ID
+  subsets, maintaining current order; matrix predicates select whole rows.
+  No text normalization or implicit duplicate elimination. Final recipe
+  stores exact ordered identities, not the interactive command history.
+  Replaying on stale corpus/grouping/metadata pins rejects.
+- The derived metadata sidecar uses the exact projected corpus digest and
+  original fields/units in derived source order. Existing grouping retains
+  relative document and member order separate from extraction order; empty
+  groups are discarded and document IDs are recomputed for changed member
+  sets. Metadata grouping settings and keys continue to be validated against
+  the selected typed metadata. Profile and inspection consume the established
+  NLP-01F interfaces on the projected corpus/grouping/sidecar.
+- `build_corpus_export` explicitly materializes a detached
+  `nlp-lab.corpus-extraction@1` manifest and original-record bytes in JSON or
+  long-record CSV/TSV. Output order is exact corpus order; explicit status
+  distinguishes absent, null and empty. JSON represents native missing as
+  null plus status, delimited text uses empty field plus status. References
+  include original binding/revision; manifest binds exact recipe, result
+  corpus/selection pins, group identities/keys/member order, metadata types,
+  selected unit values and SHA-256 of data bytes. Manifest digest is canonical
+  JSON excluding its own digest field. This is an NLP extraction contract,
+  not an alternate Shared matrix or a scientific feature publication.
+- `write_corpus_export` only creates a new caller-chosen local directory,
+  under an existing parent, with exclusively created data and manifest files.
+  Manifest is written last; incomplete failures may remain for diagnosis.
+  No implicit writing, registration, overwrite or source mutation.
+  `verify_written_corpus_export` compares both expected files in full with
+  the exact bound view (not an importer, authenticity proof or durable
+  transaction). Raw values are exact, not sanitized for spreadsheet formula
+  evaluation. No HTTP exposure or implicit export of unselected source
+  records. In-memory execution and actual-user UI/installation remain open.

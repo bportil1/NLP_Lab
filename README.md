@@ -4,7 +4,7 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. NLP-01C adds a text-only Shared matrix column inspector and revision-bound selection. NLP-01D adds explicit ML_Lab owner replay and optional owner-published transfer. NLP-01E adds non-destructive document groups and typed associated metadata. NLP-01F adds exact corpus profiles, missingness diagnostics and paged record inspection. General corpus import UI, analytical engines, provider backends and reverse feature transfer are not implemented yet.
+**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. NLP-01C adds a text-only Shared matrix column inspector and revision-bound selection. NLP-01D adds explicit ML_Lab owner replay and optional owner-published transfer. NLP-01E adds non-destructive document groups and typed associated metadata. NLP-01F adds exact corpus profiles, missingness diagnostics and paged record inspection. NLP-01G adds immutable corpus projections and explicit local exports. General corpus import UI, analytical engines, provider backends and reverse feature transfer are not implemented yet.
 
 ## Development direction
 
@@ -249,7 +249,7 @@ documents = group_by_metadata(native_corpus, context, field_ids=["batch"])
 
 Provide one explicit mapping per native record. Omitted field means absent; None means explicit null. Caller-supplied native values are not verified against original file bytes. In both paths the metadata sidecar binds to the exact corpus digest and ordered units. Document IDs bind grouping mode, logical key and member record identity set (invariant to member reordering, changed if membership changes); grouping digest binds the entire ordered layout, original corpus digest, associated metadata digest and grouping settings. Use the original row/cell IDs and revision for cross-module joins, not a document ID.
 
-This is a headless, in-memory layer. The native shell does not expose these new associated values or grouping operations yet. No automated segmentation, persistent corpus registry, automatic native metadata extraction, overlapping grouping, or cross-revision join. NLP-01F adds the headless corpus inspection API described below; NLP-01G/H handle manipulation/export and the fuller workbench.
+This is a headless, in-memory layer. The native shell does not expose these new associated values or grouping operations yet. No automated segmentation, persistent corpus registry, automatic native metadata extraction, overlapping grouping, or cross-revision join. NLP-01F adds the headless corpus inspection API described below; NLP-01G adds the projection/export API below; NLP-01H handles the fuller workbench.
 
 ## Corpus inspection and text profiling (NLP-01F)
 
@@ -306,3 +306,80 @@ consume memory. No arbitrary record or text ceiling is imposed. Shared remains
 the generic matrix profiler; NLP-01F only describes selected text inputs and
 associated-state coverage. Interactive inspection and actual preprocessing,
 including procedure action segmentation and review, remain later patches.
+
+## Non-destructive corpus manipulation and export (NLP-01G)
+
+The same original native or matrix corpus (optionally grouped and associated
+with typed metadata) can be explored and extracted without editing source text.
+
+```python
+from nlp_lab.corpus_workspace import open_corpus_workspace
+from nlp_lab.corpus_export import write_corpus_export, verify_written_corpus_export
+from nlp_lab.contracts import ResultStatus
+
+workspace = open_corpus_workspace(corpus)
+full = workspace.full_view()
+
+# Native corpus only: explicitly choose an ordered subset of original IDs.
+if full.corpus.selection is None:
+    subset = full.filter_records(statuses=[ResultStatus.OK], blank=False)
+    ordered = subset.select_records([r.record_id for r in reversed(subset.corpus.records)])
+else:
+    # Matrix corpus only: explicitly choose rows and columns by stable ID.
+    selection = full.corpus.selection
+    subset = full.filter_matrix_rows(selection.column_ids[0], statuses=[ResultStatus.OK])
+    ordered = subset.select_matrix(column_ids=list(reversed(selection.column_ids)))
+
+# Inspect the current projection; restore from workspace.full_view() anytime.
+print(ordered.profile()['overall'])
+print(ordered.inspect(page_size=10))
+replayed = workspace.replay(ordered.recipe())
+
+# Explicitly choose a NEW output directory under an existing local parent.
+artifact = write_corpus_export(replayed, 'exports/my-corpus', format='json')
+verify_written_corpus_export(replayed, 'exports/my-corpus', format='json')
+```
+
+- `select_records` and `select_matrix` take unique stable identities in the
+  desired output order. Native selections may be arbitrary; matrix selections
+  must retain a complete rectangle and at least one selected text column.
+  Empty row/record selections are valid. The original corpus and source
+  bindings never change. Omitted matrix axes preserve current order. To restore
+  excluded records, reopen the original view or replay its exact recipe.
+- `filter_records` and `filter_matrix_rows` intersect caller-specified original
+  input states, case-sensitive literal substring and observed blank/nonblank
+  criteria. Matrix filters keep entire rows using one explicitly selected text
+  column. Missing text is never treated as a blank or nonblank string.
+  `filter_metadata(field_id, statuses=..., equals=...)` uses exact typed scalar
+  equality and/or original states, preserving current unit order. For associated
+  null/absent use explicit states; 0, False, empty and 1 versus 1.0 are not coerced.
+- The recipe records exact final ordered source IDs and original corpus,
+  selection, grouping and metadata digests. It is a reproducible projection,
+  not a history of every exploration click or an inferred filter recipe.
+  Retained records keep their original identities, text, hashes and spans.
+  Metadata is subset/reordered by source unit, never by row position. Existing
+  groups retain independent relative document/member order; empty groups
+  disappear and groups with changed membership acquire new document IDs.
+  No regrouping, text editing, deduplication, normalization or action splitting.
+- Choose `json`, `csv` or `tsv`. Each **bundle** has `records.<format>` and
+  `manifest.json` (written last). Records are in final corpus order and include
+  source references, record/document IDs, exact status, original text and hash.
+  The manifest carries original and projected pins, recipe, data checksum,
+  original/projected group identities, typed metadata field descriptors and
+  selected unit values. These are NLP long-record extracts, **not** Shared
+  DataMatrix exports or ML feature artifacts. Keep both files. Delimited
+  missing/empty text is physically empty, disambiguated by the status column;
+  literal escape-looking strings are preserved. Because raw text is not
+  altered or escaped for spreadsheet formulas, use JSON or text-only import
+  rather than opening untrusted CSV/TSV text as executable spreadsheet formulas.
+- Export contains selected original text and any associated metadata/group
+  keys in full. No implicit export or owner publication. Build in memory with
+  `build_corpus_export(view, format=...)`; explicitly write only to a new
+  directory (create the parent yourself). Existing output paths reject; a
+  failed write may leave incomplete files for diagnosis. Source-relative
+  verification requires the exact view and compares both bundle files.
+  This is not an artifact registry, portable bundle reimport or proof of
+  authority; reverse feature transfer remains in later sprints.
+
+Current APIs are synchronous and in-memory. No imposed corpus or text size
+limit, hidden sampling, hosted UI or new web routes.
