@@ -155,3 +155,9 @@
 - Added deterministic, opt-in heuristic clause/action boundary candidates over original text, explicit semicolon/newline separators, and optional conjunction candidates gated by caller-declared action verbs. No claim of verified linguistic parses or actions.
 - Original Unicode codepoint spans, record/source identities, missingness and revision/configuration/result hashes retained. No source writes, external dependencies or arbitrary count limits.
 - NLP_Lab v0.0.15. Next NLP-02E context-sensitive irregular-description segmentation. Native UI/live browser acceptance pending.
+
+## December 18, 2026 — NLP-02E
+
+- Added context-sensitive segmentation with protected quoted, nested bracketed and escaped regions; explicit semicolon/newline boundaries, optional verb-led conjunctions, unbalanced-context diagnostics and strict refusal mode. Candidate-only heuristics; no automatic executable-action interpretation.
+- Preserves original Unicode spans, missingness, record IDs, corpus and configuration digests; no source writes or external dependencies. NLP_Lab v0.0.16.
+- Next NLP-02F stemming, lemmatization and stop-word management. Live browser acceptance pending.

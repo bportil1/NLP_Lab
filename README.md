@@ -443,3 +443,19 @@ from nlp_lab.action_boundaries import ActionBoundaryConfig, identify_action_boun
 config = ActionBoundaryConfig(action_verbs=('close', 'verify'))
 clauses = identify_action_boundaries('open valve and close valve; verify pressure', config)
 ```
+
+### NLP-02E: context-sensitive irregular-description segmentation
+
+`nlp_lab.context_segmentation` provides `ContextSegmentationConfig`,
+`segment_irregular_text` and `segment_irregular_corpus`. Explicit semicolons
+and newlines are recognized outside quoted, bracketed and escaped regions.
+Optional conjunction splitting requires an explicit verb vocabulary; unbalanced
+contexts produce diagnostics and may be rejected with `strict_context=True`.
+All segments are **heuristic candidates** with exact original-text codepoint
+spans; no actions are verified or executed. Input corpora are never modified.
+
+```python
+from nlp_lab.context_segmentation import ContextSegmentationConfig, segment_irregular_text
+config = ContextSegmentationConfig(action_verbs=('inspect',), split_conjunctions=True)
+result = segment_irregular_text('open "valve; A"; inspect lens', config)
+```
