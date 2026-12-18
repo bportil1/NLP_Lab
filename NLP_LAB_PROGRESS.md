@@ -229,3 +229,10 @@
 
 - Added read-only representation inspection and comparative chart-data summaries for sparse count/TF-IDF, canonical dense, and offline embedding artifacts. The inspector validates source checksums, preserves corpus revisions and record identities, distinguishes missing from zero-valued rows, and pages detailed results without densifying sparse input. NLP_Lab v0.0.29.
 - Headless chart-ready API; graphical UI and live-browser acceptance remain pending. Next NLP-03J export and reintegration of derived features into ML_Lab.
+
+## December 18, 2026 — NLP-03J
+
+- Added explicit row-ID-bound feature transfer for count, TF-IDF, canonical sparse/dense and document-level local embeddings, retaining all original ML_Lab columns, values and matrix row ordering. Only one caller-chosen source text column contributes features per row; no row-position joins or silent merging across multiple selected text columns.
+- Derived numeric columns retain zero versus missing versus not-selected distinction (zero, explicit null, absent) through PAH_Shared's verified typed CSV/TSV exchange. Stale/mismatched source revisions, representation IDs, text checksums, unsafe numeric cells, column collisions and caller-defined memory budgets fail closed. Optional fitted lexical labels retain the feature meaning.
+- Added explicit local three-file transfer bundles with source/representation provenance and integrity validation. Actual ML_Lab decoder interoperability is tested as a **read-only** operation; automatic owner registration, project activation, UI transfer controls and live-checkout acceptance remain outstanding. Never present an NLP-produced export as an ML_Lab-registered artifact. No network access or source mutation.
+- NLP_Lab v0.0.30; Phase 3 patch implementations complete, subject to native UI acceptance and owner publication follow-up. Next NLP-04A replaceable linguistic analysis provider contracts.

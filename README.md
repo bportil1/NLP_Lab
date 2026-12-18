@@ -542,3 +542,50 @@ Use `nlp_lab.fitted_models.save_fitted_model(path, model)` to persist a fitted c
 ### NLP-03I — Representation inspection and comparison
 
 Use `nlp_lab.representation_inspection.inspect_representation(artifact, offset=0, limit=100)` for read-only per-row metrics and chart-ready series. `compare_representations({"counts": count_artifact, "tfidf": tfidf_artifact})` compares artifacts from the same corpus revision and record-ID set. Both verify source checksums, preserve missing-versus-zero distinctions, and avoid densification of sparse inputs. These are descriptive diagnostics, **not** embedding-quality evaluations. An interactive graphing interface remains pending.
+
+### NLP-03J — Explicit ML_Lab feature transfer (Python API)
+
+`nlp_lab.feature_transfer.build_ml_feature_transfer` takes an **original, verified**
+`MLMatrixTransfer` from `ml_transfer`, its selected `TextCorpus`, and a fitted
+count/TF-IDF, canonical sparse/dense, or **document-level** embedding artifact.
+The caller must specify `text_column_id` to select exactly one source text
+column. Feature rows are joined by immutable source row IDs, not by list order;
+source revision, selection, original text states, and model results are rechecked.
+A different corpus revision or a mismatched/forged text cell fails closed.
+
+```python
+from nlp_lab.count_vectorization import fit_transform_count_corpus
+from nlp_lab.feature_transfer import (
+    build_ml_feature_transfer, feature_labels_from_fitted_model,
+    write_ml_feature_transfer, open_ml_feature_transfer,
+    verify_ml_lab_feature_decode,
+)
+# transfer = an explicitly opened or finalized original ML_Lab transfer
+# corpus = transfer.workspace.materialize(..., corpus_id=..., row_ids=...)
+model, counts = fit_transform_count_corpus(corpus)
+result = build_ml_feature_transfer(
+    transfer, corpus, counts, text_column_id='selected-source-column-id',
+    feature_prefix='nlp_count',
+    feature_labels=feature_labels_from_fitted_model(model, counts),
+)
+decoded = result.verify()             # Real PAH_Shared typed decoder
+owner_data = verify_ml_lab_feature_decode(result)  # Optional local ML_Lab decoder
+write_ml_feature_transfer(result, '/explicit/new/output-directory')
+reopened = open_ml_feature_transfer('/explicit/new/output-directory')
+```
+
+The three-file bundle contains `matrix.tsv` (or `.csv`),
+`shared_manifest.json`, and `nlp_feature_provenance.json`. The Shared manifest
+MUST be kept with the text to correctly reconstruct **absent**, **null** and
+**observed zero** cells. An ordinary CSV/TSV reader cannot infer that meaning.
+Unselected source rows retain absent feature cells, missing text produces null
+feature cells, and an observed document with no matching embedding vectors is
+explicitly marked unavailable in the provenance. Sparse zeros become actual
+zeros when the caller explicitly requests a wide output.
+
+`verify_ml_lab_feature_decode` uses ML_Lab's existing local, read-only Shared
+exchange decoder. It **does not** register the result as an owned ML_Lab matrix,
+install or fetch dependencies, change the active dataset, or silently overwrite
+original data. Adoption through a verified, authorized owner publication path
+and native UI still require separate work. `max_materialized_cells` is an
+optional caller-defined resource budget; there is no baked-in size ceiling.

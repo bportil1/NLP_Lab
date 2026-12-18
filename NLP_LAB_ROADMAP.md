@@ -57,7 +57,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 - [x] **NLP-03G** — Fitted vocabulary persistence and reusable transformations
 - [x] **NLP-03H** — Local word, sentence and document embedding providers
 - [x] **NLP-03I** — Representation inspection and comparative visualization
-- [ ] **NLP-03J** — Export and reintegration of derived features into ML_Lab
+- [x] **NLP-03J** — Source-bound feature export and read-only ML_Lab decoder reintegration (typed Shared matrix, exact source-row joins, local portable bundle; owner registration/activation and graphical transfer pending)
 
 ## Phase 4 — Linguistic analysis
 
