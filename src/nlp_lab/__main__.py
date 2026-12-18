@@ -1,10 +1,35 @@
 """Explicit standalone application entry point."""
 import argparse
 import json
+import sys
 from .runtime import dependency_report
 from .web import create_server
 from .contracts import ContractError
 from .matrix_selection import open_matrix_text_files
+from .ml_transfer import (preview_ml_lab_transfer, ml_lab_transfer_request,
+                          finalize_ml_lab_transfer, publish_ml_lab_transfer,
+                          MLTransferPublicationError)
+
+
+def _open_cli_ml(args):
+    options = {'header_mode': args.ml_header_mode,
+               'collection_manifest': args.ml_collection_manifest}
+    preview = preview_ml_lab_transfer(args.ml_source, **options)
+    columns = preview['columns']
+    if args.ml_all_columns:
+        ids = [c['id'] for c in columns]
+    else:
+        by_title = {c['title']: c['id'] for c in columns}
+        if len(by_title) != len(columns) or any(title not in by_title for title in args.ml_column):
+            raise ContractError('Choose exact, unique ML_Lab column titles from the owner source')
+        ids = [by_title[title] for title in args.ml_column]
+    request = ml_lab_transfer_request(preview, column_ids=ids, format=args.ml_format or 'tsv')
+    if args.ml_publish_project:
+        published = publish_ml_lab_transfer(args.ml_source, request,
+                                            project_root=args.ml_publish_project, **options)
+        print(json.dumps(published.receipt(), indent=2), flush=True)
+        return published.transfer
+    return finalize_ml_lab_transfer(args.ml_source, request, **options)
 
 
 def main():
@@ -13,10 +38,28 @@ def main():
     parser.add_argument('--check', action='store_true', help='Report local dependencies and policy; do not start a server')
     parser.add_argument('--matrix', help='Explicit local Shared matrix export (CSV/TSV)')
     parser.add_argument('--manifest', help='Explicit matching Shared JSON manifest')
+    parser.add_argument('--ml-source', help='Explicit local ML_Lab source or registered matrix file')
+    parser.add_argument('--ml-header-mode', choices=('present', 'absent', 'auto'),
+                        help='Explicit owner header interpretation')
+    parser.add_argument('--ml-collection-manifest', help='Optional explicit ML_Lab collection manifest')
+    choices = parser.add_mutually_exclusive_group()
+    choices.add_argument('--ml-column', action='append', help='Exact source column title; repeat for ordered transfer')
+    choices.add_argument('--ml-all-columns', action='store_true', help='Explicitly transfer all visible columns')
+    parser.add_argument('--ml-format', choices=('csv', 'tsv'), help='Shared transfer format (default tsv)')
+    parser.add_argument('--ml-publish-project', help='Explicitly publish through the ML_Lab owner in this project')
     args = parser.parse_args()
+    ml_options = (args.ml_header_mode, args.ml_collection_manifest, args.ml_column,
+                  args.ml_all_columns, args.ml_format, args.ml_publish_project)
+    if args.ml_source is not None:
+        if args.matrix is not None or args.manifest is not None:
+            parser.error('Choose one explicit import source: --ml-source or --matrix/--manifest')
+        if args.ml_header_mode is None or not (args.ml_column or args.ml_all_columns):
+            parser.error('--ml-source requires --ml-header-mode and --ml-column or --ml-all-columns')
+    elif any(ml_options):
+        parser.error('ML_Lab options require --ml-source')
     if (args.matrix is None) != (args.manifest is None):
         parser.error('--matrix and --manifest must be supplied together')
-    if args.check and args.matrix is not None:
+    if args.check and (args.matrix is not None or args.ml_source is not None):
         parser.error('--check does not open matrix data')
     if args.check:
         report = dependency_report()
@@ -28,8 +71,14 @@ def main():
     if not 0 <= args.port <= 65535:
         parser.error('port must be between 0 and 65535')
     try:
-        workspace = (open_matrix_text_files(args.matrix, args.manifest)
-                     if args.matrix is not None else None)
+        # Keep the complete final export and its manifest alive for the duration
+        # of an explicitly opened ML_Lab session, not only the text projection.
+        transfer = _open_cli_ml(args) if args.ml_source is not None else None
+        workspace = (transfer.workspace if transfer is not None else
+                     open_matrix_text_files(args.matrix, args.manifest) if args.matrix is not None else None)
+    except MLTransferPublicationError as exc:
+        print(json.dumps(exc.receipt, default=str), file=sys.stderr)
+        parser.error(str(exc))
     except ContractError as exc:
         parser.error(str(exc))
     with create_server(args.port, matrix_workspace=workspace) as server:

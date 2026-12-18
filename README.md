@@ -4,7 +4,7 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. NLP-01C adds a text-only Shared matrix column inspector and revision-bound selection. General corpus import UI, analytical engines, provider backends and complete cross-application transfers are not implemented yet.
+**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. NLP-01C adds a text-only Shared matrix column inspector and revision-bound selection. NLP-01D adds explicit ML_Lab owner replay and optional owner-published transfer. General corpus import UI, analytical engines, provider backends and reverse feature transfer are not implemented yet.
 
 ## Development direction
 
@@ -148,4 +148,49 @@ corpus = workspace.materialize(proposal, corpus_id="procedures")
 
 A workspace holds one validated export in memory; opening another revision requires a new workspace. The actual original matrix binding is preserved in the corpus, and the inspector's derived source revision is the manifest hash. Changed exports reject old proposals. Numeric and boolean storage columns cannot be selected or coerced to text. All columns, including unselected ones, are validated by Shared before profiling. Missing input states and source character offsets are preserved. Text storage is not evidence of a scientific free-text role: choose relevant fields explicitly.
 
-The optional HTTP panel is a local, read-only validation interface for the explicitly opened matrix; its selection POST checks Host and same Origin and takes only the Shared layout, never dataset paths, raw rows or commands. The shell holds aggregate metadata in memory and has no local-user authentication, so use it only on a trusted local machine. Files are never changed. No direct ML_Lab application transfer, automatic file discovery, persistence or NLP analysis is implemented in this patch. CLI pair opening and headless materialization work independently of PAH's orchestration.
+The optional HTTP panel is a local, read-only validation interface for the explicitly opened matrix; its selection POST checks Host and same Origin and takes only the Shared layout, never dataset paths, raw rows or commands. The shell holds aggregate metadata in memory and has no local-user authentication, so use it only on a trusted local machine. Files are never changed. This panel itself does not invoke ML_Lab, discover files, persist a corpus or run NLP analysis. NLP-01D adds explicit owner transfer at startup below. CLI pair opening and headless materialization work independently of PAH's orchestration.
+
+## Transfer a matrix from ML_Lab (NLP-01D)
+
+There are two local forward-transfer paths. Neither requires PAH or ML_Lab's GUI to run.
+
+**Open a source through the actual ML_Lab owner** (local ML_Lab and its existing dependencies are required). From the NLP_Lab repository root:
+
+```bash
+PYTHONPATH="src:/path/to/PAH_Shared/src:/path/to/ML_Lab/src" \
+  python -m nlp_lab --ml-source /path/to/collected.csv \
+  --ml-header-mode present --ml-column Procedure --ml-column Notes
+```
+
+Repeat `--ml-column` for exact case-sensitive column titles in the desired transfer order, or explicitly choose `--ml-all-columns`. Names are resolved to stable IDs in the actual owner preview; the owner replays against its current pinned revision. `--ml-header-mode` is required: choose present, absent or explicit auto. For a previously registered matrix choose present. For an XML collection use the owner-supported collection manifest (`--ml-collection-manifest /path/to/collection.json`) where needed; ML_Lab owns companion resolution and verification. The audited owner finalizer includes all source rows; NLP-side row subsets are selected after finalization, never by mistaking the owner's preview page for a complete matrix. Select text fields in Data & Corpus after the local URL opens. This route is read-only by default and retains the complete final Shared envelope in memory while the shell runs.
+
+**Optionally publish an explicit portable artifact** via the existing ML_Lab owner register API: append `--ml-publish-project /path/to/project` to the same command. This publishes a new owner-managed dataset, Shared matrix manifest and ML_Lab provenance companion under the existing project owner output location (`analysis/data/derived/matrix-…/`). It does not activate an ML_Lab experiment or write to its internal store. The CLI prints the actual owner receipt including the dataset and manifest paths. No owner publication is called without this option. `--ml-format csv` or `tsv` selects the transfer format (default tsv). The adapter verifies the intended binding before publication, then verifies the resulting pair and owner lineage. A downstream verification failure preserves the published owner artifact and reports its receipt rather than deleting it.
+
+If you already finalized/downloaded a null-aware matrix or published one in ML_Lab, you can instead open its existing table and matching manifest with `--matrix` and `--manifest` as in NLP-01C. This requires only local PAH_Shared, not ML_Lab. Retain the original manifest and any provenance companion. Portable reopening checks the Shared text/manifest binding, not authenticity or the live owner lineage.
+
+The Python API allows an explicitly transformed owner preview, exact finalization plan and selected row IDs for the NLP corpus:
+
+```python
+from nlp_lab.ml_transfer import (
+    preview_ml_lab_transfer, ml_lab_transfer_request, finalize_ml_lab_transfer,
+    open_ml_lab_transfer_files,
+)
+
+preview = preview_ml_lab_transfer("collected.csv", header_mode="present")
+procedure_id = next(c["id"] for c in preview["columns"] if c["title"] == "Procedure")
+request = ml_lab_transfer_request(preview, column_ids=[procedure_id], format="tsv")
+transfer = finalize_ml_lab_transfer("collected.csv", request, header_mode="present")
+workspace = transfer.workspace
+corpus = workspace.materialize(
+    {"source": workspace.profile()["source"], "column_ids": [procedure_id]},
+    corpus_id="procedures",
+)
+# transfer.payload() is an independent copy of the existing Shared envelope.
+# To pin an explicitly reopened portable pair:
+# reopened = open_ml_lab_transfer_files(table_path, manifest_path,
+#                                       expected_binding=transfer.binding)
+```
+
+The optional live owner APIs were source-tested against ML_Lab 0.32.0 / PAH_Shared 0.4.2. No ML_Lab dependency is added to NLP's core package. There is no automatic installation or remote request. Captured source labels and checksums are not authentication, and an original raw export's binding is not the distinct identity of a newly registered matrix file. If you want the registered file's current owner identity, reopen that file through the live owner and explicitly finalize it again.
+
+This is forward-only transfer. NLP feature joining, reverse transfer, automatic PAH/GUI handoff, durable corpus registration, scientific analysis and file-backed chunking remain later sprints.

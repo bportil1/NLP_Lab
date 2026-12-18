@@ -83,3 +83,7 @@ PYTHONPATH="$ML_LAB_SRC:$PAH_SHARED_SRC" python -m pytest -q \
 ```
 
 Here each `*_ROOT` points to its extracted repository and `*_SRC` to its `src` directory. Coverage includes explicit null/empty/absent and escaped literal exchange, long text, owner revision validation, XML metadata, statistical declarations, portable reopening and native matrix publication. This is source-level compatibility evidence for those operations, not an NLP adapter test or validation of the user's installed packages, arbitrary feature joins, modeling methods, browser/host launch or scientific extraction accuracy. NLP-00C can now use actual source contract evidence. Recheck the installed APIs at integration gates; no additional repository changes are authorized by this design-only audit.
+
+## NLP-01D implementation checkpoint
+
+The first forward transfer uses the audited local owner APIs, not a new matrix format or a dependency on ML_Lab's GUI. NLP can explicitly re-finalize an ML_Lab source (including owner-registered data), keep the existing Shared envelope, and create a selected corpus, or separately request the owner's existing project publication. Portable reopening works with Shared alone. The owner lineage check is used on live publication; portable import does not authenticate the owner or independently verify ML-specific lineage. No reverse feature joining or ML repository changes. The source-bound forward import gate is locally source-tested; live hosted/installed acceptance remains pending.
