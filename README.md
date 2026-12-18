@@ -517,3 +517,12 @@ counts = transform_count_corpus(other_corpus, model)
 ```
 
 Vocabulary is fitted on the explicit training corpus only, sorted lexically and revision-pinned. Sparse `rows[].entries` contain `[term_id, count]` pairs, sorted by term ID. Missing rows have `entries=None`; observed empty rows have `entries=[]`. Unknown terms are counted but never added during transform. No dense allocation, external dependencies, implicit ML_Lab write-back or source mutation.
+
+### NLP-03E sparse TF-IDF (Python API)
+
+`nlp_lab.tfidf` provides `TfidfConfig`, `fit_tfidf`, `transform_tfidf` and
+`fit_transform_tfidf`. Fit on training records only; transform reuses frozen
+lexical term IDs and IDF weights. `smooth_idf` defaults to true, `norm` to
+`l2`; optional sublinear term frequencies and `none`/`l1` normalization are
+available. Missing/null rows remain `None`, observed empty rows remain `[]`.
+Weights are sparse floats and are not ML_Lab DataMatrix exports.

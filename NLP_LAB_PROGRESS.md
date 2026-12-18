@@ -201,3 +201,11 @@
 
 - Added fitted deterministic bag-of-words/count vectorizer with explicit training vocabulary, lexical term IDs, sparse record-aligned counts, optional binary mode, unknown-token diagnostics and model/result digests. Missing/null rows remain distinct from observed empty rows; source data unchanged. NLP_Lab v0.0.24.
 - Headless API; UI, reverse ML_Lab feature transfer and live checkout acceptance remain pending. Next NLP-03E.
+
+## December 18, 2026 — NLP-03E
+
+- Added fitted sparse TF-IDF on NLP-03D count vectors: smoothed or unsmoothed
+  training-only IDF, optional sublinear TF, and none/L1/L2 normalization.
+  Fixed vocabulary, source identities, null/empty states, checksum verification
+  and immutable inputs retained. v0.0.25. Headless API; browser acceptance pending.
+- Next NLP-03F.
