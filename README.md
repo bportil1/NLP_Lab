@@ -383,3 +383,13 @@ verify_written_corpus_export(replayed, 'exports/my-corpus', format='json')
 
 Current APIs are synchronous and in-memory. No imposed corpus or text size
 limit, hidden sampling, hosted UI or new web routes.
+
+### Standalone Data & Corpus workbench (NLP-01H)
+
+Start with an explicit local file (no directory discovery or uploads):
+
+```bash
+PYTHONPATH=src python -m nlp_lab --native-file /path/to/procedures.csv --native-format csv --native-column Procedure --port 8766
+```
+
+For a Shared matrix export, use `--matrix /path/to/export.tsv --manifest /path/to/export.matrix.json` and apply a text-column layout in the Shared inspector. The native workbench then provides a paginated original-text inspection, exact corpus profile, literal substring filter (non-destructive), and explicit JSON export-bundle download. The browser never writes back to ML_Lab. This is an initial workbench: grouping controls, advanced filters, disk export and NLP algorithms remain future work.

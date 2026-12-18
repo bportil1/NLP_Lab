@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from threading import RLock
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
@@ -13,6 +14,10 @@ from .runtime import policy_status, shared_ui_compatible
 from .contracts import ContractError
 from .ingestion import _strict_json
 from .matrix_selection import MatrixTextWorkspace
+from .corpus_workspace import open_corpus_workspace
+from .profiling import profile_corpus, inspect_records
+from .corpus_export import build_corpus_export
+from .corpus import TextCorpus
 
 # Domain configuration, not a reusable navigation implementation.
 WORKBENCHES = (
@@ -58,7 +63,7 @@ def shell_state(matrix_workspace=None) -> dict:
             'active_dataset': None, 'matrix_open': matrix_workspace is not None,
             'analysis_ready': False, 'policy': policy_status(),
             'workbenches': [{'id': key, 'label': label, 'description': description,
-                             'sprint': sprint, 'status': 'Planned'}
+                             'sprint': sprint, 'status': 'Available' if key == 'corpus' else 'Planned'}
                             for key, label, description, sprint in WORKBENCHES]}
 
 
@@ -87,6 +92,32 @@ class ShellHandler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == '/api/shell':
             self._json(200, shell_state(self.server.matrix_workspace))
+            return
+        if path in ('/api/corpus/profile', '/api/corpus/records', '/api/corpus/export'):
+            with self.server.corpus_lock:
+                view = self.server.corpus_view
+                if view is None:
+                    self._json(404, {'error': 'No corpus opened; supply --native-file or select matrix text columns'})
+                    return
+                try:
+                    if path == '/api/corpus/profile':
+                        self._json(200, profile_corpus(view.corpus, metadata=view.metadata))
+                    elif path == '/api/corpus/records':
+                        from urllib.parse import parse_qs
+                        params = parse_qs(urlsplit(self.path).query)
+                        offset = int(params.get('offset', ['0'])[0]); page_size = int(params.get('page_size', ['25'])[0])
+                        if page_size > 500:
+                            raise ContractError('Choose a page size up to 500 for the browser; the corpus has no size ceiling')
+                        self._json(200, inspect_records(view.corpus, offset=offset, page_size=page_size,
+                                                       include_text=True, metadata=view.metadata))
+                    else:
+                        from urllib.parse import parse_qs
+                        fmt = parse_qs(urlsplit(self.path).query).get('format', ['json'])[0]
+                        export = build_corpus_export(view, format=fmt)
+                        self._json(200, {'filename': export.filename, 'data_utf8': export.data.decode('utf-8'),
+                                         'manifest': json.loads(export.manifest_json)})
+                except (ValueError, ContractError) as exc:
+                    self._json(400, {'error': str(exc)})
             return
         if path == '/api/matrix/profile':
             workspace = self.server.matrix_workspace
@@ -124,7 +155,7 @@ class ShellHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # Only a stateless, read-only selection operation is implemented.
-        if self.path != '/api/matrix/selection':
+        if self.path not in ('/api/matrix/selection', '/api/corpus/project'):
             self.send_error(501, 'Unsupported method')
             return
         port = self.server.server_port
@@ -134,7 +165,7 @@ class ShellHandler(BaseHTTPRequestHandler):
             self._json(403, {'error': 'Same-origin local request required'})
             return
         workspace = self.server.matrix_workspace
-        if workspace is None:
+        if self.path == '/api/matrix/selection' and workspace is None:
             self._json(404, {'error': 'No explicit matrix export opened'})
             return
         length = self.headers.get('Content-Length', '')
@@ -148,9 +179,26 @@ class ShellHandler(BaseHTTPRequestHandler):
             if len(body) != int(length):
                 raise ContractError('Incomplete request body')
             proposal = _strict_json(body.decode('utf-8'))
+            if self.path == '/api/corpus/project':
+                if not isinstance(proposal, dict) or set(proposal) != {'source_sha256', 'contains'} or not isinstance(proposal['contains'], str):
+                    raise ContractError('Expected original corpus SHA-256 and literal substring')
+                with self.server.corpus_lock:
+                    original = self.server.corpus_workspace
+                    if original is None or proposal['source_sha256'] != original.corpus.corpus_sha256:
+                        raise ContractError('Original corpus missing or revision changed')
+                    full = original.full_view()
+                    view = (full if not proposal['contains'] else
+                            full.filter_matrix_rows(full.corpus.selection.column_ids[0], contains=proposal['contains'])
+                            if full.corpus.selection is not None else full.filter_records(contains=proposal['contains']))
+                    self.server.corpus_view = view
+                    self._json(200, {'record_count': len(view.corpus.records), 'corpus_sha256': view.corpus.corpus_sha256})
+                return
             # The browser can submit only a layout for the already opened
             # source. No paths, raw rows, arbitrary corpus ID or owner data.
             corpus = workspace.materialize(proposal, corpus_id='matrix-selection')
+            with self.server.corpus_lock:
+                self.server.corpus_workspace = open_corpus_workspace(corpus)
+                self.server.corpus_view = self.server.corpus_workspace.full_view()
             states = Counter(record.status.value for record in corpus.records)
             self._json(200, {'selection_sha256': corpus.selection.selection_sha256,
                              'corpus_sha256': corpus.corpus_sha256,
@@ -166,10 +214,15 @@ class ShellHandler(BaseHTTPRequestHandler):
     do_HEAD = _get
 
 
-def create_server(port: int = 0, *, matrix_workspace: MatrixTextWorkspace | None = None) -> ThreadingHTTPServer:
+def create_server(port: int = 0, *, matrix_workspace: MatrixTextWorkspace | None = None, corpus: TextCorpus | None = None) -> ThreadingHTTPServer:
     """Explicitly create a local server. Importing the package starts nothing."""
     if matrix_workspace is not None and not isinstance(matrix_workspace, MatrixTextWorkspace):
         raise TypeError('An explicitly opened MatrixTextWorkspace is required')
     server = ThreadingHTTPServer(('127.0.0.1', port), ShellHandler)
+    if corpus is not None and not isinstance(corpus, TextCorpus):
+        raise TypeError('An explicit canonical TextCorpus is required')
     server.matrix_workspace = matrix_workspace
+    server.corpus_lock = RLock()
+    server.corpus_workspace = open_corpus_workspace(corpus) if corpus is not None else None
+    server.corpus_view = server.corpus_workspace.full_view() if server.corpus_workspace else None
     return server

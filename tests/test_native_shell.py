@@ -45,7 +45,8 @@ class NativeShellTests(unittest.TestCase):
             self.assertFalse(state['analysis_ready'])
             self.assertIsNone(state['active_dataset'])
             self.assertEqual(len(state['workbenches']), len(WORKBENCHES))
-            self.assertTrue(all(w['status'] == 'Planned' for w in state['workbenches']))
+            self.assertEqual(state['workbenches'][0]['status'], 'Available')
+            self.assertTrue(all(w['status'] == 'Planned' for w in state['workbenches'][1:]))
             self.assertEqual(request(port, '/static/app.mjs', 'HEAD')[2], b'')
             self.assertEqual(request(port, '/api/shell', 'POST')[0], 501)
             for path in ['/static/../web.py', '/shared/../../README.md', '/static/%2e%2e/web.py', '/unknown']:

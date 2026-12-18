@@ -50,6 +50,7 @@ async function start() {
               const data = await response.json();
               if (current !== generation) return;
               if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+              await refreshCorpus();
               result.textContent = `Last validated layout: ${data.column_ids.join(', ')} · ${data.row_count} rows · ${data.record_count} text units. Corpus SHA-256: ${data.corpus_sha256}. Not saved.`;
             } catch (error) {
               if (current === generation) result.textContent = `Selection rejected: ${error.message}`;
@@ -63,6 +64,66 @@ async function start() {
       byId('matrix-result').textContent = `Matrix selection unavailable: ${error.message}`;
     }
   }
+  let corpusLoaded = false;
+  let sourceSha = null;
+  let pageOffset = 0;
+  let nextOffset = null;
+  async function jsonRequest(path, options) {
+    const response = await fetch(path, {cache:'no-store', ...options});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    return data;
+  }
+  async function refreshCorpus() {
+    try {
+      const profile = await jsonRequest('api/corpus/profile');
+      sourceSha = sourceSha || profile.corpus_sha256;
+      corpusLoaded = true;
+      byId('corpus-summary').textContent = `Corpus profile: ${JSON.stringify(profile).slice(0, 1100)}`;
+      const page = await jsonRequest(`api/corpus/records?offset=${pageOffset}&page_size=25`);
+      nextOffset = page.next_offset;
+      byId('corpus-records').replaceChildren();
+      const table = document.createElement('table');
+      const head = document.createElement('tr');
+      for (const label of ['Record ID', 'State', 'Original text']) {
+        const th = document.createElement('th'); th.textContent = label; head.append(th);
+      }
+      table.append(head);
+      for (const record of page.records) {
+        const tr = document.createElement('tr');
+        for (const value of [record.record_id, record.status, record.original_text ?? '(null/absent)']) {
+          const td = document.createElement('td'); td.textContent = value; tr.append(td);
+        }
+        table.append(tr);
+      }
+      byId('corpus-records').append(table);
+      byId('corpus-message').textContent = `Showing ${page.records.length} of ${page.total_matched} records, offset ${pageOffset}.`;
+    } catch (error) {
+      corpusLoaded = false;
+      byId('corpus-message').textContent = error.message;
+    }
+  }
+  byId('corpus-refresh').addEventListener('click', () => {pageOffset=0; void refreshCorpus();});
+  byId('corpus-prev').addEventListener('click', () => {pageOffset=Math.max(0,pageOffset-25); void refreshCorpus();});
+  byId('corpus-next').addEventListener('click', () => {if(nextOffset!==null){pageOffset=nextOffset; void refreshCorpus();}});
+  byId('corpus-apply').addEventListener('click', async () => {
+    try {
+      await jsonRequest('api/corpus/project', {method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({source_sha256:sourceSha,contains:byId('corpus-filter').value})});
+      pageOffset=0; await refreshCorpus();
+    } catch(error) {byId('corpus-message').textContent=`Filter rejected: ${error.message}`;}
+  });
+  byId('corpus-export').addEventListener('click', async () => {
+    try {
+      const bundle = await jsonRequest('api/corpus/export?format=json');
+      const blob = new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob);
+      const anchor=document.createElement('a'); anchor.href=url; anchor.download='nlp-corpus-export-bundle.json';
+      anchor.click(); URL.revokeObjectURL(url);
+      byId('corpus-export-status').textContent='Export bundle prepared locally; original corpus unchanged.';
+    } catch(error) {byId('corpus-export-status').textContent=`Export failed: ${error.message}`;}
+  });
+  await refreshCorpus();
   const workbenches = state.workbenches;
   let selected = workbenches[0].id;
   const rail = mountLabWorkflowRail(byId('workbench-rail'), {
@@ -75,13 +136,14 @@ async function start() {
       status: w.id === 'corpus' && matrixReady ? 'Selection ready' : w.status,
       indicator: w.id === 'corpus' && matrixReady ? 'ready' : 'missing_capability', complete: false})), selectedId: selected});
     byId('matrix-selection').hidden = selected !== 'corpus' || !state.matrix_open;
+    byId('corpus-tools').hidden = selected !== 'corpus';
     byId('dataset-context').textContent = state.matrix_open
       ? 'Explicit matrix export opened for text-column selection; no dataset registered.'
       : 'No dataset loaded';
     byId('workbench-title').textContent = item.label;
     byId('workbench-description').textContent = item.description;
     byId('workbench-status').textContent = selected === 'corpus' && matrixReady
-      ? 'Matrix text-column selection available. No analytical engine is available yet.'
+      ? 'Matrix text-column selection available; inspect the corpus after applying a layout.'
       : `Planned (${item.sprint}). No analytical engine is available for this workbench yet.`;
   }
   mountTable(byId('inventory'), {schema_version:'1.0', source:{owner:'nlp_lab',artifact_id:'workbench-inventory',revision:state.version},

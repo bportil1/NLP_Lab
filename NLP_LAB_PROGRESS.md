@@ -118,3 +118,12 @@
 - Explicit JSON/CSV/TSV NLP long-record extraction bundles include data/manifest checksums, exact final order, statuses, source refs, original text and hash, group lineage and selected typed metadata. Create new local directory only and manifest last; source-relative file verification; no owner writes, implicit export, overwrite, generic matrix duplication or feature transfer. No arbitrary count/length caps; in-memory. Incomplete failed bundles may remain for diagnosis.
 - Nine targeted integrated tests passed, including actual Shared CSV/TSV and ML_Lab owner transfer, stale/out-of-view rejection, exact metadata, group order, export integrity and nonoverwrite, 10,002 records and long Unicode text. Clean-replay regressions: standalone 53 passed, 35 skipped; integrated 86 passed, 2 skipped. Two older browser acceptance tests excluded due to unavailable Chromium; optional selection browser test remains skipped. No actual-user installation, live UI acceptance, dependency acquisition or external communication.
 - Next: **NLP-01H** — initial standalone data and corpus workbench. 115 patch IDs remain pending. PAH setup repairs and separate Code Analyzer/ATLAS work unchanged.
+
+## December 18, 2026 — NLP-01H
+
+**Status:** Initial standalone Data & Corpus workbench delivered, pending live browser acceptance. NLP_Lab v0.0.11.
+
+- Native CLI input (`--native-file`, `--native-format`, explicit columns), existing Shared matrix text selection, server-side corpus profile and paginated original-text inspection.
+- Non-destructive exact substring filter from immutable source, explicit JSON export bundle via browser; no disk writes or external communication.
+- Uses PAH_Shared rail and table primitives. No new generic matrix or workflow component.
+- Live browser and user installation acceptance pending. Grouping UI and advanced corpus filters deferred.

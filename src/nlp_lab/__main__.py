@@ -4,6 +4,7 @@ import json
 import sys
 from .runtime import dependency_report
 from .web import create_server
+from .ingestion import ingest_native_file
 from .contracts import ContractError
 from .matrix_selection import open_matrix_text_files
 from .ml_transfer import (preview_ml_lab_transfer, ml_lab_transfer_request,
@@ -36,6 +37,9 @@ def main():
     parser = argparse.ArgumentParser(description='Start the local NLP_Lab native shell')
     parser.add_argument('--port', type=int, default=0, help='Loopback port (0 chooses an available port)')
     parser.add_argument('--check', action='store_true', help='Report local dependencies and policy; do not start a server')
+    parser.add_argument('--native-file', help='Explicit local native text/CSV/TSV/JSON file')
+    parser.add_argument('--native-format', choices=('text', 'csv', 'tsv', 'json'))
+    parser.add_argument('--native-column', action='append', help='Exact native text column; repeat to select multiple')
     parser.add_argument('--matrix', help='Explicit local Shared matrix export (CSV/TSV)')
     parser.add_argument('--manifest', help='Explicit matching Shared JSON manifest')
     parser.add_argument('--ml-source', help='Explicit local ML_Lab source or registered matrix file')
@@ -48,6 +52,13 @@ def main():
     parser.add_argument('--ml-format', choices=('csv', 'tsv'), help='Shared transfer format (default tsv)')
     parser.add_argument('--ml-publish-project', help='Explicitly publish through the ML_Lab owner in this project')
     args = parser.parse_args()
+    if args.native_file is not None:
+        if not args.native_format or args.matrix or args.ml_source:
+            parser.error('--native-file requires --native-format and cannot combine with matrix/ML source')
+        if args.native_format in ('csv','tsv') and not args.native_column:
+            parser.error('CSV/TSV requires explicit --native-column')
+    elif args.native_format or args.native_column:
+        parser.error('--native-format/--native-column requires --native-file')
     ml_options = (args.ml_header_mode, args.ml_collection_manifest, args.ml_column,
                   args.ml_all_columns, args.ml_format, args.ml_publish_project)
     if args.ml_source is not None:
@@ -73,6 +84,8 @@ def main():
     try:
         # Keep the complete final export and its manifest alive for the duration
         # of an explicitly opened ML_Lab session, not only the text projection.
+        native = ingest_native_file(args.native_file, corpus_id='native-workbench', source_id='explicit-native',
+                                    format=args.native_format, columns=args.native_column) if args.native_file else None
         transfer = _open_cli_ml(args) if args.ml_source is not None else None
         workspace = (transfer.workspace if transfer is not None else
                      open_matrix_text_files(args.matrix, args.manifest) if args.matrix is not None else None)
@@ -81,7 +94,7 @@ def main():
         parser.error(str(exc))
     except ContractError as exc:
         parser.error(str(exc))
-    with create_server(args.port, matrix_workspace=workspace) as server:
+    with create_server(args.port, matrix_workspace=workspace, corpus=native.corpus if native else None) as server:
         print(f'NLP_Lab: http://127.0.0.1:{server.server_port}/', flush=True)
         try:
             server.serve_forever()

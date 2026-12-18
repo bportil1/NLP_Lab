@@ -26,6 +26,20 @@
         <div id="matrix-inspector"></div>
         <p id="matrix-result" role="status" aria-live="polite"></p>
       </section>
+      <section id="corpus-tools" hidden aria-labelledby="corpus-tools-title">
+        <h3 id="corpus-tools-title">Corpus inspection and extraction</h3>
+        <p id="corpus-summary" role="status">No corpus selected.</p>
+        <label for="corpus-filter">Literal substring (empty restores all records)</label>
+        <input id="corpus-filter" type="text" autocomplete="off">
+        <button id="corpus-apply" type="button">Apply non-destructive filter</button>
+        <button id="corpus-refresh" type="button">Refresh inspection</button>
+        <p id="corpus-message" role="status"></p>
+        <div id="corpus-records"></div>
+        <button id="corpus-prev" type="button">Previous page</button>
+        <button id="corpus-next" type="button">Next page</button>
+        <button id="corpus-export" type="button">Prepare JSON export bundle</button>
+        <p id="corpus-export-status" role="status"></p>
+      </section>
       <section aria-labelledby="inventory-title"><h3 id="inventory-title">Workbench inventory</h3>
         <p>Planning metadata only. These entries are not executable analytical operations.</p>
         <div id="inventory"></div>
