@@ -4,7 +4,7 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. NLP-01C adds a text-only Shared matrix column inspector and revision-bound selection. NLP-01D adds explicit ML_Lab owner replay and optional owner-published transfer. NLP-01E adds non-destructive document groups and typed associated metadata. General corpus import UI, analytical engines, provider backends and reverse feature transfer are not implemented yet.
+**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. NLP-01C adds a text-only Shared matrix column inspector and revision-bound selection. NLP-01D adds explicit ML_Lab owner replay and optional owner-published transfer. NLP-01E adds non-destructive document groups and typed associated metadata. NLP-01F adds exact corpus profiles, missingness diagnostics and paged record inspection. General corpus import UI, analytical engines, provider backends and reverse feature transfer are not implemented yet.
 
 ## Development direction
 
@@ -249,4 +249,60 @@ documents = group_by_metadata(native_corpus, context, field_ids=["batch"])
 
 Provide one explicit mapping per native record. Omitted field means absent; None means explicit null. Caller-supplied native values are not verified against original file bytes. In both paths the metadata sidecar binds to the exact corpus digest and ordered units. Document IDs bind grouping mode, logical key and member record identity set (invariant to member reordering, changed if membership changes); grouping digest binds the entire ordered layout, original corpus digest, associated metadata digest and grouping settings. Use the original row/cell IDs and revision for cross-module joins, not a document ID.
 
-This is a headless, in-memory layer. The native shell does not expose these new associated values or grouping operations yet. No automated segmentation, persistent corpus registry, automatic native metadata extraction, overlapping grouping, or cross-revision join. NLP-01F handles corpus inspection and missingness; NLP-01G/H handle manipulation/export and the fuller workbench.
+This is a headless, in-memory layer. The native shell does not expose these new associated values or grouping operations yet. No automated segmentation, persistent corpus registry, automatic native metadata extraction, overlapping grouping, or cross-revision join. NLP-01F adds the headless corpus inspection API described below; NLP-01G/H handle manipulation/export and the fuller workbench.
+
+## Corpus inspection and text profiling (NLP-01F)
+
+Use the original corpus from native ingestion or a Shared matrix selection, with
+optional associated metadata and/or the document groups from NLP-01E:
+
+```python
+from nlp_lab.profiling import profile_corpus, inspect_records
+from nlp_lab.contracts import ResultStatus
+
+# A TextCorpus or GroupedCorpus, not a pandas frame or a new matrix.
+report = profile_corpus(corpus)
+print(report['overall'])
+print(report['by_matrix_column'])
+print(report['matrix_row_coverage'])
+
+# Missing original cells, in stable source order. Page size is not a data limit.
+page = inspect_records(corpus, statuses=[ResultStatus.NULL, ResultStatus.ABSENT],
+                       offset=0, page_size=100)
+# Explicitly request original source content when needed.
+detail = inspect_records(corpus, offset=0, page_size=10, include_text=True)
+
+# With a GroupedCorpus that already carries associated metadata:
+group_report = profile_corpus(grouped)
+if grouped.documents:
+    document = inspect_records(grouped, document_id=grouped.documents[0].document_id,
+                               include_text=True, include_metadata=grouped.metadata is not None)
+```
+
+- Counts preserve original `ok`, `absent`, `null` and `empty`. Whitespace-only
+  strings are observed (not null); blank combines empty and whitespace-only.
+  Missing and blank rates use all inputs in the reported scope, and an empty
+  denominator returns null.
+- Exact distinct/duplicate string counts include empty and whitespace strings;
+  absent/null do not contribute. Unicode code-point lengths, UTF-8 bytes, and
+  CR/LF line-break counts (CRLF once) report count, sum, min, max, mean and
+  median. No trimming, case folding, Unicode normalization, tokenization or
+  guessed splitting of inconsistent procedure delimiters. No implying that
+  text equality or length is semantic similarity.
+- Full corpus and per selected matrix column or native source/revision;
+  optionally per explicit document. Matrix-row and document coverage count
+  units with no, partial, or complete missingness and separately units with
+  no nonblank text. Associated field state counts use one observation per
+  metadata unit (matrix row or native record), not one per selected text cell.
+  Numeric zero and boolean false stay observed.
+- Report and page retain exact corpus, selection, grouping and metadata pins.
+  A profile has a canonical content digest; returned dictionaries are detached,
+  not mutable source data. Pages preserve original record IDs, source refs,
+  cell state and content hashes; a document filter uses its member order.
+  `next_offset` is null at the end. Raw values are opt-in; no new HTTP route.
+
+These are synchronous, in-memory exact statistics; large corpora and many groups
+consume memory. No arbitrary record or text ceiling is imposed. Shared remains
+the generic matrix profiler; NLP-01F only describes selected text inputs and
+associated-state coverage. Interactive inspection and actual preprocessing,
+including procedure action segmentation and review, remain later patches.

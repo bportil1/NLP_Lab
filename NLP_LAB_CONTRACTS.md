@@ -1,6 +1,6 @@
 # NLP_Lab — Boundary Contracts (NLP-00C / NLP-01A–E)
 
-**Status:** Initial Python boundary contracts, source-tested against PAH_Shared 0.4.1/0.4.2 and ML_Lab 0.32.0. NLP-01A adds canonical text and corpus objects; NLP-01B adds local ingestion; NLP-01C adds an export-bound text-column selection workspace; NLP-01D adds explicit forward transfer and optional publication through ML_Lab itself; NLP-01E adds grouped documents and corpus-bound context. No NLP execution, reverse feature publication, provider discovery or runtime enforcement is implemented here. These contracts are NLP-specific and may evolve explicitly through the remaining sprints; they do not introduce a parallel generic matrix or artifact format.
+**Status:** Initial Python boundary contracts, source-tested against PAH_Shared 0.4.1/0.4.2 and ML_Lab 0.32.0. NLP-01A adds canonical text and corpus objects; NLP-01B adds local ingestion; NLP-01C adds an export-bound text-column selection workspace; NLP-01D adds explicit forward transfer and optional publication through ML_Lab itself; NLP-01E adds grouped documents and corpus-bound context; NLP-01F adds exact descriptive inspection of those inputs. No NLP execution, reverse feature publication, provider discovery or runtime enforcement is implemented here. These contracts are NLP-specific and may evolve explicitly through the remaining sprints; they do not introduce a parallel generic matrix or artifact format.
 
 ## Ownership and import boundary
 
@@ -35,7 +35,7 @@ PYTHONPATH="src:$PAH_SHARED_SRC:$ML_LAB_SRC" python -m unittest discover -s test
 
 Use explicitly selected local source directories (`src` inside the supplied snapshots); no installation is necessary where dependencies are already available. The standalone run verifies failure with absent Shared, and the source-integrated run verifies real Shared CSV/TSV exports plus actual ML_Lab owner preview/finalization and decoding. The ML_Lab fixture explicitly declares a header (`header_mode='present'`), because automatic detection of small all-text tables is ambiguous. The test verifies source text with commas, newlines and Unicode, selected identities, spans and unchanged source bytes. The NLP-01B adapter now performs full local ingestion; the tests do not establish bidirectional interoperability acceptance. The API consumes in-memory envelopes or explicit local file pairs; scalable/file-backed parsing, corpus iteration and representations remain future sprints. No arbitrary NLP dataset or text-length ceiling is introduced, and existing Shared identity rules are retained.
 
-Next: NLP-01F corpus inspection, text profiling and missing-value analysis. NLP-00D/E have delivered the native shell and runtime guards; actual provider execution and UI acceptance remain pending. No modifications to the other repositories, no network activity, no downloads.
+Next: NLP-01G non-destructive corpus manipulation and export. NLP-00D/E have delivered the native shell and runtime guards; actual provider execution and UI acceptance remain pending. No modifications to the other repositories, no network activity, no downloads.
 
 ## Original text and corpus boundary (NLP-01A)
 
@@ -74,4 +74,38 @@ Next: NLP-01F corpus inspection, text profiling and missing-value analysis. NLP-
 - `CorpusMetadata` binds an exact corpus digest, ordered declared fields, unit kind and ordered units. Matrix units are original stable row IDs, one observation per row regardless of the number of selected text columns. Native units are original record IDs; `associate_native_metadata` requires a caller-declared mapping for every record. Actual Shared column descriptors (including declared type/unit metadata) are preserved in a detached canonical JSON representation; manifest-level lineage remains with the original export. `MetadataValue` preserves original absent/null/empty/ok state and exact finite scalar without coercion. Empty is text only; 0 and False are observed values. Native fields are not inferred or verified against source file bytes. Direct constructors validate structure, not provenance authority.
 - `GroupedCorpus` is an immutable ordered exact partition of existing original records with optional pinned metadata. `DocumentGroup` identity hashes grouping mode, logical key and sorted member record IDs; it is stable under permutations of the same membership but not a cross-revision/selection row key. Grouping digest binds exact corpus digest, metadata digest, canonical grouping settings, document order and member order. Logical keys must agree with original source or metadata, and a key may not be split into multiple groups. Explicit labels must be unique; every record is represented once regardless of missingness. No new source text object, concatenation or duplicate observation.
 - Factories group by original record, matrix row, native source ID+revision, explicit labels and member IDs, or declared associated scalar field IDs. Metadata grouping compares exact typed canonical JSON values. Missing keys reject by default, or the explicitly chosen separate-unit policy prevents pooling unknown observations. Empty strings are legitimate distinct keys. Settings are pinned even for empty corpora. The result preserves source text and makes no claims about actual action order, segmentation, causality or scientific similarity. Grouped records and associated values can be resolved by their stable IDs; no position-based join.
-- Python APIs only; no arbitrary count/length ceiling, but the entire decoded visible matrix and grouped objects reside in memory. Durable storage/serialization, native source-file metadata extraction, overlapping groups, cross-revision association, profiling, UI grouping, feature generation and reverse transfer remain distinct future work. Shared is still the sole matrix decoder and owner of generic matrix descriptors.
+- Python APIs only; no arbitrary count/length ceiling, but the entire decoded visible matrix and grouped objects reside in memory. Durable storage/serialization, native source-file metadata extraction, overlapping groups, cross-revision association, UI grouping, feature generation and reverse transfer remain distinct future work. Shared is still the sole matrix decoder and owner of generic matrix descriptors.
+
+## Exact corpus profiling and inspection (NLP-01F)
+
+- `profile_corpus(TextCorpus | GroupedCorpus, metadata=...)` returns a detached
+  JSON-compatible `nlp-lab.corpus-profile@1` result plus SHA-256 over its
+  canonical payload excluding the digest field. Corpus, selection, grouping,
+  and associated metadata digests identify the exact source state; explicit
+  metadata must match the corpus and any attached grouping metadata. The digest
+  describes the profile, not an authority certificate or new owned artifact.
+- Scope is the original observed units, not transformed text. Missing means
+  absent/null; empty and Python `str.isspace()` whitespace-only are blank but
+  observed. All-input denominator for both missing and blank. String length and
+  distinctness include both kinds of blank, and exclude missing. No implicit
+  stringification of metadata. Length units are Unicode code points, UTF-8
+  bytes, and CRLF/CR/LF break counts (not semantic lines or token lengths).
+  Distinctness is exact string equality; duplicates are extra observations,
+  not a deduplication operation. Empty distributions return count/sum zero and
+  null min/max/mean/median. These diagnostics are noninferential.
+- Profiles scoped by selected column ID or native source ID+revision, and
+  optional exact document ID. Matrix row and document coverage summarize
+  separate units with no/partial/all missing, plus units without nonblank text.
+  Metadata field state coverage counts original units once, preserving numeric
+  and boolean values as observed. Shared remains authoritative for the general
+  matrix profile, statistical types and decoding.
+- `inspect_records` emits `nlp-lab.corpus-inspection@1` rows and exact total
+  matches, explicit offset/positive page size, next offset or null, and source
+  pins. Optional original-state, stable column and document filters intersect.
+  Corpus order unless a document is selected, then explicit member order.
+  Source references, statuses and content digests are always returned; raw
+  text and associated scalar values require explicit flags. Missing text
+  lengths are null. No text/metadata mutation, silent data truncation, hidden
+  sampling, tokenization, action-boundary inference, durable storage or web
+  exposure. Exact in-memory accumulation is bounded by available resources,
+  not application-imposed count or length ceilings.
