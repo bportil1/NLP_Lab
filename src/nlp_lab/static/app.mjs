@@ -25,6 +25,44 @@ async function start() {
   const [{mountLabWorkflowRail}, {mountTable}] = await Promise.all([
     import('../shared/lab_workflow_rail.mjs'), import('../shared/table_component.mjs')
   ]);
+  let matrixReady = false;
+  if (state.matrix_open) {
+    try {
+      await stylesheet('shared/matrix.css');
+      const {mountMatrixColumnInspector} = await import('../shared/matrix_inspector.mjs');
+      const response = await fetch('api/matrix/profile', {cache: 'no-store'});
+      if (!response.ok) throw new Error(`Matrix profile HTTP ${response.status}`);
+      const {profile, binding} = await response.json();
+      byId('matrix-source').textContent = `Source: ${binding.owner} / ${binding.artifact_id} · revision ${binding.revision}`;
+      const result = byId('matrix-result');
+      let generation = 0;
+      mountMatrixColumnInspector(byId('matrix-inspector'), profile, {
+        initialLayout: {order: profile.columns.map(c => c.column_id), selected: []},
+        onApply(layout) {
+          const current = ++generation;
+          result.textContent = 'Validating proposed text corpus…';
+          async function validate() {
+            try {
+              const response = await fetch('api/matrix/selection', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(layout), cache: 'no-store'
+              });
+              const data = await response.json();
+              if (current !== generation) return;
+              if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+              result.textContent = `Last validated layout: ${data.column_ids.join(', ')} · ${data.row_count} rows · ${data.record_count} text units. Corpus SHA-256: ${data.corpus_sha256}. Not saved.`;
+            } catch (error) {
+              if (current === generation) result.textContent = `Selection rejected: ${error.message}`;
+            }
+          }
+          void validate();
+        }
+      });
+      matrixReady = true;
+    } catch (error) {
+      byId('matrix-result').textContent = `Matrix selection unavailable: ${error.message}`;
+    }
+  }
   const workbenches = state.workbenches;
   let selected = workbenches[0].id;
   const rail = mountLabWorkflowRail(byId('workbench-rail'), {
@@ -34,10 +72,17 @@ async function start() {
   function render() {
     const item = workbenches.find(w => w.id === selected);
     rail.render({steps: workbenches.map(w => ({id: w.id, label: w.label, provider: 'NLP_Lab',
-      status: w.status, indicator: 'missing_capability', complete: false})), selectedId: selected});
+      status: w.id === 'corpus' && matrixReady ? 'Selection ready' : w.status,
+      indicator: w.id === 'corpus' && matrixReady ? 'ready' : 'missing_capability', complete: false})), selectedId: selected});
+    byId('matrix-selection').hidden = selected !== 'corpus' || !state.matrix_open;
+    byId('dataset-context').textContent = state.matrix_open
+      ? 'Explicit matrix export opened for text-column selection; no dataset registered.'
+      : 'No dataset loaded';
     byId('workbench-title').textContent = item.label;
     byId('workbench-description').textContent = item.description;
-    byId('workbench-status').textContent = `Planned (${item.sprint}). No analytical engine is available for this workbench yet.`;
+    byId('workbench-status').textContent = selected === 'corpus' && matrixReady
+      ? 'Matrix text-column selection available. No analytical engine is available yet.'
+      : `Planned (${item.sprint}). No analytical engine is available for this workbench yet.`;
   }
   mountTable(byId('inventory'), {schema_version:'1.0', source:{owner:'nlp_lab',artifact_id:'workbench-inventory',revision:state.version},
     columns:[{id:'name',title:'Workbench',kind:'text'},{id:'sprint',title:'Roadmap',kind:'text'},{id:'status',title:'Status',kind:'text'}],

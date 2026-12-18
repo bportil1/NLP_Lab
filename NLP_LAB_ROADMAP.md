@@ -27,7 +27,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 
 - [x] **NLP-01A** — Canonical text and corpus objects (immutable native/matrix records, original input states, source spans and ordered corpus pins; ingestion and transfer pending)
 - [x] **NLP-01B** — CSV, TSV, JSON, plain-text and compatible matrix ingestion (explicit local APIs; original-text and revision pins; actual Shared full-export decoding; UI, transfer and persistence pending)
-- [ ] **NLP-01C** — PAH_Shared matrix integration and text-column selection
+- [x] **NLP-01C** — PAH_Shared matrix integration and text-column selection (actual Shared full-export profile/inspector, ordered revision-bound text proposals and corpus materialization; live UI/transfer acceptance pending)
 - [ ] **NLP-01D** — ML_Lab data import and explicit artifact transfer
 - [ ] **NLP-01E** — Document grouping, record identities and associated metadata
 - [ ] **NLP-01F** — Corpus inspection, text profiling and missing-value analysis

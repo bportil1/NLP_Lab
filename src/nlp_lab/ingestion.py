@@ -188,6 +188,35 @@ def ingest_native_file(path: str | Path, **options) -> NativeIngestion:
     return ingest_native_bytes(_read_file(path), **options)
 
 
+def _matrix_payload(payload: dict) -> dict:
+    """Take an independent JSON manifest snapshot before binding and decoding."""
+    if not isinstance(payload, dict):
+        raise ContractError('Expected an explicit Shared matrix export')
+    return {'schema': payload.get('schema'), 'text': payload.get('text'),
+            'manifest': json.loads(_json(payload.get('manifest')))}
+
+
+def _decode_matrix_payload(payload: dict) -> dict:
+    """Decode an already bound payload using the canonical Shared decoder."""
+    try:
+        from pah_shared import decode_matrix_delimited_records, TableContractError
+    except ImportError as exc:
+        raise SharedContractUnavailable('PAH_Shared matrix decoder is required') from exc
+    manifest = payload['manifest']
+    try:
+        with _delimited(payload['text'], manifest['format']) as reader:
+            return decode_matrix_delimited_records(reader, manifest)
+    except TableContractError as exc:
+        raise ContractError(f'Invalid Shared matrix export: {exc}') from exc
+
+
+def _matrix_corpus(corpus_id, selection, values):
+    return TextCorpus.create(corpus_id, (
+        _record(TextCellRef(selection.binding, row, col), values[row], col)
+        for row in selection.row_ids for col in selection.column_ids
+    ), selection=selection)
+
+
 def ingest_matrix_export(payload: dict, *, corpus_id: str, column_ids, row_ids=None,
                          expected_binding: MatrixTextBinding | None = None) -> TextCorpus:
     """Validate and decode the complete Shared export before forming a selection.
@@ -197,29 +226,21 @@ def ingest_matrix_export(payload: dict, *, corpus_id: str, column_ids, row_ids=N
     All rows and columns are decoded, including unselected ones.
     """
     _id(corpus_id, 'corpus_id')
-    try:
-        from pah_shared import decode_matrix_delimited_records, TableContractError
-    except ImportError as exc:
-        raise SharedContractUnavailable('PAH_Shared matrix decoder is required') from exc
-    # Work on an independent JSON snapshot, so subsequent mutations of the
-    # caller's manifest cannot silently change the data used after binding.
-    if not isinstance(payload, dict):
-        raise ContractError('Expected an explicit Shared matrix export')
-    payload = {'schema': payload.get('schema'), 'text': payload.get('text'),
-               'manifest': json.loads(_json(payload.get('manifest')))}
+    payload = _matrix_payload(payload)
     selection = bind_matrix_text_selection(payload, column_ids=column_ids,
                                            row_ids=row_ids, expected_binding=expected_binding)
-    manifest = payload['manifest']
+    decoded = _decode_matrix_payload(payload)
+    return _matrix_corpus(corpus_id, selection, {r['id']: r['values'] for r in decoded['rows']})
+
+
+def _matrix_file_payload(text_path: str | Path, manifest_path: str | Path) -> dict:
     try:
-        with _delimited(payload['text'], manifest['format']) as reader:
-            decoded = decode_matrix_delimited_records(reader, manifest)
-    except TableContractError as exc:
-        raise ContractError(f'Invalid Shared matrix export: {exc}') from exc
-    values = {row['id']: row['values'] for row in decoded['rows']}
-    return TextCorpus.create(corpus_id, (
-        _record(TextCellRef(selection.binding, row, col), values[row], col)
-        for row in selection.row_ids for col in selection.column_ids
-    ), selection=selection)
+        from pah_shared import MATRIX_EXPORT_SCHEMA
+    except ImportError as exc:
+        raise SharedContractUnavailable('PAH_Shared matrix exchange API is required') from exc
+    text = _utf8(_read_file(text_path), 'utf-8')
+    manifest = _strict_json(_utf8(_read_file(manifest_path), 'utf-8'))
+    return {'schema': MATRIX_EXPORT_SCHEMA, 'text': text, 'manifest': manifest}
 
 
 def ingest_matrix_files(text_path: str | Path, manifest_path: str | Path, **options) -> TextCorpus:
@@ -227,11 +248,4 @@ def ingest_matrix_files(text_path: str | Path, manifest_path: str | Path, **opti
 
     No filename inference, implicit null decoding or selection of a preview.
     """
-    try:
-        from pah_shared import MATRIX_EXPORT_SCHEMA
-    except ImportError as exc:
-        raise SharedContractUnavailable('PAH_Shared matrix exchange API is required') from exc
-    text = _utf8(_read_file(text_path), 'utf-8')
-    manifest = _strict_json(_utf8(_read_file(manifest_path), 'utf-8'))
-    return ingest_matrix_export({'schema': MATRIX_EXPORT_SCHEMA, 'text': text,
-                                 'manifest': manifest}, **options)
+    return ingest_matrix_export(_matrix_file_payload(text_path, manifest_path), **options)

@@ -4,7 +4,7 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. No ingestion UI, analytical engines, provider backends or complete cross-application transfers are implemented yet.
+**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. NLP-01C adds a text-only Shared matrix column inspector and revision-bound selection. General corpus import UI, analytical engines, provider backends and complete cross-application transfers are not implemented yet.
 
 ## Development direction
 
@@ -45,7 +45,7 @@ The shell requires the actual local PAH_Shared LCF-01 assets (0.4.2 or compatibl
 PYTHONPATH="src:/path/to/PAH_Shared/src" python -m nlp_lab --port 0
 ```
 
-Open the printed loopback URL. The shell binds only to `127.0.0.1`; port 0 selects an available port. Ctrl+C stops it. `/health` reports shell asset readiness separately from analytical readiness, which is false at this stage. The optional `ui` extra declares the Shared dependency for packaging; no automatic installation or download is performed by the application. Without the required assets, the page reports a diagnostic rather than rendering an independent replacement rail. Workbench selections are navigation only, not completed stages or executable operations. No dataset is opened or modified. Hosted PAH registration, scientific workflows and actual provider-specific enforcement remain pending.
+Open the printed loopback URL. The shell binds only to `127.0.0.1`; port 0 selects an available port. Ctrl+C stops it. `/health` reports shell asset readiness separately from analytical readiness, which is false at this stage. The optional `ui` extra declares the Shared dependency for packaging; no automatic installation or download is performed by the application. Without the required assets, the page reports a diagnostic rather than rendering an independent replacement rail. Without explicit matrix arguments, workbench selections are navigation only, not completed stages or executable operations. No dataset is opened by default or modified. Hosted PAH registration, scientific workflows and actual provider-specific enforcement remain pending.
 
 ## Local runtime and dependency diagnostics (NLP-00E)
 
@@ -120,4 +120,32 @@ corpus = ingest_matrix_files(
 
 The matrix decoder validates every exported row and column, including unselected cells, with Shared's own decoder before forming the ordered NLP corpus. Stable Shared IDs and absent/null/empty states survive; ordinary CSV never triggers this decoder implicitly. Pass `expected_binding=previous_corpus.selection.binding` to reject a changed manifest or export. Keep the original manifest/export; checksum and binding validation detect mismatches, not source authenticity or authorization. No ML_Lab import dependency is required. The tested owner export path is not yet an interactive transfer or a reverse join.
 
-These are synchronous, in-memory APIs, not GUI or persistent corpus management. The Python standard CSV reader uses strict mode and a temporary platform field-size limit rather than its small default. That limit is process-wide: NLP serializes its own parsing and restores the previous value, but independent CSV callers are not synchronized. No artificial row/field ceiling, automatic dependency acquisition, source mutation, or external communication. NLP-01C will develop the Shared matrix selection integration; subsequent phases handle transfer, inspection, segmentation and scientific features.
+These are synchronous, in-memory APIs, not GUI or persistent corpus management. The Python standard CSV reader uses strict mode and a temporary platform field-size limit rather than its small default. That limit is process-wide: NLP serializes its own parsing and restores the previous value, but independent CSV callers are not synchronized. No artificial row/field ceiling, automatic dependency acquisition, source mutation, or external communication. NLP-01C adds the Shared matrix selection integration below; subsequent phases handle transfer, general corpus inspection, segmentation and scientific features.
+
+## Select text columns from a Shared matrix (NLP-01C)
+
+Open a **finalized, null-aware** Shared export and its explicit JSON manifest when launching the local shell:
+
+```bash
+PYTHONPATH="src:/path/to/PAH_Shared/src" python -m nlp_lab \
+  --matrix /path/to/matrix.tsv --manifest /path/to/matrix.tsv.matrix.json
+```
+
+Open the printed loopback URL and select **Data & Corpus**. The panel uses PAH_Shared's actual column inspector, not a second matrix editor. It shows exact full-export profiles for visible columns with text storage. Search, filter, select and order columns, then click **Use proposed column layout**. Nothing is selected by default. The displayed last-validated corpus digest and count refer only to that explicitly applied proposal, not subsequent unsubmitted edits. The browser request materializes a temporary corpus over all exported rows and returns a summary, not raw text, an active registered dataset, or a persisted artifact. Returning to the workbench retains the current client-side proposal while that page is open; reloading the page resets it.
+
+Headless operation also supports an explicitly ordered row subset:
+
+```python
+from nlp_lab.matrix_selection import open_matrix_text_files
+
+workspace = open_matrix_text_files("matrix.tsv", "matrix.tsv.matrix.json")
+profile = workspace.profile()
+print([(c["column_id"], c["title"]) for c in profile["columns"]])
+proposal = {"source": profile["source"], "column_ids": ["procedure-column-id"]}
+corpus = workspace.materialize(proposal, corpus_id="procedures")
+# Or pass row_ids=[...] explicitly to select/reorder known stable row IDs.
+```
+
+A workspace holds one validated export in memory; opening another revision requires a new workspace. The actual original matrix binding is preserved in the corpus, and the inspector's derived source revision is the manifest hash. Changed exports reject old proposals. Numeric and boolean storage columns cannot be selected or coerced to text. All columns, including unselected ones, are validated by Shared before profiling. Missing input states and source character offsets are preserved. Text storage is not evidence of a scientific free-text role: choose relevant fields explicitly.
+
+The optional HTTP panel is a local, read-only validation interface for the explicitly opened matrix; its selection POST checks Host and same Origin and takes only the Shared layout, never dataset paths, raw rows or commands. The shell holds aggregate metadata in memory and has no local-user authentication, so use it only on a trusted local machine. Files are never changed. No direct ML_Lab application transfer, automatic file discovery, persistence or NLP analysis is implemented in this patch. CLI pair opening and headless materialization work independently of PAH's orchestration.
