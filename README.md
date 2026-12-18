@@ -526,3 +526,7 @@ lexical term IDs and IDF weights. `smooth_idf` defaults to true, `norm` to
 `l2`; optional sublinear term frequencies and `none`/`l1` normalization are
 available. Missing/null rows remain `None`, observed empty rows remain `[]`.
 Weights are sparse floats and are not ML_Lab DataMatrix exports.
+
+### NLP-03F numerical representation contracts
+
+Use `nlp_lab.representations.validate_representation`, `as_sparse` and `as_dense` to validate and explicitly convert count/TF-IDF outputs. Missing rows remain `None`, while observed empty rows become zero vectors. Dense conversion is opt-in; pass `max_cells` to enforce a caller-selected allocation budget. Result checksums are recalculated and original matrices are unchanged.

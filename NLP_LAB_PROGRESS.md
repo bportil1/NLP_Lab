@@ -209,3 +209,8 @@
   Fixed vocabulary, source identities, null/empty states, checksum verification
   and immutable inputs retained. v0.0.25. Headless API; browser acceptance pending.
 - Next NLP-03F.
+
+## December 18, 2026 — NLP-03F
+
+- Added canonical sparse/dense numerical representation contracts, structural and checksum validation, explicit dense conversion with optional caller budget, and zero-preserving sparse conversion. No automatic dense allocation, data mutation, or external dependencies. v0.0.26.
+- Next NLP-03G: fitted vocabulary persistence and reusable transformations.
