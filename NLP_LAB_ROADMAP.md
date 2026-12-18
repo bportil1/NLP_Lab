@@ -61,7 +61,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 
 ## Phase 4 — Linguistic analysis
 
-- [ ] **NLP-04A** — Replaceable linguistic analysis provider contracts
+- [x] **NLP-04A** — Replaceable local linguistic provider contracts, explicit registry, version-pinned request/result schemas and original-source-span validation (no installed linguistic model yet)
 - [ ] **NLP-04B** — Part-of-speech tagging
 - [ ] **NLP-04C** — Grammatical dependency parsing
 - [ ] **NLP-04D** — Phrase and syntactic structure extraction

@@ -589,3 +589,57 @@ install or fetch dependencies, change the active dataset, or silently overwrite
 original data. Adoption through a verified, authorized owner publication path
 and native UI still require separate work. `max_materialized_cells` is an
 optional caller-defined resource budget; there is no baked-in size ceiling.
+
+### NLP-04A — Explicit linguistic provider contracts (Python API)
+
+`nlp_lab.linguistic_providers` defines versioned request, response and analysis
+artifacts for POS tagging, dependency parsing, phrase extraction, general or
+domain NER, and contextual expression detection. It does **not** implement any
+of these linguistic algorithms or supply/download pretrained models. These
+capabilities can be implemented independently starting in NLP-04B.
+
+Callers must explicitly provide an offline provider object supporting
+`describe() -> ProviderDescriptor` and `analyze(request) -> response`.
+A per-caller `LinguisticProviderRegistry` registers and resolves a named provider
+by its exact declared capability; it refuses duplicate IDs, changed descriptors,
+external providers, missing capabilities and implicit fallback. A typical flow:
+
+```python
+from nlp_lab.linguistic_providers import (
+    LinguisticProviderRegistry, analyze_linguistic_corpus,
+    validate_linguistic_result,
+)
+
+# local_provider: caller-supplied, vetted local implementation
+# corpus: existing, validated nlp_lab.corpus.TextCorpus
+capability = 'nlp-lab.pos-tag@1'
+registry = LinguisticProviderRegistry()
+registry.register(local_provider)
+selected = registry.resolve(local_provider.describe().provider_id, capability)
+artifact = analyze_linguistic_corpus(
+    corpus, selected, capability=capability, settings={'language': 'en'},
+)
+validate_linguistic_result(artifact, corpus, expected_provider=selected.describe())
+```
+
+A provider receives a detached `nlp-lab.linguistic-request@1` JSON object
+with original UTF-8 text, stable record IDs, text checksums and user-supplied
+settings. It must return `nlp-lab.linguistic-provider-response@1` with the same
+`request_sha256` and exactly one row per observed source record. Each row has
+`record_id`, `text_sha256`, `status` (`ok`, `no_match`, `unsupported` or `failed`),
+`annotations` and `relations` lists. Annotation objects contain unique `id`,
+zero-based Unicode half-open `start`/`end` into **original**, unnormalized text,
+`label`, and optionally original `text`, finite 0–1 `score` and JSON `attributes`.
+Relations link annotations in the same source record using `source_id`,
+`target_id` (null for ROOT where appropriate), and `label`; optional score and
+JSON attributes are supported. Overlapping annotations are permitted.
+
+NLP_Lab retains absent/null corpus rows as unprocessed and never substitutes
+empty strings for them. Observed empty text remains a real input. The resulting
+`nlp-lab.linguistic-analysis@1` artifact preserves original corpus/selection
+revisions, provider/model declaration, settings, request and result digests.
+`validate_linguistic_result` detects altered results and stale sources, but it
+**does not establish scientific accuracy** or verify that untrusted provider
+code is genuinely offline. Providers are trusted code invoked explicitly, not
+network-isolated plugins. No native UI, model discovery or automatic downloads
+are provided at this stage.
