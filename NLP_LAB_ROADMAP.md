@@ -44,7 +44,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 - [x] **NLP-02F** — Stemming, lemmatization and stop-word management
 - [x] **NLP-02G** — Custom terminology, abbreviations and domain dictionaries
 - [x] **NLP-02H** — Segmentation inspection, manual correction and batch review
-- [ ] **NLP-02I** — Reusable preprocessing pipelines and transformation provenance
+- [x] **NLP-02I** — Reusable preprocessing pipelines and transformation provenance
 
 ## Phase 3 — Text statistics and numerical representations
 

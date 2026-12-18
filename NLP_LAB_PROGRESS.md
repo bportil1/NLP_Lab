@@ -176,3 +176,8 @@
 
 - Added read-only paginated candidate inspection and explicit per-record accept, reject and manually corrected source-span review. Batch review uses caller-selected stable record IDs; conflicting/stale identities and invalid spans are rejected. Derived artifacts retain source digests, candidate digests, missing states and diagnostics; original corpora are immutable.
 - NLP_Lab v0.0.19. Headless Python API only; interactive manual review UI and live browser acceptance pending. Next NLP-02I.
+
+## December 18, 2026 — NLP-02I
+
+- Added explicit ordered, reusable preprocessing pipeline recipes combining normalization, tokenization, literal/regex segmentation and morphology, with per-stage configuration, input/output hashes and deterministic result provenance. Annotations are computed on the current derived text; source offsets are claimed only until a text-changing transformation. No original corpus mutation, remote calls or model downloads. NLP_Lab v0.0.20.
+- Phase 2 patch implementation complete; native UI pipeline editing and live browser acceptance remain pending. Next NLP-03A.

@@ -471,3 +471,18 @@ Use `nlp_lab.terminology.TermEntry`, `TerminologyConfig`, `annotate_terms` and `
 ### NLP-02H segmentation inspection and manual batch review
 
 Use `nlp_lab.segmentation_review.inspect_segments(corpus, offset=0, limit=50)` for paginated read-only candidate inspection. Use `review_segments(corpus, accept_record_ids=(...), reject_record_ids=(...), corrections=(SpanCorrection(record_id, ((start, end), ...), note),))` to produce an immutable-source review artifact. Corrected spans are original Unicode codepoint offsets, ordered and nonoverlapping. Omitted records remain pending. No text rewriting, inferred action approval, UI review panel or external communication.
+
+### NLP-02I reusable preprocessing pipelines
+
+`nlp_lab.pipeline.PipelineStep`, `PipelineConfig` and `run_pipeline` compose explicit, named normalization, tokenization, segmentation and morphology stages. Steps execute in order. Only normalization modifies the detached derived text; other stages annotate the current text. Each stage records input/output SHA-256, annotation offsets relative to its input, and a provenance digest. After any text-changing normalization, annotations are explicitly marked `derived_text` rather than falsely claiming original source offsets. Source records and missingness are unchanged. No I/O, model downloads or implicit external dependencies.
+
+```python
+from nlp_lab.pipeline import PipelineStep, PipelineConfig, run_pipeline
+from nlp_lab.normalization import NormalizationConfig
+from nlp_lab.tokenization import TokenizationConfig
+recipe = PipelineConfig((
+    PipelineStep('lowercase', 'normalize', NormalizationConfig(case='lower')),
+    PipelineStep('words', 'tokenize', TokenizationConfig(level='word')),
+))
+result = run_pipeline(corpus, recipe)
+```
