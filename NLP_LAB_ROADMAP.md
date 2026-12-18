@@ -25,7 +25,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 
 ## Phase 1 — Data ingestion and corpus management
 
-- [ ] **NLP-01A** — Canonical text and corpus objects
+- [x] **NLP-01A** — Canonical text and corpus objects (immutable native/matrix records, original input states, source spans and ordered corpus pins; ingestion and transfer pending)
 - [ ] **NLP-01B** — CSV, TSV, JSON, plain-text and compatible matrix ingestion
 - [ ] **NLP-01C** — PAH_Shared matrix integration and text-column selection
 - [ ] **NLP-01D** — ML_Lab data import and explicit artifact transfer

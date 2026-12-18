@@ -4,7 +4,7 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. No analytical engines, provider backends or complete cross-application transfers are implemented yet.
+**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. No ingestion UI, analytical engines, provider backends or complete cross-application transfers are implemented yet.
 
 ## Development direction
 
@@ -60,3 +60,18 @@ The command exits nonzero when the required stable Shared 0.4.2–0.4.x UI or po
 The read-only `/health` and `/api/shell` responses expose current external-policy status; the shell displays it on startup. Reopening/reloading the page refreshes the displayed status. There is no module-specific network toggle. In managed mode, PAH's existing policy binding and inherited offline flags govern; standalone defaults to deny. Missing or incompatible Shared policy fails closed for external operations. Local provider paths do not require network permission.
 
 Future provider adapters must use `require_local_provider` before local-only operations, `require_external_provider` immediately before every external service request, and `require_external_acquisition` separately before model/dependency downloads. Standalone external permission must be explicitly supplied by the owner to an operation (no CLI or web switch added here); it cannot override managed restrictions. These checks reuse Shared's live policy and are not reusable authorization tokens. No external backend or downloader exists yet. Third-party code is not sandboxed by this API: future adapters must enforce offline options and prohibit implicit model acquisition, remote fallback and unsolicited transfers, including retries and redirects. No OS isolation or hardware discovery is performed.
+
+## Canonical text and corpus objects (NLP-01A)
+
+```python
+from nlp_lab.contracts import NativeTextRef, ResultStatus
+from nlp_lab.corpus import TextRecord, TextCorpus
+
+record = TextRecord.from_text(NativeTextRef("example", "r1", "001"),
+                              "Check pins 1, 2, 3; then reset")
+missing = TextRecord(NativeTextRef("example", "r1", "002"), ResultStatus.NULL)
+corpus = TextCorpus("example-corpus", [record, missing])
+assert record.extract(record.span(0, 5)) == "Check"
+```
+
+This is an in-memory example, not a file import or analysis operation. Native source IDs and revisions must be supplied by the source owner; the ingestion adapter will establish source fingerprints and record identities in NLP-01B. Matrix records instead reuse `TextCellRef` and `TextSelection` from NLP-00C. A matrix corpus requires every selected cell, including absent, null and empty cells, in explicit row-major selection order. Record identity is independent of display position or text equality but is scoped to the original source revision/export. Corpus pins also include input states, original text hashes and order. Never use a record hash alone as proof of content equality or as a cross-revision join key. Preserve the original matrix manifest alongside the corpus. See the contracts document for validation boundaries. Full import, grouping, feature joining, persistence, chunked processing and text analysis remain pending.

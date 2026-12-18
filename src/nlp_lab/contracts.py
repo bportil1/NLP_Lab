@@ -191,16 +191,32 @@ def bind_matrix_text_selection(payload: dict, *, column_ids, row_ids=None,
 
 
 @dataclass(frozen=True)
+class NativeTextRef:
+    """Revision-scoped native text reference; identifiers are supplied by the owner.
+
+    Not a filesystem path or proof that a source was read. Native ingestion must
+    establish stable IDs and revision provenance in its own adapter.
+    """
+    source_id: str
+    revision: str
+    unit_id: str
+
+    def __post_init__(self):
+        for key in ('source_id', 'revision', 'unit_id'):
+            _id(getattr(self, key), key)
+
+
+@dataclass(frozen=True)
 class SourceSpan:
-    """Half-open Unicode code-point offsets into the exact original cell text."""
-    cell: TextCellRef
+    """Half-open Unicode code-point offsets into exact original text (native or matrix)."""
+    cell: TextCellRef | NativeTextRef
     start: int
     end: int
     original_text_sha256: str
 
     def __post_init__(self):
-        if not isinstance(self.cell, TextCellRef):
-            raise ContractError('Source span requires a cell reference')
+        if not isinstance(self.cell, (TextCellRef, NativeTextRef)):
+            raise ContractError('Source span requires a text reference')
         if type(self.start) is not int or type(self.end) is not int or not 0 <= self.start < self.end:
             raise ContractError('Invalid half-open source span')
         _digest(self.original_text_sha256, 'original_text_sha256')
