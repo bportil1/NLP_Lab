@@ -4,7 +4,7 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. No ingestion UI, analytical engines, provider backends or complete cross-application transfers are implemented yet.
+**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. No ingestion UI, analytical engines, provider backends or complete cross-application transfers are implemented yet.
 
 ## Development direction
 
@@ -74,4 +74,50 @@ corpus = TextCorpus("example-corpus", [record, missing])
 assert record.extract(record.span(0, 5)) == "Check"
 ```
 
-This is an in-memory example, not a file import or analysis operation. Native source IDs and revisions must be supplied by the source owner; the ingestion adapter will establish source fingerprints and record identities in NLP-01B. Matrix records instead reuse `TextCellRef` and `TextSelection` from NLP-00C. A matrix corpus requires every selected cell, including absent, null and empty cells, in explicit row-major selection order. Record identity is independent of display position or text equality but is scoped to the original source revision/export. Corpus pins also include input states, original text hashes and order. Never use a record hash alone as proof of content equality or as a cross-revision join key. Preserve the original matrix manifest alongside the corpus. See the contracts document for validation boundaries. Full import, grouping, feature joining, persistence, chunked processing and text analysis remain pending.
+This is an in-memory example, not a file import or analysis operation. Native source IDs and revisions must be supplied by the source owner; the NLP-01B ingestion adapter below establishes source fingerprints and record identities. Matrix records instead reuse `TextCellRef` and `TextSelection` from NLP-00C. A matrix corpus requires every selected cell, including absent, null and empty cells, in explicit row-major selection order. Record identity is independent of display position or text equality but is scoped to the original source revision/export. Corpus pins also include input states, original text hashes and order. Never use a record hash alone as proof of content equality or as a cross-revision join key. Preserve the original matrix manifest alongside the corpus. See the contracts document for validation boundaries. Local import is available below; grouping, feature joining, persistence, chunked processing and text analysis remain pending.
+
+## Local corpus ingestion (NLP-01B)
+
+Explicitly import native data into the canonical corpus, with no Shared dependency:
+
+```python
+from nlp_lab.ingestion import ingest_native_file, ingest_native_bytes
+
+loaded = ingest_native_file(
+    "procedures.csv", format="csv", columns=["Procedure", "Notes"],
+    source_id="experiment-1", corpus_id="procedures",
+)
+corpus = loaded.corpus
+print(loaded.raw_sha256, loaded.revision, len(corpus.records))
+
+single_document = ingest_native_bytes(
+    b"check pins 1, 2; reset, then inspect",
+    format="text", source_id="procedure-note", corpus_id="example",
+).corpus
+```
+
+- CSV/TSV: explicitly declare format and exact ordered header titles; headers must be present and unique. Rows must match the header width. Quoted fields preserve embedded delimiters and newlines. Empty fields are empty strings; ordinary CSV/TSV cannot distinguish absent/null from empty, and literal backslash-N and backslash-E remain text. No automatic header, delimiter, missing-token or type inference.
+- JSON: a top-level array of objects with explicit ordered selected keys (missing keys are absent, JSON null is null), or an array of strings/null with `columns=None`. JSON duplicate keys and nonstandard NaN/Infinity literals are rejected. Selected numbers, booleans, objects and arrays are rejected rather than stringified. Unselected fields are not included in the corpus.
+- Plain text: one entire document, including original whitespace and punctuation. No splitting on commas, semicolons or newlines. UTF-8 is strict and preserves a BOM as a character; choose `encoding="utf-8-sig"` explicitly to consume a leading BOM.
+- Native source IDs are caller-chosen; the adapter fingerprints the original bytes and import format, encoding and layout. Record identity uses zero-based row position and exact field key within that pinned revision; reselecting columns preserves the same record identity. Never join across file revisions by position. Retain the original file and returned import recipe. Malformed input fails atomically, with no partially returned corpus.
+
+For a compatible, explicit PAH_Shared null-aware matrix export, use the actual installed/local Shared API:
+
+```python
+from nlp_lab.ingestion import ingest_matrix_export, ingest_matrix_files
+
+# payload is an existing owner-finalized Shared export, not a preview.
+corpus = ingest_matrix_export(
+    payload, corpus_id="procedures-from-matrix",
+    column_ids=["procedure-column-id"], row_ids=None,
+)
+# An explicitly paired local CSV/TSV and manifest can be imported instead.
+corpus = ingest_matrix_files(
+    "matrix.tsv", "matrix.manifest.json", corpus_id="procedures-from-matrix",
+    column_ids=["procedure-column-id"],
+)
+```
+
+The matrix decoder validates every exported row and column, including unselected cells, with Shared's own decoder before forming the ordered NLP corpus. Stable Shared IDs and absent/null/empty states survive; ordinary CSV never triggers this decoder implicitly. Pass `expected_binding=previous_corpus.selection.binding` to reject a changed manifest or export. Keep the original manifest/export; checksum and binding validation detect mismatches, not source authenticity or authorization. No ML_Lab import dependency is required. The tested owner export path is not yet an interactive transfer or a reverse join.
+
+These are synchronous, in-memory APIs, not GUI or persistent corpus management. The Python standard CSV reader uses strict mode and a temporary platform field-size limit rather than its small default. That limit is process-wide: NLP serializes its own parsing and restores the previous value, but independent CSV callers are not synchronized. No artificial row/field ceiling, automatic dependency acquisition, source mutation, or external communication. NLP-01C will develop the Shared matrix selection integration; subsequent phases handle transfer, inspection, segmentation and scientific features.

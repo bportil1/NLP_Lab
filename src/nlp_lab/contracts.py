@@ -130,8 +130,8 @@ def bind_matrix_text_selection(payload: dict, *, column_ids, row_ids=None,
 
     Validates the envelope checksum, plan and selection metadata. Does NOT
     parse CSV/TSV, validate each cell, authenticate provenance, replay owner
-    operations, or grant permission. NLP-01B must use Shared's actual decoder
-    and verify the complete payload before any scientific use. A page/preview
+    operations, or grant permission. Use ingestion.ingest_matrix_export for complete
+    decoding with Shared's actual decoder before any scientific use. A page/preview
     or ordinary CSV without its explicit null-aware manifest is not accepted.
     """
     try:
@@ -195,7 +195,7 @@ class NativeTextRef:
     """Revision-scoped native text reference; identifiers are supplied by the owner.
 
     Not a filesystem path or proof that a source was read. Native ingestion must
-    establish stable IDs and revision provenance in its own adapter.
+    establish stable IDs and revision provenance in its own adapter (see ingestion).
     """
     source_id: str
     revision: str
