@@ -534,3 +534,11 @@ Use `nlp_lab.representations.validate_representation`, `as_sparse` and `as_dense
 ### NLP-03G: reusable fitted models
 
 Use `nlp_lab.fitted_models.save_fitted_model(path, model)` to persist a fitted count or TF-IDF model as local JSON. It refuses to overwrite by default; pass `overwrite=True` explicitly to replace. Use `load_fitted_model(path)` to verify and reload, then `transform_with_fitted_model(corpus, model)` on a new corpus. Training vocabulary and IDF remain fixed. Paths are local; no model download or network communication occurs.
+
+### NLP-03H — Offline embedding providers
+
+`nlp_lab.embeddings.LocalWordEmbeddingProvider` accepts explicitly supplied word-to-vector mappings. `embed_text` and `embed_corpus` produce word-level, sentence-level or document-level results; sentence and document vectors use mean pooling of matching vectors, with token coverage, original text spans and SHA-256 integrity metadata. Missing data and unknown words remain distinguishable from observed zero vectors. This provider does **not** bundle a pretrained semantic model or download one.
+
+### NLP-03I — Representation inspection and comparison
+
+Use `nlp_lab.representation_inspection.inspect_representation(artifact, offset=0, limit=100)` for read-only per-row metrics and chart-ready series. `compare_representations({"counts": count_artifact, "tfidf": tfidf_artifact})` compares artifacts from the same corpus revision and record-ID set. Both verify source checksums, preserve missing-versus-zero distinctions, and avoid densification of sparse inputs. These are descriptive diagnostics, **not** embedding-quality evaluations. An interactive graphing interface remains pending.

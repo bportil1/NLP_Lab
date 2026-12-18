@@ -219,3 +219,13 @@
 
 - Added explicit local JSON persistence for fitted count and TF-IDF models with bundle and model integrity validation, atomic writes and overwrite protection. Loaded models can transform new corpora using frozen training vocabulary and IDF weights; no refitting, pickle execution, remote services or source mutation. v0.0.27.
 - Next NLP-03H local word, sentence and document embedding providers.
+
+## December 18, 2026 — NLP-03H
+
+- Added a deterministic, local word-vector provider that accepts explicitly supplied finite vectors. Word, sentence and document projections preserve source offsets and record identities, report out-of-vocabulary coverage, and support mean pooling and optional L2 normalization. Missing records remain missing; no pretrained model is included or downloaded. NLP_Lab v0.0.28.
+- Embeddings are derived representations rather than verified semantic or contextual models. Native UI acceptance remains pending.
+
+## December 18, 2026 — NLP-03I
+
+- Added read-only representation inspection and comparative chart-data summaries for sparse count/TF-IDF, canonical dense, and offline embedding artifacts. The inspector validates source checksums, preserves corpus revisions and record identities, distinguishes missing from zero-valued rows, and pages detailed results without densifying sparse input. NLP_Lab v0.0.29.
+- Headless chart-ready API; graphical UI and live-browser acceptance remain pending. Next NLP-03J export and reintegration of derived features into ML_Lab.
