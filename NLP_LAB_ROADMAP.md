@@ -43,7 +43,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 - [x] **NLP-02E** — Context-sensitive segmentation of irregularly formatted descriptions (opt-in quote/bracket/escape-aware candidates; headless)
 - [x] **NLP-02F** — Stemming, lemmatization and stop-word management
 - [x] **NLP-02G** — Custom terminology, abbreviations and domain dictionaries
-- [ ] **NLP-02H** — Segmentation inspection, manual correction and batch review
+- [x] **NLP-02H** — Segmentation inspection, manual correction and batch review
 - [ ] **NLP-02I** — Reusable preprocessing pipelines and transformation provenance
 
 ## Phase 3 — Text statistics and numerical representations

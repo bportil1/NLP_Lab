@@ -171,3 +171,8 @@
 
 - Added explicit caller-owned terminology, abbreviation and domain dictionaries with longest-match nonoverlapping source annotations, exact original offsets, corpus provenance, and no source mutation. No automatic domain inference, ontology lookup, or remote model downloads. NLP_Lab v0.0.18.
 - Next NLP-02H segmentation inspection, manual correction and batch review. Browser acceptance pending.
+
+## December 18, 2026 — NLP-02H
+
+- Added read-only paginated candidate inspection and explicit per-record accept, reject and manually corrected source-span review. Batch review uses caller-selected stable record IDs; conflicting/stale identities and invalid spans are rejected. Derived artifacts retain source digests, candidate digests, missing states and diagnostics; original corpora are immutable.
+- NLP_Lab v0.0.19. Headless Python API only; interactive manual review UI and live browser acceptance pending. Next NLP-02I.

@@ -467,3 +467,7 @@ result = segment_irregular_text('open "valve; A"; inspect lens', config)
 ### NLP-02G terminology dictionaries
 
 Use `nlp_lab.terminology.TermEntry`, `TerminologyConfig`, `annotate_terms` and `annotate_corpus` for explicit, opt-in terminology and abbreviation annotations. Each entry supplies a surface, canonical label, `term` or `abbreviation` category, and optional domain. Matching preserves exact original codepoint spans and text; canonical labels are derived annotations only. Overlapping matches resolve deterministically by earliest start and longest match; ambiguous duplicate surfaces are rejected. No automatic language/domain inference or source rewriting.
+
+### NLP-02H segmentation inspection and manual batch review
+
+Use `nlp_lab.segmentation_review.inspect_segments(corpus, offset=0, limit=50)` for paginated read-only candidate inspection. Use `review_segments(corpus, accept_record_ids=(...), reject_record_ids=(...), corrections=(SpanCorrection(record_id, ((start, end), ...), note),))` to produce an immutable-source review artifact. Corrected spans are original Unicode codepoint offsets, ordered and nonoverlapping. Omitted records remain pending. No text rewriting, inferred action approval, UI review panel or external communication.
