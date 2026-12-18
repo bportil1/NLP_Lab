@@ -414,3 +414,16 @@ without losing their original states. Results pin corpus and configuration
 digests. This is heuristic tokenization, **not** action segmentation, language
 identification, or a promise of normalized-to-original offset alignment.
 No external model, network access, or file mutation is involved.
+
+
+### NLP-02C: explicit literal and regex segmentation
+
+`nlp_lab.segmentation` exposes `SegmentationConfig`, `segment_text`, and
+`segment_corpus`. The default is a literal newline delimiter; regex matching
+requires `mode="regex"`. Optional delimiter retention, empty segments,
+trimming and limited regex flags are explicit. Each result has original
+Unicode codepoint offsets and a segment/delimiter kind. Missing values retain
+their original states. Zero-width matches are rejected, including those that
+only occur in the input. Corpus results include source and configuration
+checksums. These are user-defined boundaries, **not** inferred procedural
+actions or normalized-text source offsets. No source writes or network access.

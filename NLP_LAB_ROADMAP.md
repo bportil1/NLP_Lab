@@ -38,7 +38,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 
 - [x] **NLP-02A** — Configurable text cleaning and normalization
 - [x] **NLP-02B** — Word, sentence and paragraph tokenization
-- [ ] **NLP-02C** — Configurable delimiter and regular-expression segmentation
+- [x] **NLP-02C** — Configurable delimiter and regular-expression segmentation
 - [ ] **NLP-02D** — Linguistic clause and action-boundary segmentation
 - [ ] **NLP-02E** — Context-sensitive segmentation of irregularly formatted descriptions
 - [ ] **NLP-02F** — Stemming, lemmatization and stop-word management

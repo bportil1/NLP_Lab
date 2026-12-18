@@ -139,3 +139,13 @@
 - Implemented opt-in Unicode-aware word, heuristic sentence and blank-line paragraph tokenization with original codepoint offsets, exact text slices, and stable record IDs. Optional punctuation and sentence newline splitting. No action segmentation or normalized-offset alignment.
 - Non-destructive revision/configuration-pinned corpus views, original missingness preserved. Version 0.0.13; NLP_Lab only.
 - Next: NLP-02C configurable delimiter and regular-expression segmentation. Live browser acceptance remains pending.
+
+
+## December 18, 2026 — NLP-02C
+
+- Added explicit literal/regex delimiter segmentation with exact original
+  source spans, optional delimiter retention, empty-segment inclusion and
+  trimming. Reject invalid/zero-width regex matches; no inferred action
+  segmentation, source mutation, arbitrary record ceilings or new dependencies.
+- NLP_Lab only, version 0.0.14. Live browser acceptance remains pending.
+- Next NLP-02D per-record preprocessing recipes and pipeline composition.
