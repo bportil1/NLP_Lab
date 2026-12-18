@@ -427,3 +427,19 @@ their original states. Zero-width matches are rejected, including those that
 only occur in the input. Corpus results include source and configuration
 checksums. These are user-defined boundaries, **not** inferred procedural
 actions or normalized-text source offsets. No source writes or network access.
+
+### NLP-02D: heuristic clause/action boundary candidates
+
+`nlp_lab.action_boundaries` exposes `ActionBoundaryConfig`, `identify_action_boundaries`,
+and `identify_corpus_action_boundaries`. Semicolon/newline boundaries are explicit.
+Conjunction candidates (`and`, `then`, `next`, etc.) require a following word
+from an **explicit caller-provided** action vocabulary by default. No dictionary
+is silently inferred, and all outputs are *candidates*, not verified actions.
+The original text and Unicode character spans are preserved; results are detached
+and revision-pinned. No automatic pipeline, ML model, file rewrite or network access.
+
+```python
+from nlp_lab.action_boundaries import ActionBoundaryConfig, identify_action_boundaries
+config = ActionBoundaryConfig(action_verbs=('close', 'verify'))
+clauses = identify_action_boundaries('open valve and close valve; verify pressure', config)
+```

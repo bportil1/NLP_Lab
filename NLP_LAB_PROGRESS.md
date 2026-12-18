@@ -148,4 +148,10 @@
   trimming. Reject invalid/zero-width regex matches; no inferred action
   segmentation, source mutation, arbitrary record ceilings or new dependencies.
 - NLP_Lab only, version 0.0.14. Live browser acceptance remains pending.
-- Next NLP-02D per-record preprocessing recipes and pipeline composition.
+- Next NLP-02D linguistic clause and action-boundary segmentation (per canonical roadmap).
+
+## December 18, 2026 — NLP-02D
+
+- Added deterministic, opt-in heuristic clause/action boundary candidates over original text, explicit semicolon/newline separators, and optional conjunction candidates gated by caller-declared action verbs. No claim of verified linguistic parses or actions.
+- Original Unicode codepoint spans, record/source identities, missingness and revision/configuration/result hashes retained. No source writes, external dependencies or arbitrary count limits.
+- NLP_Lab v0.0.15. Next NLP-02E context-sensitive irregular-description segmentation. Native UI/live browser acceptance pending.
