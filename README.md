@@ -683,4 +683,49 @@ never changes original text. Missing/null rows remain `not_processed`, while
 observed empty text remains `no_match`.
 
 This is a headless Python interface. Linguistic tagging accuracy, POS review
-UI, statistical model integration and dependency parsing are still pending.
+UI, statistical model integration and trained dependency parsing remain pending.
+
+
+### NLP-04C — Source-bound dependency structures (offline heuristic baseline)
+
+`nlp_lab.dependency_parsing` introduces an explicit, replaceable local
+`nlp-lab.dependency-parse@1` provider and a small English rule/lexicon
+candidate parser. Its syntactic nodes are source-aligned UPOS token annotations;
+relations point from **dependent to head**, with exactly one null-headed `root`
+edge per sentence. The validator checks ordering, non-overlap, sentence
+membership, one head per token, one root per sentence, and absence of cycles,
+even when a different caller-supplied local provider generates the results.
+A successful structural validation **does not certify linguistic accuracy**.
+
+```python
+from nlp_lab.dependency_parsing import (
+    LocalRuleDependencyParser, parse_dependency_corpus, validate_dependency_result,
+)
+
+# corpus: already validated nlp_lab.corpus.TextCorpus
+provider = LocalRuleDependencyParser(
+    lexicon={'valve': 'NOUN', 'pressure': 'NOUN'},
+    action_verbs=['open', 'inspect', 'measure'],
+)
+artifact = parse_dependency_corpus(corpus, provider, settings={
+    'language': 'en', 'sentence_newlines': True, 'include_punctuation': True,
+})
+validate_dependency_result(artifact, corpus, expected_provider=provider.describe())
+# artifact['rows'][0]['annotations'] -> source-spanned tokens + UPOS
+# artifact['rows'][0]['relations']   -> proposed root/dep/det/obj/... edges
+```
+
+Defaults use the small offline POS baseline from NLP-04B. Supplying a custom
+single-token POS lexicon or action-verb list changes the pinned model digest;
+no provider is silently replaced. The parser selects recognized verbs as
+candidate roots and uses explicitly marked fallback roots and `dep` edges for
+unresolved syntax. It is **not** a trained parser, UD-certified treebank model,
+or reliable procedure/action interpreter; sentence segmentation itself is the
+previous NLP-02B heuristic and may be wrong for abbreviations or irregular
+text. Unsupported languages return `unsupported`; null/absent text stays
+unprocessed, and observed empty text returns `no_match`.
+
+This patch offers a headless Python API. Graph visualization, manual review,
+trained model adapters, precision/recall validation and context-aware phrase
+structures remain future work. No external services, dependencies, file I/O
+or modifications to PAH/PAH_Shared/ML_Lab were added.

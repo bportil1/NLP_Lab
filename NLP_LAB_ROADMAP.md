@@ -63,7 +63,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 
 - [x] **NLP-04A** — Replaceable local linguistic provider contracts, explicit registry, version-pinned request/result schemas and original-source-span validation (no installed linguistic model yet)
 - [x] **NLP-04B** — Offline, conservative English rule/lexicon UPOS tagging via NLP-04A providers; explicit custom vocabulary, original Unicode spans, unknown X (not a trained POS model)
-- [ ] **NLP-04C** — Grammatical dependency parsing
+- [x] **NLP-04C** — Explicit local provider-based dependency parsing; conservative English candidate trees, source-bound UPOS nodes and validated rooted acyclic per-sentence graphs (not trained syntactic parsing)
 - [ ] **NLP-04D** — Phrase and syntactic structure extraction
 - [ ] **NLP-04E** — Named entity recognition
 - [ ] **NLP-04F** — Custom domain-specific entity recognition
