@@ -486,3 +486,9 @@ recipe = PipelineConfig((
 ))
 result = run_pipeline(corpus, recipe)
 ```
+
+### NLP-03A lexical profiling (Python API)
+
+`from nlp_lab.lexical_profile import LexicalProfileConfig, profile_lexical_corpus`
+
+Call `profile_lexical_corpus(corpus, LexicalProfileConfig(casefold=True))` with a canonical `TextCorpus`. The result is a detached dictionary containing `summary`, `records`, revision identifiers, and `result_sha256`. Missing records have `metrics=None`; empty and whitespace-only observed records remain counted. Tokens use deterministic Unicode-aware word heuristics; lexical counts are descriptive, not a fitted vocabulary or vector representation. No UI controls are added by this patch.

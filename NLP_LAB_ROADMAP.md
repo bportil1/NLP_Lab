@@ -48,7 +48,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 
 ## Phase 3 — Text statistics and numerical representations
 
-- [ ] **NLP-03A** — Descriptive text statistics and lexical profiling
+- [x] **NLP-03A** — Descriptive text statistics and lexical profiling
 - [ ] **NLP-03B** — Vocabulary construction and frequency analysis
 - [ ] **NLP-03C** — Word and character n-gram extraction
 - [ ] **NLP-03D** — Bag-of-words and count vectorization

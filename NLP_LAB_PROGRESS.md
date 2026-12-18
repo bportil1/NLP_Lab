@@ -181,3 +181,8 @@
 
 - Added explicit ordered, reusable preprocessing pipeline recipes combining normalization, tokenization, literal/regex segmentation and morphology, with per-stage configuration, input/output hashes and deterministic result provenance. Annotations are computed on the current derived text; source offsets are claimed only until a text-changing transformation. No original corpus mutation, remote calls or model downloads. NLP_Lab v0.0.20.
 - Phase 2 patch implementation complete; native UI pipeline editing and live browser acceptance remain pending. Next NLP-03A.
+
+## December 18, 2026 — NLP-03A
+
+- Added deterministic original-text lexical profiling: per-record and corpus word/token counts, type-token ratio, hapax types, Unicode codepoint and UTF-8 lengths, whitespace and line breaks. Missing/null/empty/whitespace-only states remain distinct; optional casefold and punctuation inclusion. Token boundaries reuse NLP-02B and are heuristic, not a linguistic parse.
+- Immutable corpus/source identities, revision pins and result checksums; no source mutation, fitted vocabulary, vectorization, or external dependencies. NLP_Lab v0.0.21. Next NLP-03B vocabulary construction and frequency analysis.
