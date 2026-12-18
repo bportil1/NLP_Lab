@@ -214,3 +214,8 @@
 
 - Added canonical sparse/dense numerical representation contracts, structural and checksum validation, explicit dense conversion with optional caller budget, and zero-preserving sparse conversion. No automatic dense allocation, data mutation, or external dependencies. v0.0.26.
 - Next NLP-03G: fitted vocabulary persistence and reusable transformations.
+
+## December 18, 2026 — NLP-03G
+
+- Added explicit local JSON persistence for fitted count and TF-IDF models with bundle and model integrity validation, atomic writes and overwrite protection. Loaded models can transform new corpora using frozen training vocabulary and IDF weights; no refitting, pickle execution, remote services or source mutation. v0.0.27.
+- Next NLP-03H local word, sentence and document embedding providers.

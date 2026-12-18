@@ -530,3 +530,7 @@ Weights are sparse floats and are not ML_Lab DataMatrix exports.
 ### NLP-03F numerical representation contracts
 
 Use `nlp_lab.representations.validate_representation`, `as_sparse` and `as_dense` to validate and explicitly convert count/TF-IDF outputs. Missing rows remain `None`, while observed empty rows become zero vectors. Dense conversion is opt-in; pass `max_cells` to enforce a caller-selected allocation budget. Result checksums are recalculated and original matrices are unchanged.
+
+### NLP-03G: reusable fitted models
+
+Use `nlp_lab.fitted_models.save_fitted_model(path, model)` to persist a fitted count or TF-IDF model as local JSON. It refuses to overwrite by default; pass `overwrite=True` explicitly to replace. Use `load_fitted_model(path)` to verify and reload, then `transform_with_fitted_model(corpus, model)` on a new corpus. Training vocabulary and IDF remain fixed. Paths are local; no model download or network communication occurs.

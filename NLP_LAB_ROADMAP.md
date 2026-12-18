@@ -54,7 +54,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 - [x] **NLP-03D** — Bag-of-words and count vectorization
 - [x] **NLP-03E** — TF-IDF vectorization
 - [x] **NLP-03F** — Sparse and dense representation contracts
-- [ ] **NLP-03G** — Fitted vocabulary persistence and reusable transformations
+- [x] **NLP-03G** — Fitted vocabulary persistence and reusable transformations
 - [ ] **NLP-03H** — Local word, sentence and document embedding providers
 - [ ] **NLP-03I** — Representation inspection and comparative visualization
 - [ ] **NLP-03J** — Export and reintegration of derived features into ML_Lab
