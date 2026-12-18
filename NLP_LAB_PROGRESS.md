@@ -161,3 +161,8 @@
 - Added context-sensitive segmentation with protected quoted, nested bracketed and escaped regions; explicit semicolon/newline boundaries, optional verb-led conjunctions, unbalanced-context diagnostics and strict refusal mode. Candidate-only heuristics; no automatic executable-action interpretation.
 - Preserves original Unicode spans, missingness, record IDs, corpus and configuration digests; no source writes or external dependencies. NLP_Lab v0.0.16.
 - Next NLP-02F stemming, lemmatization and stop-word management. Live browser acceptance pending.
+
+## December 18, 2026 — NLP-02F
+
+- Added opt-in morphology/stop-word views: identity default, explicitly labeled conservative English suffix heuristic, and user-supplied lemma dictionary. Caller-owned stop words support marking or exclusion from derived tokens, with source spans retained. No language inference, downloaded models or corpus mutation. NLP_Lab v0.0.17.
+- Next NLP-02G per-record preprocessing recipes. Live browser acceptance remains pending.

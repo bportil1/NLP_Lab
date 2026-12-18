@@ -459,3 +459,7 @@ from nlp_lab.context_segmentation import ContextSegmentationConfig, segment_irre
 config = ContextSegmentationConfig(action_verbs=('inspect',), split_conjunctions=True)
 result = segment_irregular_text('open "valve; A"; inspect lens', config)
 ```
+
+### NLP-02F: morphology and stop words
+
+`nlp_lab.morphology` exposes `MorphologyConfig`, `transform_tokens`, and `transform_corpus`. Defaults preserve every word token. `mode="english_suffix"` is a conservative English suffix heuristic, **not** Porter stemming or linguistic lemmatization. `mode="dictionary"` uses explicit `lemmas=(("mice", "mouse"),)` entries. `stop_words=("and",)` marks matches by default; `stop_word_policy="exclude"` removes them only from the detached derived view. Original codepoint offsets and source records are retained. No automatic language detection or downloads.
