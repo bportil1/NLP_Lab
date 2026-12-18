@@ -492,3 +492,14 @@ result = run_pipeline(corpus, recipe)
 `from nlp_lab.lexical_profile import LexicalProfileConfig, profile_lexical_corpus`
 
 Call `profile_lexical_corpus(corpus, LexicalProfileConfig(casefold=True))` with a canonical `TextCorpus`. The result is a detached dictionary containing `summary`, `records`, revision identifiers, and `result_sha256`. Missing records have `metrics=None`; empty and whitespace-only observed records remain counted. Tokens use deterministic Unicode-aware word heuristics; lexical counts are descriptive, not a fitted vocabulary or vector representation. No UI controls are added by this patch.
+
+### NLP-03B vocabulary and frequency analysis (Python API)
+
+```python
+from nlp_lab.vocabulary import VocabularyConfig, build_vocabulary
+result = build_vocabulary(corpus, VocabularyConfig(casefold=True, min_term_frequency=1))
+for entry in result['terms']:
+    print(entry['term'], entry['term_frequency'], entry['document_frequency'])
+```
+
+This is an immutable, revision-pinned descriptive vocabulary, not a fitted vectorizer. Document frequency counts observed records (including empty records in the denominator), not inferred document groups. Filtering never modifies source records.

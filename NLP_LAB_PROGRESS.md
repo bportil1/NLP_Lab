@@ -186,3 +186,8 @@
 
 - Added deterministic original-text lexical profiling: per-record and corpus word/token counts, type-token ratio, hapax types, Unicode codepoint and UTF-8 lengths, whitespace and line breaks. Missing/null/empty/whitespace-only states remain distinct; optional casefold and punctuation inclusion. Token boundaries reuse NLP-02B and are heuristic, not a linguistic parse.
 - Immutable corpus/source identities, revision pins and result checksums; no source mutation, fitted vocabulary, vectorization, or external dependencies. NLP_Lab v0.0.21. Next NLP-03B vocabulary construction and frequency analysis.
+
+## December 18, 2026 — NLP-03B
+
+- Added immutable, deterministic corpus vocabulary with term and observed-record document frequencies, configurable casefold/punctuation, explicit minimum frequency filters, stable lexical/frequency ordering and provenance digests. Null/absent records excluded from observed-document denominator; empty/blank records included. No fitted vectorizer or remote dependencies.
+- NLP_Lab v0.0.22. Next NLP-03C word and character n-gram extraction. Native UI acceptance pending.
