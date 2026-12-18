@@ -463,3 +463,7 @@ result = segment_irregular_text('open "valve; A"; inspect lens', config)
 ### NLP-02F: morphology and stop words
 
 `nlp_lab.morphology` exposes `MorphologyConfig`, `transform_tokens`, and `transform_corpus`. Defaults preserve every word token. `mode="english_suffix"` is a conservative English suffix heuristic, **not** Porter stemming or linguistic lemmatization. `mode="dictionary"` uses explicit `lemmas=(("mice", "mouse"),)` entries. `stop_words=("and",)` marks matches by default; `stop_word_policy="exclude"` removes them only from the detached derived view. Original codepoint offsets and source records are retained. No automatic language detection or downloads.
+
+### NLP-02G terminology dictionaries
+
+Use `nlp_lab.terminology.TermEntry`, `TerminologyConfig`, `annotate_terms` and `annotate_corpus` for explicit, opt-in terminology and abbreviation annotations. Each entry supplies a surface, canonical label, `term` or `abbreviation` category, and optional domain. Matching preserves exact original codepoint spans and text; canonical labels are derived annotations only. Overlapping matches resolve deterministically by earliest start and longest match; ambiguous duplicate surfaces are rejected. No automatic language/domain inference or source rewriting.

@@ -165,4 +165,9 @@
 ## December 18, 2026 — NLP-02F
 
 - Added opt-in morphology/stop-word views: identity default, explicitly labeled conservative English suffix heuristic, and user-supplied lemma dictionary. Caller-owned stop words support marking or exclusion from derived tokens, with source spans retained. No language inference, downloaded models or corpus mutation. NLP_Lab v0.0.17.
-- Next NLP-02G per-record preprocessing recipes. Live browser acceptance remains pending.
+- Next NLP-02G custom terminology, abbreviations and domain dictionaries (canonical roadmap). Live browser acceptance remains pending.
+
+## December 18, 2026 — NLP-02G
+
+- Added explicit caller-owned terminology, abbreviation and domain dictionaries with longest-match nonoverlapping source annotations, exact original offsets, corpus provenance, and no source mutation. No automatic domain inference, ontology lookup, or remote model downloads. NLP_Lab v0.0.18.
+- Next NLP-02H segmentation inspection, manual correction and batch review. Browser acceptance pending.
