@@ -643,3 +643,44 @@ revisions, provider/model declaration, settings, request and result digests.
 code is genuinely offline. Providers are trusted code invoked explicitly, not
 network-isolated plugins. No native UI, model discovery or automatic downloads
 are provided at this stage.
+
+
+### NLP-04B — Offline English rule/lexicon part-of-speech tagging
+
+`nlp_lab.pos_tagging` adds a concrete, **conservative deterministic POS**
+provider using the 17 Universal POS (UPOS) categories. It runs without any
+pretrained model, imports, downloads or network activity. It reuses original
+NLP-02B word-token offsets and the explicit NLP-04A linguistic provider
+contracts. Lexical ambiguities are not resolved by statistical inference:
+unknown terms are tagged `X`, and the output carries rule provenance but **no
+fabricated probability or accuracy estimate**. Caller-verified local trained
+providers can later replace this baseline explicitly, without any automatic
+provider substitution.
+
+```python
+from nlp_lab.pos_tagging import LocalRulePOSTagger, tag_pos_corpus, validate_pos_result
+
+# corpus: existing validated nlp_lab.corpus.TextCorpus
+provider = LocalRulePOSTagger(
+    lexicon={'valve': 'NOUN', 'pressure': 'NOUN', 'calibrate': 'VERB'},
+    action_verbs=['open', 'close', 'inspect', 'calibrate'],
+)
+result = tag_pos_corpus(corpus, provider, settings={
+    'language': 'en', 'include_punctuation': True,
+})
+validate_pos_result(result, corpus, expected_provider=provider.describe())
+# result['rows'][0]['annotations'] contains UPOS labels, source spans and rule details
+```
+
+The only supported language for this provider is explicit `en`; other languages
+return a source-bound `unsupported` status (not an English fallback). Dictionary
+keys are **single word tokens**; multiword terminology remains a separate NLP-02G
+capability. An omitted `action_verbs` list selects a small built-in English
+procedure-verb list; supplying a list replaces it. Domain lexicon entries
+always override that list and the built-in closed-class labels. Optional
+`include_punctuation=False` hides punctuation/symbol tokens in the output but
+never changes original text. Missing/null rows remain `not_processed`, while
+observed empty text remains `no_match`.
+
+This is a headless Python interface. Linguistic tagging accuracy, POS review
+UI, statistical model integration and dependency parsing are still pending.
