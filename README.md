@@ -4,7 +4,7 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. NLP-01C adds a text-only Shared matrix column inspector and revision-bound selection. NLP-01D adds explicit ML_Lab owner replay and optional owner-published transfer. General corpus import UI, analytical engines, provider backends and reverse feature transfer are not implemented yet.
+**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. NLP-01C adds a text-only Shared matrix column inspector and revision-bound selection. NLP-01D adds explicit ML_Lab owner replay and optional owner-published transfer. NLP-01E adds non-destructive document groups and typed associated metadata. General corpus import UI, analytical engines, provider backends and reverse feature transfer are not implemented yet.
 
 ## Development direction
 
@@ -194,3 +194,59 @@ corpus = workspace.materialize(
 The optional live owner APIs were source-tested against ML_Lab 0.32.0 / PAH_Shared 0.4.2. No ML_Lab dependency is added to NLP's core package. There is no automatic installation or remote request. Captured source labels and checksums are not authentication, and an original raw export's binding is not the distinct identity of a newly registered matrix file. If you want the registered file's current owner identity, reopen that file through the live owner and explicitly finalize it again.
 
 This is forward-only transfer. NLP feature joining, reverse transfer, automatic PAH/GUI handoff, durable corpus registration, scientific analysis and file-backed chunking remain later sprints.
+
+## Document grouping and associated metadata (NLP-01E)
+
+A document is an ordered group of references to original text records, never a concatenated string or a new observational row. Grouping does not split procedures on commas or other punctuation, infer chronological action order, remove repeated text, or relabel missing text as zero. Original records, spans and source IDs remain unchanged. All grouping modes require an exact partition of the original corpus, including absent/null/empty records.
+
+For an opened Shared export or ML_Lab transfer, include the desired metadata columns in the explicit original matrix export. The text inspector still lists only text-storage columns; `workspace.metadata_columns()` separately exposes the actual visible column descriptors, including numeric and boolean fields. Select metadata by their stable column IDs, not by title matching or position:
+
+```python
+from nlp_lab.documents import group_by_matrix_row, group_by_metadata
+
+# workspace is the MatrixTextWorkspace from NLP-01C or transfer.workspace from NLP-01D.
+profile = workspace.profile()
+corpus = workspace.materialize(
+    {"source": profile["source"], "column_ids": ["procedure-id", "notes-id"]},
+    corpus_id="procedures",
+)
+print(workspace.metadata_columns())
+metadata = workspace.associate_metadata(corpus, column_ids=["batch-id", "result-id"])
+documents = group_by_matrix_row(corpus, metadata=metadata)
+batches = group_by_metadata(corpus, metadata, field_ids=["batch-id"], missing="separate")
+for document in batches.documents:
+    records = batches.records_for(document.document_id)
+    for record in records:
+        context = batches.metadata_for_record(record.record_id)
+        # context is a mapping of field IDs to immutable MetadataValue objects.
+        print(record.reference.row_id, record.original_text, context["result-id"])
+```
+
+Metadata is captured once per selected original matrix row (not a duplicated observation per text column). The association verifies the exact export binding, original text, input state and selected stable identities. It preserves the exported column descriptors (e.g. storage kind, declared statistical type, unit), scalar values and absent/null/empty distinctions. Manifest-level lineage and population metadata remain with the original export. No fields are implicitly included. No numeric or boolean coercion, row-position join, source mutation or second matrix engine.
+
+Other grouping APIs:
+
+- `group_by_record(corpus)`: one document per original source text record.
+- `group_by_matrix_row(corpus)`: one document per source row, including its selected text columns.
+- `group_by_native_source(corpus)`: group native units by the original source ID **and revision**.
+- `group_explicit(corpus, groups=[("label", [record_id, ...]), ...])`: exact user-specified partition and order. No duplicate labels, unknown/missing records or overlapping membership.
+- `group_by_metadata(corpus, metadata, field_ids=[...], missing="error")`: group by exact typed scalar key(s), in first-observed corpus order. By default reject an absent/null key; `missing="separate"` keeps each such source unit separate, retaining its missing state. Empty text is a distinct valid grouping key. Integer and floating representations are deliberately distinct; no inferred numerical bins or semantic clustering.
+
+Native records support explicitly caller-declared context keyed by record ID (not automatic source-file metadata extraction):
+
+```python
+from nlp_lab.metadata import MetadataField, associate_native_metadata
+from nlp_lab.documents import group_by_metadata
+
+# native_corpus is a TextCorpus from native ingestion.
+context = associate_native_metadata(
+    native_corpus,
+    fields=[MetadataField("batch", "Batch", "text")],
+    by_record={r.record_id: {"batch": "A"} for r in native_corpus.records},
+)
+documents = group_by_metadata(native_corpus, context, field_ids=["batch"])
+```
+
+Provide one explicit mapping per native record. Omitted field means absent; None means explicit null. Caller-supplied native values are not verified against original file bytes. In both paths the metadata sidecar binds to the exact corpus digest and ordered units. Document IDs bind grouping mode, logical key and member record identity set (invariant to member reordering, changed if membership changes); grouping digest binds the entire ordered layout, original corpus digest, associated metadata digest and grouping settings. Use the original row/cell IDs and revision for cross-module joins, not a document ID.
+
+This is a headless, in-memory layer. The native shell does not expose these new associated values or grouping operations yet. No automated segmentation, persistent corpus registry, automatic native metadata extraction, overlapping grouping, or cross-revision join. NLP-01F handles corpus inspection and missingness; NLP-01G/H handle manipulation/export and the fuller workbench.
