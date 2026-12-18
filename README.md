@@ -507,3 +507,13 @@ This is an immutable, revision-pinned descriptive vocabulary, not a fitted vecto
 ### Word and character n-grams (NLP-03C)
 
 Use `nlp_lab.ngrams.extract_ngrams(text, NgramConfig(...))` for exact original-text spans, or `extract_corpus_ngrams(corpus, config)` for record-aligned n-grams and frequency summaries. `mode="word"` reuses the existing heuristic tokenizer; `mode="character"` operates on Unicode codepoints rather than grapheme clusters. Configurable `min_n` and `max_n` are inclusive. These are descriptive features, not a fitted vectorizer. Original corpus text is never modified.
+
+### NLP-03D sparse count vectorization (Python API)
+
+```python
+from nlp_lab.count_vectorization import CountVectorizerConfig, fit_count_vectorizer, transform_count_corpus
+model = fit_count_vectorizer(training_corpus, CountVectorizerConfig())
+counts = transform_count_corpus(other_corpus, model)
+```
+
+Vocabulary is fitted on the explicit training corpus only, sorted lexically and revision-pinned. Sparse `rows[].entries` contain `[term_id, count]` pairs, sorted by term ID. Missing rows have `entries=None`; observed empty rows have `entries=[]`. Unknown terms are counted but never added during transform. No dense allocation, external dependencies, implicit ML_Lab write-back or source mutation.

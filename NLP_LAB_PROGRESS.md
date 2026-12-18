@@ -196,3 +196,8 @@
 
 - Added deterministic overlapping word and Unicode-codepoint character n-gram extraction with caller-selected inclusive n ranges, configurable case folding, punctuation and character whitespace policies. Every n-gram retains exact original-text spans, even when casefold changes the derived key length. Character n-grams with whitespace excluded do not bridge removed whitespace.
 - Added corpus-level term/document frequencies, explicit null-vs-empty coverage, stable ordering and SHA-256 provenance. No fitted feature matrix, external dependencies or source mutation. NLP_Lab v0.0.23. Next NLP-03D bag-of-words/count vectorization.
+
+## December 18, 2026 — NLP-03D
+
+- Added fitted deterministic bag-of-words/count vectorizer with explicit training vocabulary, lexical term IDs, sparse record-aligned counts, optional binary mode, unknown-token diagnostics and model/result digests. Missing/null rows remain distinct from observed empty rows; source data unchanged. NLP_Lab v0.0.24.
+- Headless API; UI, reverse ML_Lab feature transfer and live checkout acceptance remain pending. Next NLP-03E.
