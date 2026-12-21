@@ -918,3 +918,65 @@ In the native **Linguistic Analysis** panel, run an explicit analysis for a sele
 Review one graph node or relation at a time by choosing **Accept**, **Reject**, or **Needs further review** and applying that decision to a local draft. Nodes also allow an explicit **Correct** proposal for their span and label, with non-empty labels and bounds checked against the **unchanged original text**. Duplicate or unknown targets, stale source/graph/model revisions and invalid corrections are rejected. Clicking **Validate and export review JSON** makes one same-origin, local-only POST to `/api/linguistic/review` which regenerates the original provider candidates before returning a checksum-bound `nlp-lab.linguistic-annotation-review@1` artifact. Only a user-triggered download writes the draft; there is **no server persistence, source mutation, automatic learning or implicit review acceptance**. Changing record, corpus selection or analysis discards the in-browser draft.
 
 The candidate graph and the review artifact are intentionally distinct. A corrected human span or label is a proposed annotation, *not* a model prediction or semantic proof. Relation editing, review reconciliation across runs, source-file writing and batch review are not implemented in NLP-04I. The implementation uses PAH_Shared's preexisting interactive graph viewer and requires no additional dependencies.
+
+### NLP-07A — Canonical actions and procedural representations
+
+`nlp_lab.procedures` establishes `nlp-lab.procedures@1` as an **explicit,
+source-bound representation contract** for one-to-many action records. It does
+**not** detect, infer, normalize, classify, execute or order actions. A caller
+must supply each action's original text span, explicit evidence kind and
+stable instance key; source identity is revision-scoped. Multiple candidate
+actions may overlap or share a span if they have different instance keys.
+
+```python
+from nlp_lab.contracts import EvidenceKind, NativeTextRef
+from nlp_lab.corpus import TextCorpus, TextRecord
+from nlp_lab.procedures import (
+    action_for_span, relation_between, empty_procedure_row,
+    build_procedural_artifact, validate_procedural_artifact,
+)
+
+record = TextRecord.from_text(NativeTextRef('notes', 'revision-1', 'record-1'),
+                              'Inspect valve; attempt restart')
+corpus = TextCorpus.create('procedure-notes', [record])
+first = action_for_span(record, 0, 13, occurrence_key='inspector-1',
+                        evidence_kind=EvidenceKind.HUMAN_ANNOTATION)
+second = action_for_span(record, 15, 30, occurrence_key='inspector-2',
+                         evidence_kind=EvidenceKind.HUMAN_ANNOTATION)
+# No sequence relation is created from mention order by default.
+row = empty_procedure_row(record)
+row.update(analysis_status='ok', actions=[first, second])
+artifact = build_procedural_artifact(
+    corpus, [row], producer_id='human-review', producer_revision='1',
+    evidence_kind=EvidenceKind.HUMAN_ANNOTATION, settings={'scope': 'example'},
+)
+validate_procedural_artifact(artifact, corpus)
+```
+
+The action contract records independent interpretation facets: **polarity**
+(affirmed/negated/unknown), **activity** (performed/attempted/planned/
+not_performed/unknown), **outcome** (success/failure/partial/unknown) and
+**conditionality** (conditional/unconditional/unknown). Every facet defaults
+to `unknown`; neither a lexical match nor candidate order establishes any of
+these claims. `review_status` is independent of interpreted activity or
+outcome, and new candidates start as `candidate` (not automatically accepted).
+
+Each action can carry source-linked typed `arguments` (e.g. object, target,
+quantity, condition, outcome) with optional normalized scalar and unit. A
+separate per-record `relations` list explicitly connects action IDs when a
+caller has evidence for a relationship such as `precedes`, `conditional_on`,
+`unordered`, `alternative` or `repeats`. No relation is inferred automatically,
+and relation order is not execution order. These typed slots and relations are
+contract scaffolding for NLP-07C–M, **not** completed extraction functions.
+
+The validator requires every selected source record in its original corpus
+order, including `absent`, `null`, `empty`, `no_match`, `failed`, and
+`not_processed` states; it rejects inconsistent statuses, duplicate IDs,
+invalid or forged source spans, unrelated relation endpoints, stale corpus or
+matrix selections, unsupported labels and checksum changes. It preserves
+Unicode codepoint offsets and source text bytes without conversion.
+Artifacts are detached JSON-compatible dictionaries, not persistent files or
+ML_Lab matrices; digest checks detect accidental mutation, not adversarial
+forgery or scientific truth. There are no arbitrary action/record count
+ceilings, provider/model downloads, external calls or additions to dependencies.
+NLP-07B will add actual candidate extraction from irregularly delimited text.

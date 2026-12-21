@@ -75,7 +75,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 
 Primary current-research milestone.
 
-- [ ] **NLP-07A** — Canonical action and procedural representation contracts
+- [x] **NLP-07A** — Canonical source-bound actions, typed source evidence slots and explicit relationships; independent semantic facets, complete missing/empty record coverage, validation and provenance (no extraction or automatic ordering)
 - [ ] **NLP-07B** — Action extraction from inconsistently delimited text
 - [ ] **NLP-07C** — Action-object-target relationship extraction
 - [ ] **NLP-07D** — Parameter, quantity, condition and outcome extraction
