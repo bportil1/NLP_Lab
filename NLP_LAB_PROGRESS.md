@@ -383,3 +383,10 @@
 - Diagnostics identify precedence cycles, conditional/repeat cycles, needs-review annotations and potential tension between recorded precedence paths and unordered/concurrent relations. Tensions include a source action path as evidence.
 - A checksum-bound validator recomputes the projection from the source and sequence settings. No conditions are evaluated, repeat counts inferred or action order created from mention order.
 - NLP_Lab v0.0.52. Headless offline API. Next NLP-07N action presence and frequency matrix generation.
+
+## December 21, 2026 — NLP-07N
+
+- Added `nlp_lab.action_matrix` for sparse per-record action presence and frequency features. Canonical IDs and measure order may be explicit. Otherwise, vocabulary is sorted from usable rows. Feature IDs are stable across matrix selections.
+- Missing and unprocessed rows remain null. Observed empty and no-match rows produce zeros. Ambiguous rows and selected actions lacking canonical IDs default to null. Explicit inclusion/exclusion policies produce partial rows with coverage diagnostics.
+- Review-status filtering and out-of-vocabulary counts are recorded. Counts describe selected annotations, not verified executions. Source corpus, selection, upstream artifact and settings are pinned. Validation recomputes the matrix.
+- Dense materialization is explicit and supports a caller-supplied cell budget. NLP_Lab v0.0.53. Next NLP-07O action parameter and linked relational artifact generation. ML_Lab publication remains NLP-07P.

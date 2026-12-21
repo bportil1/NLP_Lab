@@ -1389,3 +1389,33 @@ The projection reports recorded relations and potential ordering tensions
 with precedence-path witnesses. It also reports conditional and repeat
 cycles. A cycle or tension requires review. The API does not evaluate
 conditions, infer repeat counts or establish actual execution order.
+
+### NLP-07N — Action presence and frequency matrices
+
+Build sparse numeric features from a source-bound procedural artifact.
+
+```python
+from nlp_lab.action_matrix import (
+    ActionMatrixConfig, build_action_matrix, validate_action_matrix, dense_action_rows,
+)
+
+config = ActionMatrixConfig(
+    canonical_ids=('inspect', 'close'),
+    measures=('presence', 'frequency'),
+)
+matrix = build_action_matrix(corpus, corrected, config)
+validate_action_matrix(matrix, corpus, corrected, config)
+rows = dense_action_rows(matrix, corpus, corrected, config, max_cells=100000)
+```
+
+Features are ordered by canonical ID, then by the requested measure order.
+When `canonical_ids=None`, IDs are sorted from usable rows. Sparse entries
+are column-index/value pairs. A missing row has `entries=None`. An observed
+zero row has an empty list.
+
+By default, ambiguous rows and rows containing selected unmapped actions
+remain null. `ambiguous_policy='include'` and `unmapped_policy='exclude'`
+permit partial counts, marked as such. Review-status filters select which
+annotations count. Actions outside an explicit vocabulary are reported in
+coverage. Presence and frequency describe annotations, not confirmed execution.
+This patch does not publish a dataset to ML_Lab.
