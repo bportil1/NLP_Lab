@@ -774,3 +774,46 @@ incorrect phrase boundaries. It does not execute procedures. Source/graph UI,
 manual editing, trained providers and quantitative accuracy evaluation remain
 future work. No new dependencies, network calls or writes to corpus data are
 introduced; only NLP_Lab is modified.
+
+
+### NLP-04E — Explicit offline named-entity candidates
+
+`nlp_lab.named_entities` provides a local `nlp-lab.ner@1` implementation
+with standard general-purpose entity labels. Its deterministic English-only
+baseline recognizes validated ISO calendar dates, clock times, USD currency
+amounts and percentages. **PERSON, ORG, GPE and other proper names are only
+recognized when their exact surface forms are provided by the caller**; the
+provider does not infer names from capitalization, pull external databases or
+load a trained linguistic model. It is not intended as an accuracy benchmark.
+
+```python
+from nlp_lab.named_entities import (
+    LocalRuleNERProvider, recognize_entities, validate_ner_result,
+)
+
+provider = LocalRuleNERProvider(gazetteer={
+    'Ada Lovelace': 'PERSON', 'Example Org': 'ORG', 'Zürich': 'GPE',
+})
+artifact = recognize_entities(corpus, provider, settings={
+    'language': 'en', 'pattern_labels': ['DATE', 'TIME', 'MONEY', 'PERCENT'],
+})
+validate_ner_result(artifact, corpus, expected_provider=provider.describe())
+# artifact['rows'][0]['annotations'] -> sorted, nonoverlapping entity candidates
+# Each source slice is text[start:end], with stable record ID and pinned model.
+```
+
+The optional `case_sensitive=True` constructor argument uses literal-case
+matching; without it, gazetteer matching ignores case. Longest candidates at
+the same source offset win; the resolver never emits overlapping entities.
+Changing configured entries changes the provider model SHA-256 descriptor,
+so cached results cannot silently migrate between models. Callers may disable
+builtin recognizers with `pattern_labels=[]` or select only specific types.
+Invalid calendar dates and impossible clock times are rejected, but even a
+structurally valid pattern may be semantically ambiguous. Original Unicode
+spans, source integrity, missing/null/empty status and no automatic provider
+substitution follow NLP-04A. No confidence scores are invented.
+
+This remains a **headless, heuristic candidate NER provider**. Quantitative
+accuracy, trained model adapters, domain-specific labels (NLP-04F), native UI
+annotation review and multilingual parsing remain separate work. Only NLP_Lab
+changes; no external dependencies, downloads, or source-data writes are added.
