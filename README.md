@@ -1032,3 +1032,38 @@ are empty. No automatic approval occurs. An explicit human review or a later
 scientifically validated provider must supply additional interpretations.
 NLP-07C will begin action/object/target extraction; live UI acceptance and
 corpus-wide graphical review are pending.
+
+### NLP-07C — Candidate action objects and targets
+
+Use an explicit rule set to add source-linked argument candidates to an
+unreviewed procedural artifact. For example, with `corpus` and `actions`
+from the NLP-07B example above
+
+```python
+from nlp_lab.action_arguments import (
+    ArgumentRule, ArgumentExtractionConfig,
+    extract_action_arguments, inspect_action_arguments,
+)
+
+rules = ArgumentExtractionConfig((
+    ArgumentRule('inspect'),
+    ArgumentRule('move', ('to', 'into', 'onto')),
+    ArgumentRule('close'),
+    ArgumentRule('record'),
+))
+enriched = extract_action_arguments(corpus, actions, rules)
+review = inspect_action_arguments(corpus, actions, rules)
+```
+
+A rule for `move` can produce an object and a target from `move valve to bay`.
+A rule without target markers produces an object candidate from the text
+after the verb. Quoted and bracketed content is shielded. Coordinated phrases,
+multiple target markers, missing arguments and unbalanced context are flagged
+in the inspection instead of being resolved automatically. Unrecognized verbs
+remain available for review. A candidate can still be linguistically wrong.
+
+The result retains the original action identities and unknown execution facets.
+Existing arguments and reviewed actions are rejected. The upstream artifact
+and corpus revisions are checked, and neither is modified. The inspection
+is a separate checksum-bound object. These Python APIs do not write files,
+run models or provide a native review interface.

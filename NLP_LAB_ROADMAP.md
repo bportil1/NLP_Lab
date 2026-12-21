@@ -77,7 +77,7 @@ Primary current-research milestone.
 
 - [x] **NLP-07A** — Canonical source-bound actions, typed source evidence slots and explicit relationships; independent semantic facets, complete missing/empty record coverage, validation and provenance (no extraction or automatic ordering)
 - [x] **NLP-07B** — Explicit-vocabulary, local action candidates from NLP-02E quote/bracket-aware semicolon/newline/conjunction segmentation plus opt-in verb-led comma boundaries, list labels, source-aligned unmatched trace, strict-context option and deterministic NLP-07A artifacts (headless; no inferred execution order, truth, object extraction or context scope)
-- [ ] **NLP-07C** — Action-object-target relationship extraction
+- [x] **NLP-07C** — Source-bound candidate object/target arguments using explicit per-verb rules, with ambiguous phrases retained for review
 - [ ] **NLP-07D** — Parameter, quantity, condition and outcome extraction
 - [ ] **NLP-07E** — Distinction between performed, attempted, planned, negated and unsuccessful actions
 - [ ] **NLP-07F** — Action terminology normalization
