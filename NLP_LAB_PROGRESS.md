@@ -355,3 +355,10 @@
 - Validated NLP-07H flat taxonomies can be converted using explicit child/parent links. Revisions require explicit node updates when removing a referenced parent. Revision diffs and parent/source digests preserve history.
 - Source-bound projections distinguish direct and inherited memberships. Counts deduplicate actions across multiple inheritance paths. Node selection supports direct or descendant-inclusive results. Rejected and needs-review actions remain unassigned.
 - NLP_Lab v0.0.48. Headless offline API. No action text or execution state is modified. Next NLP-07J manual merging, splitting and correction of extracted actions.
+
+## December 21, 2026 — NLP-07J
+
+- Added `nlp_lab.action_review` for explicit manual merging, splitting and correction of extracted actions. Each replacement uses original Unicode source spans, optional canonical IDs and explicit interpretation facets. New argument annotations are source-bound.
+- Existing arguments must be allocated once or explicitly dropped. Relations touching replaced actions require explicit removal acknowledgments. Split spans must be ordered, disjoint and inside the original action. Merged spans must cover all selected actions.
+- Edits return a new procedural artifact and a checksum-bound review ledger with original and replacement actions, removed relations, reasons and optional caller-supplied reviewer ID. The input remains unchanged. The validator recomputes the transaction from the source and plan.
+- NLP_Lab v0.0.49. Headless offline API. Replacements remain candidates; omitted canonical IDs and facets are not inherited. Native review UI remains pending. Next NLP-07K batch review and reusable correction rules.

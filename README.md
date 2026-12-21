@@ -1264,3 +1264,40 @@ Removing a parent requires updating its children in the same revision.
 Projections distinguish direct and inherited memberships and count each
 action once per node. Descendant-inclusive selection is the default.
 Vocabularies and projections retain checksums and source revision pins.
+
+### NLP-07J — Manual action corrections
+
+Apply an explicit review plan to a source-bound procedural artifact.
+Offsets use original Unicode codepoints. For a selected action whose span is
+`inspect valve`, for example
+
+```python
+from nlp_lab.action_review import (
+    ActionEdit, ActionReplacement, NewArgument, apply_action_edits, validate_action_edits,
+)
+
+row = actions['records'][0]
+action = row['actions'][0]
+# This example assumes the source begins with "inspect valve" and has no arguments.
+edit = ActionEdit(
+    'correct', row['record_id'], (action['id'],),
+    (ActionReplacement(0, 13, 'inspect', new_arguments=(NewArgument(8, 13, 'object'),)),),
+    'Reviewer identified the object',
+)
+result = apply_action_edits(corpus, actions, (edit,), reviewer_id='reviewer-1')
+validate_action_edits(result, corpus, actions, (edit,), reviewer_id='reviewer-1')
+corrected = result['procedural']
+ledger = result['review']
+```
+
+Use `merge` with multiple action IDs and one replacement covering all their
+spans. Use `split` with one action ID and ordered, disjoint replacement spans.
+Edits stay within one source record. Allocate every existing argument using
+`argument_ids` or explicitly list it in `drop_argument_ids`. A replacement
+can add source-bound annotations through `new_arguments`. Affected relations
+must be explicitly listed in `drop_relation_ids` and are retained in the ledger.
+This patch does not automatically remap relations.
+
+Replacement canonical IDs and facets must be supplied when desired.
+Unspecified values remain unknown. Replacement actions remain candidates.
+The ledger records the supplied reviewer ID without authenticating identity.
