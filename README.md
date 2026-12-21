@@ -980,3 +980,55 @@ ML_Lab matrices; digest checks detect accidental mutation, not adversarial
 forgery or scientific truth. There are no arbitrary action/record count
 ceilings, provider/model downloads, external calls or additions to dependencies.
 NLP-07B will add actual candidate extraction from irregularly delimited text.
+
+### NLP-07B — Extract candidate actions from irregular procedure text
+
+`nlp_lab.action_extraction` generates validated `nlp-lab.procedures@1` records
+from original corpus text using a **caller-declared action-verb vocabulary** and
+NLP-02E's protected-context segmentation. All execution is explicit, local
+and headless. It does not connect to model services or write source files.
+
+```python
+from nlp_lab.action_extraction import (
+    ActionExtractionConfig, extract_action_candidates, inspect_action_candidates,
+)
+from nlp_lab.contracts import NativeTextRef
+from nlp_lab.corpus import TextCorpus, TextRecord
+
+record = TextRecord.from_text(
+    NativeTextRef('procedures', 'local-revision-1', 'row-1'),
+    'Inspect "valve; A"; close lid and record the result',
+)
+corpus = TextCorpus.create('procedure-sample', [record])
+config = ActionExtractionConfig(action_verbs=('inspect', 'close', 'record'))
+actions = extract_action_candidates(corpus, config)
+inspection = inspect_action_candidates(corpus, config)
+print([item['text'] for item in actions['records'][0]['actions']])
+# ['Inspect "valve; A"', 'close lid', 'record the result']
+```
+
+The caller must declare nonempty action verbs (single Unicode words). Default
+segmentation recognizes semicolons, newlines, and conjunctions only when a
+declared verb follows; optional comma splitting also requires a following
+declared verb. Quotes, nested brackets and escaped delimiters are shielded.
+Leading numbered and bullet labels are ignored for verb matching and
+removed from the candidate's **source span**, without touching the original
+record. Per-record outputs include every original source record, including
+null, absent and observed empty text.
+
+`extract_action_candidates` returns the canonical procedural bundle. The
+separate `inspect_action_candidates` returns a revision- and checksum-bound
+inspection artifact containing original matched/unmatched spans and context
+diagnostics, so skipped text is not silently treated as a verified non-action.
+With unmatched segments or unbalanced context, record analysis may be
+`ambiguous`; `strict_context=True` instead rejects unbalanced context.
+`match_policy='anywhere'` is opt-in and marks non-leading matches as ambiguous.
+
+**These are deterministic lexical candidates, not confirmed actions.** No
+claim is made about performed/attempted/negated/planned state, outcomes,
+objects, conditions, execution order, temporal relations or semantic
+equivalence. Those facets remain `unknown`; the relations and arguments lists
+are empty. No automatic approval occurs. An explicit human review or a later
+scientifically validated provider must supply additional interpretations.
+NLP-07C will begin action/object/target extraction; live UI acceptance and
+corpus-wide graphical review are pending.

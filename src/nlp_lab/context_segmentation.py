@@ -73,6 +73,10 @@ def segment_irregular_text(text: str, config: ContextSegmentationConfig = Contex
                 quote = None
             i += 1
             continue
+        # An apostrophe between letters is a contraction, not an opening quote.
+        if c == "'" and 0 < i < len(text) - 1 and text[i - 1].isalpha() and text[i + 1].isalpha():
+            i += 1
+            continue
         if c in ('"', "'"):
             quote = c
             protected[i] = 1
