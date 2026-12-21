@@ -1301,3 +1301,35 @@ This patch does not automatically remap relations.
 Replacement canonical IDs and facets must be supplied when desired.
 Unspecified values remain unknown. Replacement actions remain candidates.
 The ledger records the supplied reviewer ID without authenticating identity.
+
+### NLP-07K — Batch review and reusable rules
+
+Build a portable ruleset and preview it against a procedural artifact.
+Rules match whole action text, canonical IDs, or both.
+
+```python
+from nlp_lab.batch_review import (
+    CorrectionRule, RuleApproval, ReviewDecision, build_correction_ruleset,
+    rules_from_ruleset, preview_batch_review, apply_batch_review,
+)
+
+rules = (CorrectionRule('inspect', match_text='inspect valve',
+                        set_canonical_id='inspect'),)
+ruleset = build_correction_ruleset('local-review', '1', rules)
+loaded = rules_from_ruleset(ruleset)
+preview = preview_batch_review(corpus, actions, loaded)
+# Inspect preview['entries'] before choosing action and rule IDs.
+# approval = RuleApproval(action_id, 'inspect', 'Reviewed suggestion')
+# result = apply_batch_review(corpus, actions, preview, rules=loaded,
+#                            approvals=(approval,), reviewer_id='reviewer-1')
+```
+
+Manual `ReviewDecision` values can accept, reject or mark actions as
+`needs_review`. Rule proposals require explicit approval. Multiple matching
+rules or unchanged proposals cannot be approved. A preview must match the
+current source and rules. Corrections preserve source spans and action IDs.
+Use NLP-07J for span or argument changes.
+
+The result contains a new `procedural` artifact and a `review` ledger.
+Relations are preserved and flagged in the ledger when a reviewed action
+has a rejected endpoint. Reviewer IDs are caller-supplied and unauthenticated.

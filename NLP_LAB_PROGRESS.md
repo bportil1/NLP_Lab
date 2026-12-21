@@ -362,3 +362,10 @@
 - Existing arguments must be allocated once or explicitly dropped. Relations touching replaced actions require explicit removal acknowledgments. Split spans must be ordered, disjoint and inside the original action. Merged spans must cover all selected actions.
 - Edits return a new procedural artifact and a checksum-bound review ledger with original and replacement actions, removed relations, reasons and optional caller-supplied reviewer ID. The input remains unchanged. The validator recomputes the transaction from the source and plan.
 - NLP_Lab v0.0.49. Headless offline API. Replacements remain candidates; omitted canonical IDs and facets are not inherited. Native review UI remains pending. Next NLP-07K batch review and reusable correction rules.
+
+## December 21, 2026 — NLP-07K
+
+- Added `nlp_lab.batch_review` for batch accept/reject/needs-review decisions and reusable, declarative correction rules. Rules match exact case-folded, whitespace-normalized action text and/or canonical IDs. They may propose canonical IDs, interpretation facets or review decisions.
+- Previews pin the source artifact and rules. Conflicting or unchanged proposals cannot be approved. Each changing suggestion requires explicit action/rule approval and a reason. Portable rulesets are versioned and checksum-validated.
+- Batch output preserves action IDs, spans and relations. A separate review ledger records before/after annotations, reasons and optional reviewer ID. Relations involving rejected actions are flagged for review. Input artifacts remain unchanged.
+- NLP_Lab v0.0.50. Headless offline API. Span changes and argument reallocations remain in NLP-07J. Next NLP-07L recorded action ordering and sequence reconstruction.
