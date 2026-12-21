@@ -1067,3 +1067,39 @@ Existing arguments and reviewed actions are rejected. The upstream artifact
 and corpus revisions are checked, and neither is modified. The inspection
 is a separate checksum-bound object. These Python APIs do not write files,
 run models or provide a native review interface.
+
+### NLP-07D — Candidate procedural details
+
+With a source-bound corpus and an unreviewed procedural artifact from
+NLP-07B or NLP-07C, declare the detail cues and allowed units explicitly.
+
+```python
+from nlp_lab.procedure_details import (
+    DetailCue, DetailConfig, extract_procedure_details, inspect_procedure_details,
+)
+
+config = DetailConfig((
+    DetailCue('parameter', 'at'),
+    DetailCue('quantity', 'for'),
+    DetailCue('condition', 'only if'),
+    DetailCue('condition', 'if'),
+    DetailCue('outcome', 'result'),
+), units=('bar', 'kg'))
+
+details = extract_procedure_details(corpus, actions, config)
+inspection = inspect_procedure_details(corpus, actions, config)
+```
+
+For example, `set pressure at 5 bar for 2 kg if ready result: partial`
+produces candidate values for the four roles when the declared cues match.
+Values retain original Unicode offsets. Quantities accept a complete number
+with an optional declared unit. The numeric spelling is stored as a string.
+Unit matching is case-sensitive. Unknown units, leading cues and empty values
+are reported in the inspection. Top-level commas end values except between
+digits. Quotes and nested brackets shield cues and commas.
+
+Existing object and target arguments are preserved. Overlaps are reported for
+review because an earlier lexical rule may have included the detail in its
+span. An outcome mention does not establish the actual result. These rules do
+not infer execution state or condition scope. Previously reviewed actions or
+actions with existing detail arguments are rejected.
