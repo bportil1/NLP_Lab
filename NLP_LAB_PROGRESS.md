@@ -376,3 +376,10 @@
 - Topological layers preserve uncertainty. Source position only stabilizes display within a layer. A layer does not establish concurrency. Cyclic components and actions blocked downstream are reported separately.
 - Ordering edges retain relation IDs and evidence. Ignored relations and excluded actions remain visible. A checksum-bound projection validator recomputes the result against the source and settings.
 - NLP_Lab v0.0.51. Headless offline API. No temporal edges are inferred from mention order. Conditional, repeated and unordered structures remain NLP-07M.
+
+## December 21, 2026 — NLP-07M
+
+- Added `nlp_lab.procedural_structures` to project recorded conditional, repeat, unordered, concurrent and alternative relations. The projection retains source relation IDs and evidence. Review gates match NLP-07L, with explicit candidate opt-in.
+- Diagnostics identify precedence cycles, conditional/repeat cycles, needs-review annotations and potential tension between recorded precedence paths and unordered/concurrent relations. Tensions include a source action path as evidence.
+- A checksum-bound validator recomputes the projection from the source and sequence settings. No conditions are evaluated, repeat counts inferred or action order created from mention order.
+- NLP_Lab v0.0.52. Headless offline API. Next NLP-07N action presence and frequency matrix generation.

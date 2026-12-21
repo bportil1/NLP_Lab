@@ -87,7 +87,7 @@ Primary current-research milestone.
 - [x] **NLP-07J** — Explicit source-bound action merges, splits and corrections with review ledger
 - [x] **NLP-07K** — Source-bound batch review, portable correction rules and explicit proposal approvals
 - [x] **NLP-07L** — Recorded precedence projection, partial-order layers and cycle diagnostics
-- [ ] **NLP-07M** — Conditional, repeated, unordered and ambiguous procedural structures
+- [x] **NLP-07M** — Recorded conditional, repeated, unordered, concurrent and alternative structures with ambiguity diagnostics
 - [ ] **NLP-07N** — Action presence and frequency matrix generation
 - [ ] **NLP-07O** — Action parameter and linked relational artifact generation
 - [ ] **NLP-07P** — Procedural feature integration into ML_Lab

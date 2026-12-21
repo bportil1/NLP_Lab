@@ -1362,3 +1362,30 @@ concurrent. A record without ordering edges has
 `cyclic_components`, with downstream actions in `blocked_action_ids`.
 Non-ordering relations remain listed as ignored. Source actions and
 relations are unchanged.
+
+### NLP-07M — Procedural structures
+
+Inspect recorded conditional, repeat, unordered, concurrent and alternative
+relations alongside potential ambiguities.
+
+```python
+from nlp_lab.action_sequences import SequenceConfig
+from nlp_lab.procedural_structures import (
+    StructureConfig, project_procedural_structures, validate_procedural_structures,
+)
+
+config = StructureConfig(SequenceConfig())
+structures = project_procedural_structures(corpus, corrected, config)
+validate_procedural_structures(structures, corpus, corrected, config)
+for record in structures['records']:
+    print(record['structures'], record['ambiguities'])
+```
+
+Accepted relations are used by default. To inspect candidates, explicitly
+include `candidate` in `SequenceConfig.relation_statuses`. Rejected and
+needs-review annotations cannot establish structure.
+
+The projection reports recorded relations and potential ordering tensions
+with precedence-path witnesses. It also reports conditional and repeat
+cycles. A cycle or tension requires review. The API does not evaluate
+conditions, infer repeat counts or establish actual execution order.
