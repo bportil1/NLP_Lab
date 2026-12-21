@@ -1446,3 +1446,33 @@ Values and units are retained as recorded. No number parsing or relation
 inference occurs. Missing source records remain in the records table.
 The bundle includes table checksums and source revision pins. This patch
 does not publish or activate an ML_Lab dataset.
+
+
+### NLP-07P — Procedural features for ML_Lab
+
+```python
+from nlp_lab.action_matrix import build_action_matrix
+from nlp_lab.ml_action_transfer import build_ml_action_feature_transfer
+from nlp_lab.feature_transfer import write_ml_feature_transfer, verify_ml_lab_feature_decode
+
+matrix = build_action_matrix(corpus, corrected)
+transfer = build_ml_action_feature_transfer(
+    source, corpus, matrix, corrected, text_column_id="procedure"
+)
+decoded = transfer.verify()
+# Optional when ML_Lab is installed locally
+verify_ml_lab_feature_decode(transfer)
+# Explicit local output directory and filename
+write_ml_feature_transfer(transfer, output_directory, "procedural_features")
+```
+
+`source` is the original opened ML_Lab transfer used to materialize the corpus.
+Pass the same `ActionMatrixConfig` used to build the matrix when using
+nondefault settings. One selected text column is joined by source row ID.
+Observed zeros are numeric, unknown results are null, and unselected feature
+cells are absent. Explicit partial results retain their state in the audit.
+The manifest records feature IDs and upstream checksums. CSV and TSV are
+supported. A caller may set `max_materialized_cells` for the wide export.
+
+The transfer is a local, read-only exchange. ML_Lab publication and activation
+remain separate owner operations.

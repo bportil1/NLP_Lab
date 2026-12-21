@@ -397,3 +397,10 @@
 - Parameter rows reference argument and action IDs. Configurable parameter roles default to parameter, quantity and unit. Explicit normalized values and units are retained without conversion.
 - Relation endpoints reference included actions in the same source record. Filtered actions and relations are reported separately. Each table and the bundle are checksum-pinned to the source and configuration.
 - Validation recomputes the projection. NLP_Lab v0.0.54. Headless offline API. No external publication or relationship inference occurs. Next NLP-07P procedural feature integration into ML_Lab.
+
+## December 21, 2026 — NLP-07P
+
+- Added `nlp_lab.ml_action_transfer` for validated action presence/frequency features in the existing ML_Lab typed matrix exchange.
+- Joins by original row and selected text-column IDs. Preserves original columns and rows, numeric zeros, null results, unselected cells and explicit partial states.
+- Transfer audit pins the procedural artifact, matrix settings and stable feature IDs. The existing Shared exchange and optional ML_Lab read-only decoder validate the output.
+- No dataset registration, activation or foreign repository writes occur. NLP_Lab v0.0.55. Next NLP-07Q complete procedural analysis workbench.

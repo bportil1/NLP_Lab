@@ -119,6 +119,15 @@ def build_ml_feature_transfer(source: MLMatrixTransfer, corpus: TextCorpus, repr
                               text_column_id: str, feature_prefix: str = 'nlp',
                               feature_labels=None, format: str = 'tsv',
                               max_materialized_cells: int | None = None) -> MLFeatureTransfer:
+    """Export validated numeric representation features to a source-bound matrix."""
+    return _build_ml_feature_transfer(source, corpus, representation, text_column_id=text_column_id,
+        feature_prefix=feature_prefix, feature_labels=feature_labels, format=format,
+        max_materialized_cells=max_materialized_cells)
+
+
+def _build_ml_feature_transfer(source, corpus, representation, *, text_column_id,
+                               feature_prefix, feature_labels, format, max_materialized_cells,
+                               action_context=None) -> MLFeatureTransfer:
     """Rejoin derived features to the *original* ML_Lab matrix by stable row ID.
 
     One explicitly chosen text column contributes at most one feature row per
@@ -140,13 +149,27 @@ def build_ml_feature_transfer(source: MLMatrixTransfer, corpus: TextCorpus, repr
         raise ContractError('Feature export format must be csv or tsv')
     if max_materialized_cells is not None and (type(max_materialized_cells) is not int or max_materialized_cells < 0):
         raise ContractError('Materialization budget must be nonnegative or null')
-    width, feature_entries = _numeric_features(representation)
-    if (representation.get('corpus_id') != corpus.corpus_id or
+    if action_context is None:
+        width, feature_entries = _numeric_features(representation)
+        rows = representation['rows']
+    else:
+        from .action_matrix import validate_action_matrix
+        procedural, config = action_context
+        validate_action_matrix(representation, corpus, procedural, config)
+        width = len(representation['features'])
+        if not width:
+            raise ContractError('Action feature export requires at least one feature')
+        feature_labels = [f['label'] for f in representation['features']]
+        rows = [{'record_id': r['record_id'], 'status': r['source_status'],
+                 'text_sha256': r['source_text_sha256'], 'entries': r['entries'],
+                 'feature_state': r['status']} for r in representation['rows']]
+        def feature_entries(row):
+            return row['entries'], row['feature_state']
+    if (representation.get('corpus_id', corpus.corpus_id if action_context is not None else None) != corpus.corpus_id or
         representation.get('corpus_sha256') != corpus.corpus_sha256 or
         representation.get('selection_sha256') != corpus.selection.selection_sha256):
         raise ContractError('Representation is not pinned to this corpus and selected source revision')
     record_ids = [r.record_id for r in corpus.records]
-    rows = representation['rows']
     if len(rows) != len(record_ids) or {r['record_id'] for r in rows} != set(record_ids):
         raise ContractError('Representation record IDs do not exactly match corpus')
     by_record = {r['record_id']: r for r in rows}
@@ -208,7 +231,7 @@ def build_ml_feature_transfer(source: MLMatrixTransfer, corpus: TextCorpus, repr
         state = 'not_selected'
         if item is not None:
             entries, state = feature_entries(item)
-            if state == 'observed':
+            if state in ('observed', 'partial'):
                 # Materializing a final wide matrix is explicit. Sparse *absent*
                 # entries represent zero, not null or missing data.
                 dense = [0] * width
@@ -259,6 +282,11 @@ def build_ml_feature_transfer(source: MLMatrixTransfer, corpus: TextCorpus, repr
              'exchange_manifest_sha256': _json_digest(exchange['manifest']),
              'exchange_text_sha256': exchange['manifest']['sha256'],
              'registered_with_ml_lab': False}
+    if action_context is not None:
+        audit['action_provenance'] = {
+            'procedural_sha256': representation['upstream_sha256'],
+            'matrix_settings_sha256': representation['settings_sha256'],
+            'feature_ids': [f['feature_id'] for f in representation['features']]}
     audit['result_sha256'] = _json_digest(audit)
     result = MLFeatureTransfer(_json(exchange), _json(audit))
     result.verify()
