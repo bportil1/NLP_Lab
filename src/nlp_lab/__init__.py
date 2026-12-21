@@ -1,6 +1,6 @@
 """NLP_Lab: independent scientific text and procedural analysis."""
 
 # Report the executing source revision, not potentially stale distribution metadata.
-__version__ = "0.0.36"
+__version__ = "0.0.37"
 
 __all__ = ["__version__"]

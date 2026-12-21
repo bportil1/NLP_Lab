@@ -859,3 +859,45 @@ Model checksums pin the taxonomy and rules and records retain source revision
 checksums. The implementation uses no network calls, downloaded models,
 arbitrary record count ceiling or new dependencies. It is a headless Python
 API; UI review and scientific accuracy assessment remain pending.
+
+
+### NLP-04G — Offline negation, modality and contextual expression cues
+
+`nlp_lab.context_expressions.LocalContextExpressionProvider` implements the
+explicit local `nlp-lab.context-expression@1` linguistic-provider contract. It
+recognizes lexical **candidates** from four categories: `NEGATION`, `MODALITY`,
+`CONDITIONAL`, and `CONTEXT` (temporal/sequence/exception markers). A cue is
+not a resolved grammatical scope, confirmed prohibition, observed action, or
+validated conditional relationship. For example, recognizing `not` does not
+prove that any particular action did not happen.
+
+```python
+from nlp_lab.context_expressions import (
+    LocalContextExpressionProvider, detect_context_expressions,
+    validate_context_result,
+)
+
+provider = LocalContextExpressionProvider(extra_cues={
+    'CONDITIONAL': {'contingent on': 'condition'},
+})
+artifact = detect_context_expressions(corpus, provider, settings={
+    'language': 'en',
+    'cue_types': ['NEGATION', 'MODALITY', 'CONDITIONAL', 'CONTEXT'],
+    'include_quoted': False,
+})
+validate_context_result(artifact, corpus, expected_provider=provider.describe())
+# artifact['rows'][0]['annotations'] -> span-aligned lexical candidates
+```
+
+Longest-leftmost selection resolves overlapping multiword literals (e.g.,
+`do not` over `not`, `only if` over `if`). Whole-word boundaries reduce
+substring matches; case-insensitive comparison is default. Quoted text is
+excluded by default only when paired ASCII quote/backtick delimiters are
+found; unmatched quotes remain unprotected. Set `include_quoted=True` to
+include such regions. Explicit extra cues cannot duplicate existing literals
+or shadow another category. All observations retain exact original Unicode
+spans and never silently convert missing inputs to empty text. The model
+digest pins the vocabulary/rules, and the source checksums pin the corpus.
+This is a deterministic, English-only, headless lexical baseline, not a
+trained parser or inference engine. No source mutation, external provider,
+network call, dependency download, or GUI changes are introduced.
