@@ -1233,3 +1233,34 @@ and record IDs and have no generated labels. Explicit approval creates a
 flat taxonomy with a provenance record. The proposals depend on the
 NLP-07G concept profiles and grouping settings. They do not establish
 semantic equivalence.
+
+### NLP-07I — Hierarchical action vocabulary
+
+Build a reusable hierarchy with explicit canonical memberships. Nodes can
+have multiple parents.
+
+```python
+from nlp_lab.action_vocabulary import (
+    VocabularyNode, build_action_vocabulary, project_action_vocabulary,
+    select_vocabulary_actions, revise_action_vocabulary, compare_action_vocabularies,
+)
+
+vocabulary = build_action_vocabulary((
+    VocabularyNode('work', 'Work'),
+    VocabularyNode('inspection', 'Inspection', ('work',), ('inspect', 'examine')),
+))
+projection = project_action_vocabulary(corpus, normalized, vocabulary)
+inspection_actions = select_vocabulary_actions(corpus, normalized, vocabulary, 'inspection')
+updated = revise_action_vocabulary(vocabulary, upsert=(
+    VocabularyNode('inspection', 'Inspection', ('work',), ('inspect', 'examine', 'check')),
+))
+changes = compare_action_vocabularies(vocabulary, updated)
+```
+
+Use `vocabulary_from_taxonomy` to convert a validated NLP-07H taxonomy with
+explicit `(child_id, parent_id)` links. Cycles and missing parents are rejected.
+Removing a parent requires updating its children in the same revision.
+
+Projections distinguish direct and inherited memberships and count each
+action once per node. Descendant-inclusive selection is the default.
+Vocabularies and projections retain checksums and source revision pins.

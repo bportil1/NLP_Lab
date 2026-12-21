@@ -348,3 +348,10 @@
 - Added `nlp_lab.action_taxonomy` for explicit flat categories over canonical action IDs. Categories can overlap, unassigned actions and unused terms remain visible, and rejected or needs-review actions are excluded.
 - Empirical proposals use exact member sets from validated NLP-07G candidate groups. Support counts distinct source records per term, preventing repeated mentions in one record from inflating support. Indirect groups are excluded by default. Proposals retain group and record evidence and receive no automatic labels.
 - Explicit approvals supply category IDs and labels before proposals become a taxonomy. Discovery and manual taxonomy validators recompute against pinned inputs. Promotion retains the discovery digest and approval list. No source actions are modified. NLP_Lab v0.0.47. Hierarchical vocabulary management follows in NLP-07I.
+
+## December 21, 2026 — NLP-07I
+
+- Added `nlp_lab.action_vocabulary` for reusable, versioned action category hierarchies. Nodes support multiple parents and explicit canonical action memberships. Validation rejects cycles, dangling parents and duplicate IDs. Topology and ancestor traversal are iterative.
+- Validated NLP-07H flat taxonomies can be converted using explicit child/parent links. Revisions require explicit node updates when removing a referenced parent. Revision diffs and parent/source digests preserve history.
+- Source-bound projections distinguish direct and inherited memberships. Counts deduplicate actions across multiple inheritance paths. Node selection supports direct or descendant-inclusive results. Rejected and needs-review actions remain unassigned.
+- NLP_Lab v0.0.48. Headless offline API. No action text or execution state is modified. Next NLP-07J manual merging, splitting and correction of extracted actions.

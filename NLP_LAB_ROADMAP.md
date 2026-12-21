@@ -83,7 +83,7 @@ Primary current-research milestone.
 - [x] **NLP-07F** — Explicit action terminology aliases, canonical IDs and ambiguity inspection
 - [x] **NLP-07G** — Explicit concept-weighted candidate links and groups with context and state gates
 - [x] **NLP-07H** — Explicit flat action taxonomies and evidence-bound empirical category proposals with approval
-- [ ] **NLP-07I** — Hierarchical action vocabulary management
+- [x] **NLP-07I** — Versioned hierarchical action vocabularies, validated revisions and source-bound rollups
 - [ ] **NLP-07J** — Manual merging, splitting and correction of extracted actions
 - [ ] **NLP-07K** — Batch extraction review and reusable correction rules
 - [ ] **NLP-07L** — Recorded action ordering and sequence reconstruction
