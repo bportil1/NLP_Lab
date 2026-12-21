@@ -19,3 +19,12 @@ h1 { font-size: 1.2rem; margin: 0; }
 #corpus-records {overflow:auto;max-height:40vh;}
 #corpus-records table {border-collapse:collapse;width:100%;font-size:.85rem;}
 #corpus-records td,#corpus-records th {border-bottom:1px solid #dbe1e5;padding:.45rem;text-align:left;vertical-align:top;overflow-wrap:anywhere;}
+
+/* NLP-04H domain controls; graph drawing and pagination belong to Shared. */
+#linguistic-tools {margin:1rem 0;padding:1rem;background:white;border:1px solid #cad5dc;border-radius:6px;}
+#linguistic-tools label {display:block;margin:.65rem 0 .25rem;font-weight:600;}
+#linguistic-tools select {min-width:15rem;max-width:100%;padding:.4rem;}
+#linguistic-tools button {margin:.65rem 0;padding:.45rem .8rem;cursor:pointer;}
+#linguistic-tools button:disabled {opacity:.55;cursor:progress;}
+#linguistic-graph {min-height:8rem;min-width:0;overflow:auto;}
+#linguistic-detail {white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7fa;padding:.7rem;}

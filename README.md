@@ -901,3 +901,12 @@ digest pins the vocabulary/rules, and the source checksums pin the corpus.
 This is a deterministic, English-only, headless lexical baseline, not a
 trained parser or inference engine. No source mutation, external provider,
 network call, dependency download, or GUI changes are introduced.
+
+
+### NLP-04H — Linguistic graph workbench
+
+With a corpus explicitly loaded into the local NLP_Lab shell, choose **Linguistic Analysis** from the Shared workflow rail, select an original record from the current corpus inspection page, choose POS, dependency, phrase, general NER or context candidates, and click **Analyze selected record locally**. No analysis runs on page load. Graph navigation, page handling and export use `PAH_Shared`'s `interactive_graph_view.mjs`, not a duplicated NLP-specific graph viewer. The view contains validated source-aligned annotations and provider-directed relations only. Selection of a node displays its complete original source span, identity and evidence metadata; the source remains unchanged.
+
+The graph is a **candidate visualization**, not a trained linguistic result or a verified interpretation. The general NER provider only recognizes its validated structural patterns unless names are supplied by another caller; domain NER taxonomy editing remains outside the first graphical workbench. A single record is analyzed on explicit user request rather than launching a potentially expensive corpus-wide job. Read-only graph controls and export are available; editable span review and correction are deferred to NLP-04I.
+
+`PAH_Shared` must expose the existing `interactive_graph_view.mjs` and `.css` resources; if unavailable, the native shell reports missing local assets rather than installing anything or substituting a second renderer. The additional graph projection Python API `nlp_lab.linguistic_graph.project_linguistic_graph` validates NLP-04A provider result checksum, record/source identities, and source offsets before constructing a PAH_Shared `graph-view@1` payload.

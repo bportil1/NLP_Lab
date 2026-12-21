@@ -40,6 +40,24 @@
         <button id="corpus-export" type="button">Prepare JSON export bundle</button>
         <p id="corpus-export-status" role="status"></p>
       </section>
+      <section id="linguistic-tools" hidden aria-labelledby="linguistic-tools-title">
+        <h3 id="linguistic-tools-title">Linguistic candidate graph</h3>
+        <p>Inspect one selected original record at a time. Results are read-only heuristic candidates; source text is never changed.</p>
+        <label for="linguistic-record">Original record</label>
+        <select id="linguistic-record"></select>
+        <label for="linguistic-kind">Analysis</label>
+        <select id="linguistic-kind">
+          <option value="pos">Part-of-speech tags</option>
+          <option value="dependency">Dependency relationships</option>
+          <option value="phrase">Phrase hierarchy</option>
+          <option value="entities">General entities (configured patterns only)</option>
+          <option value="context">Negation, modality and contextual cues</option>
+        </select>
+        <button id="linguistic-run" type="button">Analyze selected record locally</button>
+        <p id="linguistic-message" role="status" aria-live="polite">Select a record and click Analyze.</p>
+        <div id="linguistic-graph"></div>
+        <pre id="linguistic-detail" aria-live="polite">Select a graph node to inspect its source span.</pre>
+      </section>
       <section aria-labelledby="inventory-title"><h3 id="inventory-title">Workbench inventory</h3>
         <p>Planning metadata only. These entries are not executable analytical operations.</p>
         <div id="inventory"></div>

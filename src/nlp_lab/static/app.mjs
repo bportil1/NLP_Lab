@@ -21,7 +21,7 @@ async function start() {
     ? 'External communication permitted by current policy; no external providers are implemented.'
     : 'External communication blocked. ' + state.policy.blockers.join(' ');
   if (!state.shared.ready) throw new Error(state.shared.message + ' Missing: ' + state.shared.missing.join(', '));
-  await Promise.all([stylesheet('shared/lab_workflow_rail.css'), stylesheet('shared/table.css')]);
+  await Promise.all([stylesheet('shared/lab_workflow_rail.css'), stylesheet('shared/table.css'), stylesheet('shared/interactive_graph_view.css')]);
   const [{mountLabWorkflowRail}, {mountTable}] = await Promise.all([
     import('../shared/lab_workflow_rail.mjs'), import('../shared/table_component.mjs')
   ]);
@@ -68,6 +68,10 @@ async function start() {
   let sourceSha = null;
   let pageOffset = 0;
   let nextOffset = null;
+  let activeCorpusSha = null;
+  let corpusPageRecords = [];
+  let linguisticGeneration = 0;
+  let graphWorkbench = null;
   async function jsonRequest(path, options) {
     const response = await fetch(path, {cache:'no-store', ...options});
     const data = await response.json();
@@ -78,10 +82,26 @@ async function start() {
     try {
       const profile = await jsonRequest('api/corpus/profile');
       sourceSha = sourceSha || profile.corpus_sha256;
+      if (activeCorpusSha !== profile.corpus_sha256) {
+        activeCorpusSha = profile.corpus_sha256;
+        ++linguisticGeneration; graphWorkbench?.destroy(); graphWorkbench = null;
+        byId('linguistic-graph').replaceChildren();
+        byId('linguistic-detail').textContent = 'Select a graph node to inspect its original source span.';
+      }
       corpusLoaded = true;
       byId('corpus-summary').textContent = `Corpus profile: ${JSON.stringify(profile).slice(0, 1100)}`;
       const page = await jsonRequest(`api/corpus/records?offset=${pageOffset}&page_size=25`);
       nextOffset = page.next_offset;
+      corpusPageRecords = page.records;
+      const options = byId('linguistic-record');
+      const previous = options.value; options.replaceChildren();
+      for (const record of corpusPageRecords) {
+        const opt = document.createElement('option'); opt.value = record.record_id;
+        opt.textContent = `${record.status}: ${String(record.original_text ?? '(missing)').slice(0, 70)}`;
+        options.append(opt);
+      }
+      if (corpusPageRecords.some(r => r.record_id === previous)) options.value = previous;
+      if (options.value !== previous && graphWorkbench) clearLinguisticGraph();
       byId('corpus-records').replaceChildren();
       const table = document.createElement('table');
       const head = document.createElement('tr');
@@ -123,6 +143,50 @@ async function start() {
       byId('corpus-export-status').textContent='Export bundle prepared locally; original corpus unchanged.';
     } catch(error) {byId('corpus-export-status').textContent=`Export failed: ${error.message}`;}
   });
+  function clearLinguisticGraph() {
+    ++linguisticGeneration;
+    graphWorkbench?.destroy(); graphWorkbench = null;
+    byId('linguistic-graph').replaceChildren();
+    byId('linguistic-detail').textContent = 'Select a graph node to inspect its original source span.';
+    byId('linguistic-message').textContent = 'The selection changed; run analysis explicitly to display the new record.';
+    byId('linguistic-run').disabled = false;
+  }
+  byId('linguistic-record').addEventListener('change', clearLinguisticGraph);
+  byId('linguistic-kind').addEventListener('change', clearLinguisticGraph);
+  byId('linguistic-run').addEventListener('click', async () => {
+    const generation = ++linguisticGeneration;
+    const button = byId('linguistic-run');
+    const message = byId('linguistic-message');
+    button.disabled = true; message.textContent = 'Analyzing selected record locally…';
+    try {
+      if (!activeCorpusSha || !corpusPageRecords.some(r => r.record_id === byId('linguistic-record').value)) {
+        throw new Error('Select a record from the current corpus page.');
+      }
+      const {mountInteractiveGraphWorkbench} = await import('../shared/interactive_graph_view.mjs');
+      const projection = await jsonRequest('api/linguistic/graph', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({corpus_sha256:activeCorpusSha,
+          record_id:byId('linguistic-record').value,analysis:byId('linguistic-kind').value})
+      });
+      if (generation !== linguisticGeneration || projection.view_corpus_sha256 !== activeCorpusSha) return;
+      graphWorkbench?.destroy();
+      graphWorkbench = mountInteractiveGraphWorkbench(byId('linguistic-graph'), projection.graph, {
+        allowDetach:false, allowExport:true,
+        onSelect(selection) {
+          const node = selection?.kind === 'node' ? projection.source_nodes[selection.id] : null;
+          const edge = selection?.kind === 'edge' ? projection.source_edges[selection.id] : null;
+          const detail = node || edge;
+          byId('linguistic-detail').textContent = detail
+            ? JSON.stringify(detail,null,2)
+            : 'Select a graph node to inspect its original source span.';
+        },
+        onError(error) {message.textContent=`Graph issue: ${error.message}`;}
+      });
+      message.textContent = `Read-only ${projection.method.capability}: ${projection.graph.nodes.length} annotations, ${projection.graph.edges.length} relations. ${projection.analysis_status}.`;
+    } catch(error) {
+      if (generation === linguisticGeneration) message.textContent = `Analysis unavailable: ${error.message}`;
+    } finally {if (generation === linguisticGeneration) button.disabled = false;}
+  });
   await refreshCorpus();
   const workbenches = state.workbenches;
   let selected = workbenches[0].id;
@@ -137,6 +201,7 @@ async function start() {
       indicator: w.id === 'corpus' && matrixReady ? 'ready' : 'missing_capability', complete: false})), selectedId: selected});
     byId('matrix-selection').hidden = selected !== 'corpus' || !state.matrix_open;
     byId('corpus-tools').hidden = selected !== 'corpus';
+    byId('linguistic-tools').hidden = selected !== 'linguistic';
     byId('dataset-context').textContent = state.matrix_open
       ? 'Explicit matrix export opened for text-column selection; no dataset registered.'
       : 'No dataset loaded';
@@ -144,6 +209,7 @@ async function start() {
     byId('workbench-description').textContent = item.description;
     byId('workbench-status').textContent = selected === 'corpus' && matrixReady
       ? 'Matrix text-column selection available; inspect the corpus after applying a layout.'
+      : selected === 'linguistic' ? 'Choose a record from the current corpus page and explicitly run a local candidate analysis.'
       : `Planned (${item.sprint}). No analytical engine is available for this workbench yet.`;
   }
   mountTable(byId('inventory'), {schema_version:'1.0', source:{owner:'nlp_lab',artifact_id:'workbench-inventory',revision:state.version},

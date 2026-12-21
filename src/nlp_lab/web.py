@@ -18,6 +18,14 @@ from .corpus_workspace import open_corpus_workspace
 from .profiling import profile_corpus, inspect_records
 from .corpus_export import build_corpus_export
 from .corpus import TextCorpus
+from .contracts import NativeTextRef, TextCellRef, TextSelection
+from .linguistic_providers import analyze_linguistic_corpus
+from .linguistic_graph import project_linguistic_graph
+from .pos_tagging import LocalRulePOSTagger, POS_CAPABILITY
+from .dependency_parsing import LocalRuleDependencyParser, DEPENDENCY_CAPABILITY
+from .phrase_structures import LocalRulePhraseExtractor, PHRASE_CAPABILITY
+from .named_entities import LocalRuleNERProvider, NER_CAPABILITY
+from .context_expressions import LocalContextExpressionProvider, CONTEXT_CAPABILITY
 
 # Domain configuration, not a reusable navigation implementation.
 WORKBENCHES = (
@@ -30,7 +38,7 @@ WORKBENCHES = (
     ('modeling', 'Modeling', 'Topics, clustering, classification and associated dataset variables.', 'NLP-05 / NLP-06'),
     ('experiments', 'Experiments', 'Evaluate methods, reference annotations and reproducible pipelines.', 'NLP-09'),
 )
-SHARED_ASSETS = ('lab_workflow_rail.mjs', 'lab_workflow_rail.css', 'table_component.mjs',
+SHARED_ASSETS = ('lab_workflow_rail.mjs', 'lab_workflow_rail.css', 'interactive_graph_view.mjs', 'interactive_graph_view.css', 'table_component.mjs',
                  'table_view.mjs', 'table_exports.mjs', 'table.css', 'matrix_inspector.mjs', 'matrix.css')
 OWN_ASSETS = ('index.html', 'app.mjs', 'app.css')
 MIME = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -63,8 +71,43 @@ def shell_state(matrix_workspace=None) -> dict:
             'active_dataset': None, 'matrix_open': matrix_workspace is not None,
             'analysis_ready': False, 'policy': policy_status(),
             'workbenches': [{'id': key, 'label': label, 'description': description,
-                             'sprint': sprint, 'status': 'Available' if key == 'corpus' else 'Planned'}
+                             'sprint': sprint, 'status': 'Available' if key in ('corpus', 'linguistic') else 'Planned'}
                             for key, label, description, sprint in WORKBENCHES]}
+
+
+_LOCAL_LINGUISTIC_PROVIDERS = {
+    'pos': (LocalRulePOSTagger, POS_CAPABILITY),
+    'dependency': (LocalRuleDependencyParser, DEPENDENCY_CAPABILITY),
+    'phrase': (LocalRulePhraseExtractor, PHRASE_CAPABILITY),
+    'entities': (LocalRuleNERProvider, NER_CAPABILITY),
+    'context': (LocalContextExpressionProvider, CONTEXT_CAPABILITY),
+}
+
+
+def linguistic_graph_for_record(corpus: TextCorpus, *, record_id: str, analysis: str) -> dict:
+    """Explicit single-record local analysis; no automatic jobs or model lookup."""
+    if not isinstance(corpus, TextCorpus) or analysis not in _LOCAL_LINGUISTIC_PROVIDERS:
+        raise ContractError('Unknown local linguistic analysis')
+    matches = [record for record in corpus.records if record.record_id == record_id]
+    if len(matches) != 1:
+        raise ContractError('Requested record is outside the selected corpus')
+    record = matches[0]
+    if isinstance(record.reference, TextCellRef):
+        ref = record.reference
+        selection = TextSelection(ref.binding, (ref.column_id,), (ref.row_id,))
+    elif isinstance(record.reference, NativeTextRef):
+        selection = None
+    else:
+        raise ContractError('Unsupported text source identity')
+    isolated = TextCorpus.create(corpus.corpus_id, (record,), selection=selection)
+    provider_type, capability = _LOCAL_LINGUISTIC_PROVIDERS[analysis]
+    result = analyze_linguistic_corpus(isolated, provider_type(), capability=capability)
+    projection = project_linguistic_graph(isolated, result, record_id)
+    projection['view_corpus_sha256'] = corpus.corpus_sha256
+    # The wrapper checksum binds selection/view identity as well as the graph.
+    from .contracts import _json_digest
+    projection['projection_sha256'] = _json_digest({k: v for k, v in projection.items() if k != 'projection_sha256'})
+    return projection
 
 
 class ShellHandler(BaseHTTPRequestHandler):
@@ -155,7 +198,7 @@ class ShellHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # Only a stateless, read-only selection operation is implemented.
-        if self.path not in ('/api/matrix/selection', '/api/corpus/project'):
+        if self.path not in ('/api/matrix/selection', '/api/corpus/project', '/api/linguistic/graph'):
             self.send_error(501, 'Unsupported method')
             return
         port = self.server.server_port
@@ -179,6 +222,23 @@ class ShellHandler(BaseHTTPRequestHandler):
             if len(body) != int(length):
                 raise ContractError('Incomplete request body')
             proposal = _strict_json(body.decode('utf-8'))
+            if self.path == '/api/linguistic/graph':
+                if (not isinstance(proposal, dict) or set(proposal) !=
+                        {'corpus_sha256', 'record_id', 'analysis'}):
+                    raise ContractError('Expected revision, record ID, and analysis type')
+                with self.server.corpus_lock:
+                    view = self.server.corpus_view
+                    if view is None or proposal['corpus_sha256'] != view.corpus.corpus_sha256:
+                        raise ContractError('Selected corpus is missing or its revision changed')
+                    source = view.corpus
+                # CPU work runs outside the corpus lock; no blocking of corpus UI.
+                graph = linguistic_graph_for_record(
+                    source, record_id=proposal['record_id'], analysis=proposal['analysis'])
+                with self.server.corpus_lock:
+                    if self.server.corpus_view is not view:
+                        raise ContractError('Corpus selection changed during analysis; retry')
+                self._json(200, graph)
+                return
             if self.path == '/api/corpus/project':
                 if not isinstance(proposal, dict) or set(proposal) != {'source_sha256', 'contains'} or not isinstance(proposal['contains'], str):
                     raise ContractError('Expected original corpus SHA-256 and literal substring')

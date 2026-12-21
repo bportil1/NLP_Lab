@@ -284,3 +284,10 @@
 - Added `nlp_lab.context_expressions.LocalContextExpressionProvider` for explicit offline `nlp-lab.context-expression@1` lexical cue detection: NEGATION, MODALITY, CONDITIONAL and CONTEXT (temporal, sequence, exception) categories. Longest-leftmost matching handles multiword markers and contractions; optional caller-defined cue literals and subtypes are model-version pinned. Configurable filtering and paired quotation shielding are opt-in, with unsupported languages explicitly marked.
 - `detect_context_expressions` and `validate_context_result` preserve Unicode original-source spans, IDs, missing/null/empty states, source/model digests, and reject malformed or overlapping candidate annotations. No semantic scope, implication, actual condition, factual negation or intent is inferred from lexical cues. No network access, automatic model loading, corpus writes, or extra dependencies.
 - NLP_Lab v0.0.37; this is a headless Python API only. Interactive linguistic visualization and source-span review are pending in NLP-04H/I. Other repositories unchanged.
+
+## December 21, 2026 — NLP-04H
+
+- Implemented read-only source-bound graph projections for version-pinned local linguistic results. Annotation IDs and relations map to graph nodes/edges without changing evidence or original text; overlays remain unavailable rather than implying confidence.
+- Native linguistic workbench now offers explicit single-record POS/dependency/phrase/general NER/context candidate analysis, using PAH_Shared's existing interactive graph workbench, pagination, export and candidate inspector. No automatic corpus-wide job or network provider is started.
+- Each selected native or matrix cell receives an isolated, provenance-preserving single-record corpus for on-demand analysis. Original source row/column identities are retained. Domain-specific dictionaries require caller configuration and are not silently inferred from this UI.
+- Scoped NLP-04H delivery only: source-span round-trip editing, arbitrary provider/model selection, and batch review remain NLP-04I/future scope. Version 0.0.38; no Shared or PAH repository changes.
