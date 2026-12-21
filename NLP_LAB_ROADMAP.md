@@ -82,7 +82,7 @@ Primary current-research milestone.
 - [x] **NLP-07E** — Source-linked candidate execution facets for performed, attempted, planned, negated and unsuccessful actions
 - [x] **NLP-07F** — Explicit action terminology aliases, canonical IDs and ambiguity inspection
 - [x] **NLP-07G** — Explicit concept-weighted candidate links and groups with context and state gates
-- [ ] **NLP-07H** — User-defined and empirically discovered action taxonomies
+- [x] **NLP-07H** — Explicit flat action taxonomies and evidence-bound empirical category proposals with approval
 - [ ] **NLP-07I** — Hierarchical action vocabulary management
 - [ ] **NLP-07J** — Manual merging, splitting and correction of extracted actions
 - [ ] **NLP-07K** — Batch extraction review and reusable correction rules

@@ -342,3 +342,9 @@
 - Added `nlp_lab.action_grouping` for candidate links between normalized actions using caller-declared weighted concept profiles and cosine similarity. Optional canonical-ID fallback links repeated terms without inventing concepts. Required argument roles and interpretation facets constrain comparisons.
 - The separate grouping artifact retains source action references, shared feature contributions, similarity scores, singletons and exclusion reasons. Connected components explicitly report whether all member pairs are linked, so indirect connections remain visible.
 - Source and configuration revisions are pinned and a validator recomputes the projection. Rejected and needs-review actions are excluded. No source actions are merged or reclassified. NLP_Lab v0.0.46. This is a deterministic candidate generator requiring domain review, with no learned semantic model. Dense groups can require quadratic link storage. Next NLP-07H action taxonomies.
+
+## December 21, 2026 — NLP-07H
+
+- Added `nlp_lab.action_taxonomy` for explicit flat categories over canonical action IDs. Categories can overlap, unassigned actions and unused terms remain visible, and rejected or needs-review actions are excluded.
+- Empirical proposals use exact member sets from validated NLP-07G candidate groups. Support counts distinct source records per term, preventing repeated mentions in one record from inflating support. Indirect groups are excluded by default. Proposals retain group and record evidence and receive no automatic labels.
+- Explicit approvals supply category IDs and labels before proposals become a taxonomy. Discovery and manual taxonomy validators recompute against pinned inputs. Promotion retains the discovery digest and approval list. No source actions are modified. NLP_Lab v0.0.47. Hierarchical vocabulary management follows in NLP-07I.

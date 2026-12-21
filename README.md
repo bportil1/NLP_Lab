@@ -1198,3 +1198,38 @@ individual links before treating a group as a review candidate. A chain can
 connect actions that do not directly meet the threshold. No semantic
 equivalence is established, and no source actions are merged. Dense groups
 can produce a quadratic number of links.
+
+### NLP-07H — Action taxonomies
+
+Define flat categories over canonical IDs. An action can belong to multiple
+categories. Unused terms and unassigned actions remain visible.
+
+```python
+from nlp_lab.action_taxonomy import (
+    TaxonomyCategory, build_action_taxonomy, DiscoveryConfig,
+    discover_action_taxonomies, TaxonomyApproval, promote_taxonomy_candidates,
+)
+
+categories = (TaxonomyCategory('examination', 'Examination', ('inspect', 'examine')),)
+taxonomy = build_action_taxonomy(corpus, normalized, categories)
+
+# groups and grouping_config are from NLP-07G.
+discovery_config = DiscoveryConfig(min_terms=2, min_records_per_term=2)
+proposals = discover_action_taxonomies(
+    corpus, normalized, groups, grouping_config, discovery_config,
+)
+# After reviewing a proposal, explicitly supply its ID and category label.
+# approval = TaxonomyApproval(candidate_id, 'examination', 'Examination')
+# promoted = promote_taxonomy_candidates(
+#     corpus, normalized, groups, grouping_config, discovery_config,
+#     proposals, (approval,),
+# )
+```
+
+Discovery combines groups with identical canonical member sets. Each term
+must occur in the configured number of distinct source records. By default,
+groups with indirect links are excluded. Proposals retain supporting group
+and record IDs and have no generated labels. Explicit approval creates a
+flat taxonomy with a provenance record. The proposals depend on the
+NLP-07G concept profiles and grouping settings. They do not establish
+semantic equivalence.
