@@ -369,3 +369,10 @@
 - Previews pin the source artifact and rules. Conflicting or unchanged proposals cannot be approved. Each changing suggestion requires explicit action/rule approval and a reason. Portable rulesets are versioned and checksum-validated.
 - Batch output preserves action IDs, spans and relations. A separate review ledger records before/after annotations, reasons and optional reviewer ID. Relations involving rejected actions are flagged for review. Input artifacts remain unchanged.
 - NLP_Lab v0.0.50. Headless offline API. Span changes and argument reallocations remain in NLP-07J. Next NLP-07L recorded action ordering and sequence reconstruction.
+
+## December 21, 2026 — NLP-07L
+
+- Added `nlp_lab.action_sequences` to reconstruct per-record partial orders from recorded `precedes` and `follows` relations. Accepted relations are used by default. Candidate relations require explicit opt-in.
+- Topological layers preserve uncertainty. Source position only stabilizes display within a layer. A layer does not establish concurrency. Cyclic components and actions blocked downstream are reported separately.
+- Ordering edges retain relation IDs and evidence. Ignored relations and excluded actions remain visible. A checksum-bound projection validator recomputes the result against the source and settings.
+- NLP_Lab v0.0.51. Headless offline API. No temporal edges are inferred from mention order. Conditional, repeated and unordered structures remain NLP-07M.

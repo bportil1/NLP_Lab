@@ -1333,3 +1333,32 @@ Use NLP-07J for span or argument changes.
 The result contains a new `procedural` artifact and a `review` ledger.
 Relations are preserved and flagged in the ledger when a reviewed action
 has a rejected endpoint. Reviewer IDs are caller-supplied and unauthenticated.
+
+### NLP-07L — Recorded action sequences
+
+Reconstruct a partial order from recorded action relations.
+
+```python
+from nlp_lab.action_sequences import (
+    SequenceConfig, reconstruct_action_sequences, validate_action_sequences,
+)
+
+config = SequenceConfig()
+sequence = reconstruct_action_sequences(corpus, corrected, config)
+validate_action_sequences(sequence, corpus, corrected, config)
+for record in sequence['records']:
+    print(record['layers'], record['cyclic_components'])
+```
+
+The default uses accepted `precedes` and `follows` relations between
+candidate or accepted actions. To inspect candidate ordering relations,
+set `relation_statuses=('accepted', 'candidate')` explicitly.
+Rejected and needs-review annotations cannot establish order.
+
+Layers are topological layers. Their display order uses source positions
+for reproducibility. Actions in the same layer are not necessarily
+concurrent. A record without ordering edges has
+`has_ordering_evidence=False`. Cycles are reported in
+`cyclic_components`, with downstream actions in `blocked_action_ids`.
+Non-ordering relations remain listed as ignored. Source actions and
+relations are unchanged.

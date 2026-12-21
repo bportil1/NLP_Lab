@@ -86,7 +86,7 @@ Primary current-research milestone.
 - [x] **NLP-07I** — Versioned hierarchical action vocabularies, validated revisions and source-bound rollups
 - [x] **NLP-07J** — Explicit source-bound action merges, splits and corrections with review ledger
 - [x] **NLP-07K** — Source-bound batch review, portable correction rules and explicit proposal approvals
-- [ ] **NLP-07L** — Recorded action ordering and sequence reconstruction
+- [x] **NLP-07L** — Recorded precedence projection, partial-order layers and cycle diagnostics
 - [ ] **NLP-07M** — Conditional, repeated, unordered and ambiguous procedural structures
 - [ ] **NLP-07N** — Action presence and frequency matrix generation
 - [ ] **NLP-07O** — Action parameter and linked relational artifact generation
