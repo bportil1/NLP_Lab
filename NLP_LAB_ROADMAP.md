@@ -66,7 +66,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 - [x] **NLP-04C** — Explicit local provider-based dependency parsing; conservative English candidate trees, source-bound UPOS nodes and validated rooted acyclic per-sentence graphs (not trained syntactic parsing)
 - [x] **NLP-04D** — Offline heuristic S/NP/PP/VP phrase candidates from the pinned NLP-04C parser; original-source spans, explicit nearest-parent containment, preserved token dependency edges, strict structural validation (not a trained constituency model)
 - [x] **NLP-04E** — Explicit offline NER provider with literal general-name gazetteers and structurally checked date/time/USD/percentage candidates, original-source offsets, missingness and pinned provenance (not a statistical NER model)
-- [ ] **NLP-04F** — Custom domain-specific entity recognition
+- [x] **NLP-04F** — Custom domain-specific entity recognition (caller-defined typed aliases, canonical identities and opt-in prefix/number code rules; offline candidate provider, source-bound annotations; headless and without trained inference)
 - [ ] **NLP-04G** — Negation, modality, conditional and contextual expression detection
 - [ ] **NLP-04H** — Linguistic structure visualization using PAH_Shared
 - [ ] **NLP-04I** — Source-span synchronization and linguistic annotation review

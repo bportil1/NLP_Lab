@@ -817,3 +817,45 @@ This remains a **headless, heuristic candidate NER provider**. Quantitative
 accuracy, trained model adapters, domain-specific labels (NLP-04F), native UI
 annotation review and multilingual parsing remain separate work. Only NLP_Lab
 changes; no external dependencies, downloads, or source-data writes are added.
+
+
+### NLP-04F — Offline domain-specific entity recognition
+
+`nlp_lab.domain_entities` provides the separate `nlp-lab.domain-ner@1`
+capability. A caller explicitly declares uppercase domain entity types and
+literal surface aliases with stable canonical identifiers. A type can also
+use one declared prefix-plus-ASCII-digits code rule. This is a conservative
+**candidate extraction** layer, not a statistical NER model or a replacement
+for the general NER provider introduced in NLP-04E.
+
+```python
+from nlp_lab.domain_entities import (
+    LocalDomainEntityProvider, recognize_domain_entities,
+    validate_domain_entity_result,
+)
+
+provider = LocalDomainEntityProvider(
+    entity_types={
+        'COMPONENT': {'PSU': 'power-supply', 'power supply': 'power-supply'},
+        'FAULT_CODE': {},
+    },
+    code_rules={'FAULT_CODE': {'prefix': 'ERR-', 'min_digits': 2, 'max_digits': 6}},
+)
+result = recognize_domain_entities(corpus, provider, settings={
+    'language': 'en', 'entity_types': ['COMPONENT', 'FAULT_CODE'],
+})
+validate_domain_entity_result(result, corpus, expected_provider=provider.describe())
+# annotations include label DOMAIN_COMPONENT / DOMAIN_FAULT_CODE,
+# exact original source spans, and attributes.canonical_id.
+```
+
+Aliases and code prefixes match at token boundaries without modifying source
+text. Longest-leftmost matching resolves partial overlap, preferring a
+literal alias over a code rule for equal spans. Duplicate aliases or code
+prefixes across domain types are rejected (case-folded) to avoid silent
+ambiguity. Unsupported languages are explicitly marked `unsupported`;
+null/absent rows remain `not_processed`, distinct from observed empty rows.
+Model checksums pin the taxonomy and rules and records retain source revision
+checksums. The implementation uses no network calls, downloaded models,
+arbitrary record count ceiling or new dependencies. It is a headless Python
+API; UI review and scientific accuracy assessment remain pending.
