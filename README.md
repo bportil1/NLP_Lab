@@ -1135,3 +1135,32 @@ preserves action IDs and arguments, and the inspection records source spans
 and provenance. All interpretations remain candidates. No textual cue proves
 that an action actually occurred. Condition scope and temporal order remain
 unknown. Reviewed or already classified actions are rejected.
+
+### NLP-07F — Action terminology normalization
+
+Declare a vocabulary explicitly to assign canonical IDs to action candidates.
+The caller owns the IDs and aliases. For example
+
+```python
+from nlp_lab.action_terminology import (
+    ActionTerm, TerminologyConfig, normalize_action_terms, inspect_action_terms,
+)
+
+config = TerminologyConfig((
+    ActionTerm('close', 'Close', ('close', 'shut', 'shut down')),
+    ActionTerm('inspect', 'Inspect', ('inspect', 'examine')),
+), prefixes=('', 'did not', 'planned to'))
+
+normalized = normalize_action_terms(corpus, actions, config)
+inspection = inspect_action_terms(corpus, actions, config)
+```
+
+The longest matching alias is used after an explicitly allowed prefix.
+Aliases shared by multiple canonical terms are reported as ambiguous and
+receive no ID. Unmatched wording remains unmapped. The inspection includes
+the original Unicode span and alternatives. The source, action identities,
+arguments and execution facets remain unchanged.
+
+Mappings are explicit terminology decisions. Semantic similarity and
+discovery of equivalent actions are future work. Reviewed or already
+normalized actions are rejected. No external resources are used.

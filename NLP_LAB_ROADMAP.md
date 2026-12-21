@@ -80,7 +80,7 @@ Primary current-research milestone.
 - [x] **NLP-07C** — Source-bound candidate object/target arguments using explicit per-verb rules, with ambiguous phrases retained for review
 - [x] **NLP-07D** — Explicit cue-based parameter, quantity, condition and outcome candidates with source spans and review diagnostics
 - [x] **NLP-07E** — Source-linked candidate execution facets for performed, attempted, planned, negated and unsuccessful actions
-- [ ] **NLP-07F** — Action terminology normalization
+- [x] **NLP-07F** — Explicit action terminology aliases, canonical IDs and ambiguity inspection
 - [ ] **NLP-07G** — Semantic candidate grouping of equivalent actions
 - [ ] **NLP-07H** — User-defined and empirically discovered action taxonomies
 - [ ] **NLP-07I** — Hierarchical action vocabulary management

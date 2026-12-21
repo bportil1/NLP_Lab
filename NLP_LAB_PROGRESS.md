@@ -330,3 +330,9 @@
 - Added `nlp_lab.execution_states` for source-linked candidate execution facets. Explicit prefix rules distinguish planned, attempted, performed, negated, not-performed and unsuccessful mentions. Bare action verbs leave all facets unknown. An opt-in English rule set requires caller-declared action verbs and inflections.
 - Prefix rules match the entire non-neutral prefix before a declared verb. Unknown prefixes and conflicting outcome cues remain reviewable. Exact NLP-07D outcome values can supply candidate outcome facets. Polarity, activity, outcome and conditionality remain independent; condition scope and execution order are not inferred.
 - Added checksum-bound inspection with verb and cue spans, outcome argument references and conflicts. Original action IDs, arguments and source bindings are retained. Reviewed or previously classified actions are rejected. NLP_Lab v0.0.44, headless offline API only. Textual claims remain unverified. Next patch follows the NLP-07 roadmap.
+
+## December 21, 2026 — NLP-07F
+
+- Added `nlp_lab.action_terminology` for caller-declared action terminology. Explicit aliases map to stable caller-owned canonical IDs and display labels. Multiword aliases use longest-match precedence after an explicitly allowed prefix, with quoted and nested context shielded.
+- Ambiguous aliases retain all alternatives for review and receive no canonical ID. Unknown wording remains unmapped. The source text, action IDs, arguments and execution facets are preserved. Previously normalized or reviewed actions are rejected.
+- Added a separate checksum-bound inspection with original alias spans and alternatives, plus vocabulary and upstream revision pins in provenance. NLP_Lab v0.0.45. No automatic synonym discovery, semantic equivalence or native UI is claimed. Next NLP-07G semantic candidate grouping.
