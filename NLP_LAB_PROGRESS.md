@@ -324,3 +324,9 @@
 - Quantities require a complete numeric value and an optional explicitly listed, case-sensitive unit. Numeric spelling is retained as a string to avoid precision loss. Unknown units, empty values and leading cues are reported for review. Existing object/target candidates are preserved, with overlapping spans explicitly reported.
 - Separate checksum-bound inspection records cue spans, argument IDs and overlap diagnostics. Corpus/selection revisions and upstream artifacts are validated. Outcome candidates do not establish success or failure, and execution and conditionality facets remain unchanged.
 - NLP_Lab v0.0.43. Headless offline API, no new dependencies or writes. Native procedural UI and live acceptance remain pending. Next NLP-07E distinguishes performed, attempted, planned, negated and unsuccessful actions.
+
+## December 21, 2026 — NLP-07E
+
+- Added `nlp_lab.execution_states` for source-linked candidate execution facets. Explicit prefix rules distinguish planned, attempted, performed, negated, not-performed and unsuccessful mentions. Bare action verbs leave all facets unknown. An opt-in English rule set requires caller-declared action verbs and inflections.
+- Prefix rules match the entire non-neutral prefix before a declared verb. Unknown prefixes and conflicting outcome cues remain reviewable. Exact NLP-07D outcome values can supply candidate outcome facets. Polarity, activity, outcome and conditionality remain independent; condition scope and execution order are not inferred.
+- Added checksum-bound inspection with verb and cue spans, outcome argument references and conflicts. Original action IDs, arguments and source bindings are retained. Reviewed or previously classified actions are rejected. NLP_Lab v0.0.44, headless offline API only. Textual claims remain unverified. Next patch follows the NLP-07 roadmap.

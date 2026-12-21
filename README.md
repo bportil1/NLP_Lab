@@ -1103,3 +1103,35 @@ review because an earlier lexical rule may have included the detail in its
 span. An outcome mention does not establish the actual result. These rules do
 not infer execution state or condition scope. Previously reviewed actions or
 actions with existing detail arguments are rejected.
+
+### NLP-07E — Candidate execution states
+
+Classify explicit textual cues on a source-bound procedural artifact from
+NLP-07B–D. Supply action verbs and desired inflections. The English rules are
+opt-in and can be replaced with caller-defined `ExecutionCue` and
+`OutcomeValue` mappings.
+
+```python
+from nlp_lab.execution_states import (
+    english_execution_config, classify_execution_candidates, inspect_execution_candidates,
+)
+
+config = english_execution_config(('inspect', 'inspected', 'close', 'record'))
+classified = classify_execution_candidates(corpus, actions, config)
+inspection = inspect_execution_candidates(corpus, actions, config)
+```
+
+For example, `planned to inspect valve` proposes planned activity,
+`attempted to inspect valve` proposes attempted activity, and
+`did not inspect valve` proposes negated polarity and not-performed activity.
+`failed to inspect valve` proposes a failure outcome without assuming an
+attempt. A bare `inspect valve` remains unknown. Explicit outcome arguments
+from NLP-07D can also be mapped by exact value. A conflicting outcome remains
+unknown and is reported in the inspection.
+
+The rules require a complete matching prefix after optional declared neutral
+words. Unknown prefixes do not permit later outcome assignments. The output
+preserves action IDs and arguments, and the inspection records source spans
+and provenance. All interpretations remain candidates. No textual cue proves
+that an action actually occurred. Condition scope and temporal order remain
+unknown. Reviewed or already classified actions are rejected.
