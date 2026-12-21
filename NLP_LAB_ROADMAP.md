@@ -69,7 +69,7 @@ The following 127 patch identifiers preserve the approved phase order (the earli
 - [x] **NLP-04F** — Custom domain-specific entity recognition (caller-defined typed aliases, canonical identities and opt-in prefix/number code rules; offline candidate provider, source-bound annotations; headless and without trained inference)
 - [x] **NLP-04G** — Offline, version-pinned English lexical cue recognition for negation, modality, conditional and temporal/contextual expressions, with caller-defined cue extensions and source-aligned candidates (no inferred scope or truth evaluation)
 - [x] **NLP-04H** — Read-only local linguistic candidate graphs (POS, dependencies, phrases, NER and context) projected onto PAH_Shared graph-view@1 with explicit record selection and graph workbench controls; node metadata retains original source offsets (interactive annotation editing remains NLP-04I)
-- [ ] **NLP-04I** — Source-span synchronization and linguistic annotation review
+- [x] **NLP-04I** — Bidirectional source/Shared graph navigation, explicit node/relation review decisions, optional Unicode-span/label correction proposals, source-revision-pinned JSON review export; original candidate graphs and records remain unchanged (no automatic persistence or corpus-wide batch review)
 
 ## Phase 5 — Procedural analysis and information extraction
 

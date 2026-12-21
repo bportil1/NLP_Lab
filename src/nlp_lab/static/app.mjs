@@ -72,6 +72,7 @@ async function start() {
   let corpusPageRecords = [];
   let linguisticGeneration = 0;
   let graphWorkbench = null;
+  let reviewController = null;
   async function jsonRequest(path, options) {
     const response = await fetch(path, {cache:'no-store', ...options});
     const data = await response.json();
@@ -84,7 +85,7 @@ async function start() {
       sourceSha = sourceSha || profile.corpus_sha256;
       if (activeCorpusSha !== profile.corpus_sha256) {
         activeCorpusSha = profile.corpus_sha256;
-        ++linguisticGeneration; graphWorkbench?.destroy(); graphWorkbench = null;
+        ++linguisticGeneration; reviewController?.destroy(); reviewController = null; graphWorkbench?.destroy(); graphWorkbench = null;
         byId('linguistic-graph').replaceChildren();
         byId('linguistic-detail').textContent = 'Select a graph node to inspect its original source span.';
       }
@@ -145,7 +146,7 @@ async function start() {
   });
   function clearLinguisticGraph() {
     ++linguisticGeneration;
-    graphWorkbench?.destroy(); graphWorkbench = null;
+    reviewController?.destroy(); reviewController = null; graphWorkbench?.destroy(); graphWorkbench = null;
     byId('linguistic-graph').replaceChildren();
     byId('linguistic-detail').textContent = 'Select a graph node to inspect its original source span.';
     byId('linguistic-message').textContent = 'The selection changed; run analysis explicitly to display the new record.';
@@ -158,6 +159,9 @@ async function start() {
     const button = byId('linguistic-run');
     const message = byId('linguistic-message');
     button.disabled = true; message.textContent = 'Analyzing selected record locally…';
+    reviewController?.destroy(); reviewController = null;
+    graphWorkbench?.destroy(); graphWorkbench = null;
+    byId('linguistic-graph').replaceChildren();
     try {
       if (!activeCorpusSha || !corpusPageRecords.some(r => r.record_id === byId('linguistic-record').value)) {
         throw new Error('Select a record from the current corpus page.');
@@ -169,19 +173,17 @@ async function start() {
           record_id:byId('linguistic-record').value,analysis:byId('linguistic-kind').value})
       });
       if (generation !== linguisticGeneration || projection.view_corpus_sha256 !== activeCorpusSha) return;
+      reviewController?.destroy(); reviewController = null;
       graphWorkbench?.destroy();
       graphWorkbench = mountInteractiveGraphWorkbench(byId('linguistic-graph'), projection.graph, {
         allowDetach:false, allowExport:true,
-        onSelect(selection) {
-          const node = selection?.kind === 'node' ? projection.source_nodes[selection.id] : null;
-          const edge = selection?.kind === 'edge' ? projection.source_edges[selection.id] : null;
-          const detail = node || edge;
-          byId('linguistic-detail').textContent = detail
-            ? JSON.stringify(detail,null,2)
-            : 'Select a graph node to inspect its original source span.';
-        },
+        onSelect(selection) {reviewController?.selectGraph(selection);},
         onError(error) {message.textContent=`Graph issue: ${error.message}`;}
       });
+      const {mountLinguisticReview} = await import('./linguistic_review.mjs');
+      if (generation !== linguisticGeneration) {graphWorkbench?.destroy(); graphWorkbench=null;return;}
+      reviewController = mountLinguisticReview(projection,graphWorkbench, proposal => jsonRequest('api/linguistic/review', {
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(proposal)}));
       message.textContent = `Read-only ${projection.method.capability}: ${projection.graph.nodes.length} annotations, ${projection.graph.edges.length} relations. ${projection.analysis_status}.`;
     } catch(error) {
       if (generation === linguisticGeneration) message.textContent = `Analysis unavailable: ${error.message}`;

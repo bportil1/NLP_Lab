@@ -56,7 +56,38 @@
         <button id="linguistic-run" type="button">Analyze selected record locally</button>
         <p id="linguistic-message" role="status" aria-live="polite">Select a record and click Analyze.</p>
         <div id="linguistic-graph"></div>
+        <h4>Original source and annotation navigation</h4>
+        <p>Graph selections highlight the original span. Click the source text to find annotations at that position; if candidates overlap, choose one explicitly.</p>
+        <pre id="linguistic-source" tabindex="0" aria-label="Original source text with selected span"></pre>
+        <label for="linguistic-source-matches">Annotations at clicked source position</label>
+        <select id="linguistic-source-matches" disabled><option value="">Click original text to find an annotation</option></select>
         <pre id="linguistic-detail" aria-live="polite">Select a graph node to inspect its source span.</pre>
+        <section id="linguistic-review" hidden aria-label="Review selected linguistic candidate">
+          <h4>Human annotation review (non-destructive draft)</h4>
+          <p>The provider candidate remains unchanged. Decisions are kept only in this browser session until explicitly exported.</p>
+          <label for="linguistic-decision">Decision</label>
+          <select id="linguistic-decision">
+            <option value="needs_review">Needs further review</option>
+            <option value="accept">Accept candidate</option>
+            <option value="reject">Reject candidate</option>
+            <option value="correct">Propose corrected span / label (nodes only)</option>
+          </select>
+          <div id="linguistic-correction" hidden>
+            <label for="linguistic-edit-start">Start offset (Unicode codepoints)</label>
+            <input id="linguistic-edit-start" type="number" min="0" step="1">
+            <label for="linguistic-edit-end">End offset (exclusive)</label>
+            <input id="linguistic-edit-end" type="number" min="0" step="1">
+            <label for="linguistic-edit-label">Corrected label</label>
+            <input id="linguistic-edit-label" type="text" autocomplete="off">
+          </div>
+          <label for="linguistic-review-note">Review note (optional)</label>
+          <textarea id="linguistic-review-note" rows="2"></textarea>
+          <button id="linguistic-review-apply" type="button">Apply decision to draft</button>
+        </section>
+        <p id="linguistic-review-count" role="status">No review decisions.</p>
+        <button id="linguistic-review-discard" type="button" disabled>Discard review draft</button>
+        <button id="linguistic-review-export" type="button" disabled>Validate and export review JSON</button>
+        <p id="linguistic-review-message" role="status" aria-live="polite"></p>
       </section>
       <section aria-labelledby="inventory-title"><h3 id="inventory-title">Workbench inventory</h3>
         <p>Planning metadata only. These entries are not executable analytical operations.</p>

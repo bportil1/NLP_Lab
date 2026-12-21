@@ -28,3 +28,12 @@ h1 { font-size: 1.2rem; margin: 0; }
 #linguistic-tools button:disabled {opacity:.55;cursor:progress;}
 #linguistic-graph {min-height:8rem;min-width:0;overflow:auto;}
 #linguistic-detail {white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7fa;padding:.7rem;}
+
+/* NLP-04I: human review controls; the graph itself remains PAH_Shared-owned. */
+#linguistic-source {max-height:25rem; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; background:#fff; border:1px solid #b3c4cd; padding:.8rem; cursor:text; user-select:text;}
+#linguistic-source mark {background:#f5d45e; border-radius:2px; color:#142536;}
+#linguistic-source-matches {width:min(100%,40rem);}
+#linguistic-review {background:#f5f8fa; padding:.7rem; border:1px solid #c7d6de; margin:.8rem 0;}
+#linguistic-review input,#linguistic-review textarea {display:block; width:min(100%,38rem); padding:.4rem;}
+#linguistic-review-count {font-weight:600;}
+#linguistic-review-message {white-space:pre-wrap;}

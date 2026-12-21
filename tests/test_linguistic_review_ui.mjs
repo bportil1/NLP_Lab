@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {codepointToUnit,unitToCodepoint,matchesAtPosition} from '../src/nlp_lab/static/linguistic_review.mjs';
+assert.equal(codepointToUnit('🔧 Inspect',1),2);
+assert.equal(codepointToUnit('🔧 Inspect',2),3);
+assert.equal(codepointToUnit('🔧 Inspect',9),10);
+assert.equal(unitToCodepoint('🔧 Inspect',2),1);
+assert.equal(unitToCodepoint('🔧 Inspect',10),9);
+assert.deepEqual(matchesAtPosition({a:{start:1,end:8},b:{start:2,end:4}},3).map(item=>item[0]),['b','a']);
+assert.deepEqual(matchesAtPosition({a:{start:1,end:8}},8),[]);
+assert.throws(()=>codepointToUnit('a',2));
+console.log('NLP-04I Unicode source selection helpers: passed');

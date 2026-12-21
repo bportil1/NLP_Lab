@@ -21,6 +21,7 @@ from .corpus import TextCorpus
 from .contracts import NativeTextRef, TextCellRef, TextSelection
 from .linguistic_providers import analyze_linguistic_corpus
 from .linguistic_graph import project_linguistic_graph
+from .linguistic_review import build_linguistic_review
 from .pos_tagging import LocalRulePOSTagger, POS_CAPABILITY
 from .dependency_parsing import LocalRuleDependencyParser, DEPENDENCY_CAPABILITY
 from .phrase_structures import LocalRulePhraseExtractor, PHRASE_CAPABILITY
@@ -40,7 +41,7 @@ WORKBENCHES = (
 )
 SHARED_ASSETS = ('lab_workflow_rail.mjs', 'lab_workflow_rail.css', 'interactive_graph_view.mjs', 'interactive_graph_view.css', 'table_component.mjs',
                  'table_view.mjs', 'table_exports.mjs', 'table.css', 'matrix_inspector.mjs', 'matrix.css')
-OWN_ASSETS = ('index.html', 'app.mjs', 'app.css')
+OWN_ASSETS = ('index.html', 'app.mjs', 'app.css', 'linguistic_review.mjs')
 MIME = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
         '.css': 'text/css; charset=utf-8'}
 
@@ -86,7 +87,7 @@ _LOCAL_LINGUISTIC_PROVIDERS = {
 
 def linguistic_graph_for_record(corpus: TextCorpus, *, record_id: str, analysis: str) -> dict:
     """Explicit single-record local analysis; no automatic jobs or model lookup."""
-    if not isinstance(corpus, TextCorpus) or analysis not in _LOCAL_LINGUISTIC_PROVIDERS:
+    if not isinstance(corpus, TextCorpus) or not isinstance(analysis, str) or analysis not in _LOCAL_LINGUISTIC_PROVIDERS:
         raise ContractError('Unknown local linguistic analysis')
     matches = [record for record in corpus.records if record.record_id == record_id]
     if len(matches) != 1:
@@ -104,6 +105,8 @@ def linguistic_graph_for_record(corpus: TextCorpus, *, record_id: str, analysis:
     result = analyze_linguistic_corpus(isolated, provider_type(), capability=capability)
     projection = project_linguistic_graph(isolated, result, record_id)
     projection['view_corpus_sha256'] = corpus.corpus_sha256
+    projection['source_original_text'] = record.original_text
+    projection['analysis_kind'] = analysis
     # The wrapper checksum binds selection/view identity as well as the graph.
     from .contracts import _json_digest
     projection['projection_sha256'] = _json_digest({k: v for k, v in projection.items() if k != 'projection_sha256'})
@@ -198,7 +201,7 @@ class ShellHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # Only a stateless, read-only selection operation is implemented.
-        if self.path not in ('/api/matrix/selection', '/api/corpus/project', '/api/linguistic/graph'):
+        if self.path not in ('/api/matrix/selection', '/api/corpus/project', '/api/linguistic/graph', '/api/linguistic/review'):
             self.send_error(501, 'Unsupported method')
             return
         port = self.server.server_port
@@ -222,6 +225,27 @@ class ShellHandler(BaseHTTPRequestHandler):
             if len(body) != int(length):
                 raise ContractError('Incomplete request body')
             proposal = _strict_json(body.decode('utf-8'))
+            if self.path == '/api/linguistic/review':
+                if (not isinstance(proposal, dict) or set(proposal) !=
+                        {'corpus_sha256', 'record_id', 'analysis', 'projection_sha256', 'decisions'}):
+                    raise ContractError('Expected source revision, record, analysis, projection and decisions')
+                with self.server.corpus_lock:
+                    view = self.server.corpus_view
+                    if view is None or proposal['corpus_sha256'] != view.corpus.corpus_sha256:
+                        raise ContractError('Selected corpus is missing or its revision changed')
+                    source = view.corpus
+                # Rebuild trusted candidates: the browser cannot inject text,
+                # annotations, paths, model identities or review source data.
+                projection = linguistic_graph_for_record(
+                    source, record_id=proposal['record_id'], analysis=proposal['analysis'])
+                if projection['projection_sha256'] != proposal['projection_sha256']:
+                    raise ContractError('Linguistic candidates or selected graph revision changed')
+                artifact = build_linguistic_review(source, projection, proposal['decisions'])
+                with self.server.corpus_lock:
+                    if self.server.corpus_view is not view:
+                        raise ContractError('Corpus selection changed during review; retry')
+                self._json(200, artifact)
+                return
             if self.path == '/api/linguistic/graph':
                 if (not isinstance(proposal, dict) or set(proposal) !=
                         {'corpus_sha256', 'record_id', 'analysis'}):
