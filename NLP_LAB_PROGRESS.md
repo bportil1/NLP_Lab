@@ -390,3 +390,10 @@
 - Missing and unprocessed rows remain null. Observed empty and no-match rows produce zeros. Ambiguous rows and selected actions lacking canonical IDs default to null. Explicit inclusion/exclusion policies produce partial rows with coverage diagnostics.
 - Review-status filtering and out-of-vocabulary counts are recorded. Counts describe selected annotations, not verified executions. Source corpus, selection, upstream artifact and settings are pinned. Validation recomputes the matrix.
 - Dense materialization is explicit and supports a caller-supplied cell budget. NLP_Lab v0.0.53. Next NLP-07O action parameter and linked relational artifact generation. ML_Lab publication remains NLP-07P.
+
+## December 21, 2026 — NLP-07O
+
+- Added `nlp_lab.action_relations` for linked record, action, argument, parameter and relation tables. Original source references, Unicode spans, canonical IDs, review states and evidence remain available.
+- Parameter rows reference argument and action IDs. Configurable parameter roles default to parameter, quantity and unit. Explicit normalized values and units are retained without conversion.
+- Relation endpoints reference included actions in the same source record. Filtered actions and relations are reported separately. Each table and the bundle are checksum-pinned to the source and configuration.
+- Validation recomputes the projection. NLP_Lab v0.0.54. Headless offline API. No external publication or relationship inference occurs. Next NLP-07P procedural feature integration into ML_Lab.

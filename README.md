@@ -1419,3 +1419,30 @@ permit partial counts, marked as such. Review-status filters select which
 annotations count. Actions outside an explicit vocabulary are reported in
 coverage. Presence and frequency describe annotations, not confirmed execution.
 This patch does not publish a dataset to ML_Lab.
+
+### NLP-07O — Linked action tables
+
+Create a source-bound relational projection from a procedural artifact.
+
+```python
+from nlp_lab.action_relations import (
+    LinkedTableConfig, build_linked_action_tables, validate_linked_action_tables,
+)
+
+config = LinkedTableConfig(parameter_roles=('parameter', 'quantity', 'unit'))
+bundle = build_linked_action_tables(corpus, corrected, config)
+validate_linked_action_tables(bundle, corpus, corrected, config)
+parameters = bundle['tables']['parameters']
+relations = bundle['tables']['relations']
+```
+
+The tables include records, actions, arguments, parameters and relations.
+Parameter rows reference their argument and action IDs. Relations retain
+their recorded source and target action IDs. All argument roles remain in
+the arguments table, including roles outside the parameter selection.
+The excluded-action and excluded-relation tables explain review filtering.
+
+Values and units are retained as recorded. No number parsing or relation
+inference occurs. Missing source records remain in the records table.
+The bundle includes table checksums and source revision pins. This patch
+does not publish or activate an ML_Lab dataset.
