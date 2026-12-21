@@ -336,3 +336,9 @@
 - Added `nlp_lab.action_terminology` for caller-declared action terminology. Explicit aliases map to stable caller-owned canonical IDs and display labels. Multiword aliases use longest-match precedence after an explicitly allowed prefix, with quoted and nested context shielded.
 - Ambiguous aliases retain all alternatives for review and receive no canonical ID. Unknown wording remains unmapped. The source text, action IDs, arguments and execution facets are preserved. Previously normalized or reviewed actions are rejected.
 - Added a separate checksum-bound inspection with original alias spans and alternatives, plus vocabulary and upstream revision pins in provenance. NLP_Lab v0.0.45. No automatic synonym discovery, semantic equivalence or native UI is claimed. Next NLP-07G semantic candidate grouping.
+
+## December 21, 2026 — NLP-07G
+
+- Added `nlp_lab.action_grouping` for candidate links between normalized actions using caller-declared weighted concept profiles and cosine similarity. Optional canonical-ID fallback links repeated terms without inventing concepts. Required argument roles and interpretation facets constrain comparisons.
+- The separate grouping artifact retains source action references, shared feature contributions, similarity scores, singletons and exclusion reasons. Connected components explicitly report whether all member pairs are linked, so indirect connections remain visible.
+- Source and configuration revisions are pinned and a validator recomputes the projection. Rejected and needs-review actions are excluded. No source actions are merged or reclassified. NLP_Lab v0.0.46. This is a deterministic candidate generator requiring domain review, with no learned semantic model. Dense groups can require quadratic link storage. Next NLP-07H action taxonomies.

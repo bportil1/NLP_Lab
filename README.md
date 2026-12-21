@@ -1164,3 +1164,37 @@ arguments and execution facets remain unchanged.
 Mappings are explicit terminology decisions. Semantic similarity and
 discovery of equivalent actions are future work. Reviewed or already
 normalized actions are rejected. No external resources are used.
+
+### NLP-07G — Semantic candidate groups
+
+Group normalized procedural actions using explicit weighted concept profiles.
+Run NLP-07C, NLP-07E and NLP-07F first when object and execution context
+are needed for the default comparison gates.
+
+```python
+from nlp_lab.action_grouping import (
+    ActionConcepts, GroupingConfig, group_action_candidates, validate_action_groups,
+)
+
+config = GroupingConfig((
+    ActionConcepts('inspect', (('examination', 1.0),)),
+    ActionConcepts('examine', (('examination', 1.0),)),
+), min_similarity=0.8)
+
+groups = group_action_candidates(corpus, normalized, config)
+validate_action_groups(groups, corpus, normalized, config)
+```
+
+The default requires equal object text after case folding and whitespace
+normalization, plus equal polarity, activity, outcome and conditionality.
+Missing required roles exclude an action. Unknown facets can match other
+unknown facets. Set `matching_roles` and `matching_facets` explicitly to
+change these gates. Unprofiled canonical IDs use identity features by default.
+Set `identity_fallback=False` to exclude them instead.
+
+Links carry cosine scores and shared feature contributions. Groups are
+connected components of qualifying links. Check `all_pairs_linked` and the
+individual links before treating a group as a review candidate. A chain can
+connect actions that do not directly meet the threshold. No semantic
+equivalence is established, and no source actions are merged. Dense groups
+can produce a quadratic number of links.
