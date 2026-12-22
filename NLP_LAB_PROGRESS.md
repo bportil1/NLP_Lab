@@ -600,3 +600,13 @@
 - Results include a summary and a downloadable local JSON bundle. Corpus revision changes invalidate requests.
 - Version 0.0.81. This concludes NLP-05. Next NLP-09A reproducible experiment configuration.
 - Local catalog, request validation and training tests passed. Browser acceptance remains unverified because the Chromium executable was missing in the test environment.
+
+## NLP-09A — Reproducible experiment configuration
+
+- Added source-pinned experiment plans for explicit Modeling configurations.
+- Plans retain splits, target decisions, feature settings, parameter grids and configuration checksums.
+- Runtime snapshots record Python, platform, local distribution versions and NLP_Lab Python source hashes.
+- Preflight validates configuration without fitting. Replay rejects changed inputs and runtime drift by default.
+- Added native Experiments controls to pin, load, validate, run and download plans and results.
+- Runtime metadata does not guarantee bitwise reproducibility. External dependency code and hardware are not fully fingerprinted.
+- Version 0.0.82. Next NLP-09B reference annotations and ground-truth dataset management.

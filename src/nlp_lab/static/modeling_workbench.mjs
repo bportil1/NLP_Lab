@@ -106,5 +106,5 @@ export function mountModelingWorkbench({byId, request, corpusSha}) {
     const link=document.createElement('a'); link.href=url; link.download='nlp-modeling-result.json';
     link.click(); URL.revokeObjectURL(url);
   });
-  reset(); return {reset};
+  reset(); return {reset, getConfig:config};
 }

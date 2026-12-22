@@ -89,6 +89,26 @@
         <button id="linguistic-review-export" type="button" disabled>Validate and export review JSON</button>
         <p id="linguistic-review-message" role="status" aria-live="polite"></p>
       </section>
+      <section id="experiment-tools" hidden aria-labelledby="experiment-title">
+        <h3 id="experiment-title">Reproducible experiments</h3>
+        <p>Prepare a plan from the current Modeling configuration. Preparation does not train a model.</p>
+        <label for="experiment-id">Experiment ID</label>
+        <input id="experiment-id" type="text" value="experiment-01">
+        <label for="experiment-description">Description</label>
+        <input id="experiment-description" type="text">
+        <button id="experiment-prepare" type="button">Pin Modeling configuration</button>
+        <label for="experiment-file">Load local plan JSON</label>
+        <input id="experiment-file" type="file" accept=".json,application/json">
+        <label for="experiment-plan">Experiment plan</label>
+        <textarea id="experiment-plan" rows="18" spellcheck="false"></textarea>
+        <label><input id="experiment-allow-drift" type="checkbox"> Allow runtime version differences</label>
+        <button id="experiment-validate" type="button">Validate plan</button>
+        <button id="experiment-run" type="button">Run validated plan</button>
+        <button id="experiment-download-plan" type="button" disabled>Download plan</button>
+        <button id="experiment-download-result" type="button" disabled>Download run</button>
+        <p id="experiment-message" role="status" aria-live="polite"></p>
+        <pre id="experiment-output"></pre>
+      </section>
       <section id="modeling-tools" hidden aria-labelledby="modeling-title">
         <h3 id="modeling-title">Classification and predictive modeling</h3>
         <p>Load records, assign train/test splits and class labels, then edit the configuration.

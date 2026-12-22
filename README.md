@@ -2008,3 +2008,26 @@ Use explicit target exclusions and avoid post-outcome predictors.
 
 Runs execute locally on demand. Download the JSON result before leaving the
 session. The workbench does not register or save datasets.
+
+### NLP-09A — Reproducible experiment configuration
+
+Configure a run in **Modeling**, then open **Experiments** and pin the current
+configuration. Validate or run the plan against the current corpus. Download
+the plan and run JSON locally. A saved plan can be loaded for replay.
+
+```python
+from nlp_lab.experiments import prepare_experiment, validate_experiment, run_experiment
+
+plan = prepare_experiment(corpus, source, experiment_id="trial-01", config=modeling_config)
+check = validate_experiment(plan, corpus, source)
+result = run_experiment(plan, corpus, source)
+```
+
+Pass `source=None` for text-only classification. The plan pins corpus identity,
+selection, the matrix binding for combined runs, configuration and runtime
+metadata. Validation checks structure and source identity without training.
+Estimator compatibility is checked when running. Runtime differences are
+rejected by default. Use `strict_runtime=False` only when deliberately
+allowing drift. The run records the comparison. Package versions and Python
+source hashes cannot certify identical results across hardware or dependency
+builds. Plans contain target decisions and may be sensitive. Store them locally.

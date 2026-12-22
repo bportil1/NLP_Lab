@@ -152,7 +152,7 @@ Primary current-research milestone.
 
 ## Phase 10 — Experimental evaluation and scientific validation
 
-- [ ] **NLP-09A** — Reproducible experiment configuration
+- [x] **NLP-09A** — Reproducible experiment configuration
 - [ ] **NLP-09B** — Reference annotations and ground-truth dataset management
 - [ ] **NLP-09C** — Segmentation accuracy evaluation
 - [ ] **NLP-09D** — Entity and action extraction evaluation
