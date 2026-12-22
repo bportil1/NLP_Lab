@@ -495,3 +495,10 @@
 - Explicit per-record permutation budget excludes expensive canonicalization cases with a diagnostic.
 - Cyclic, ambiguous and unordered records are excluded. Version 0.0.68.
 - Next NLP-06M unusual text and procedure identification.
+
+## NLP-06M — Unusual text and procedure identification
+
+- Added cosine distance to the corpus mean for count-vector text inspection.
+- Added rare recorded procedure variant flags using the process discovery report.
+- Explicit thresholds produce review candidates. Missing, empty and unsupported records are reported separately.
+- Version 0.0.69. Next NLP-06N unsupervised visualization and export.

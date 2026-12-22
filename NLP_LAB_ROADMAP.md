@@ -120,7 +120,7 @@ Primary current-research milestone.
 - [x] **NLP-06J** — Source-linked action transition matrices and networks
 - [x] **NLP-06K** — Record incidence and outgoing transition probabilities
 - [x] **NLP-06L** — Recorded procedural graph variants and process edges
-- [ ] **NLP-06M** — Unusual text and procedure identification
+- [x] **NLP-06M** — Source-linked unusual text and procedure review candidates
 - [ ] **NLP-06N** — Unsupervised analysis visualization and export
 
 ## Phase 8 — Supervised modeling

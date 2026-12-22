@@ -1741,3 +1741,18 @@ Variants compare labeled directed graphs up to renaming action occurrences.
 Direct recorded edges are preserved, including redundant edges. The budget
 limits permutations per record; excluded records are listed. Aggregate process
 edges describe observed relations and do not establish execution truth.
+
+
+### NLP-06M — Unusual records
+
+```python
+from nlp_lab.unusual_records import unusual_text, unusual_procedures
+
+text_review = unusual_text(corpus, counts, min_distance=0.5)
+procedure_review = unusual_procedures(corpus, procedural, max_permutations=10000,
+                                       max_variant_count=1)
+```
+
+Text scores measure cosine distance to the mean of nonempty count vectors.
+Procedure flags use recorded graph variant frequency. These are descriptive
+review signals. Thresholds require judgment and do not establish errors.
