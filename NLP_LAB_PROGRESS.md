@@ -426,3 +426,9 @@
 - Added source-linked document cluster reports and paginated inspection, including noise and excluded records.
 - Uses the NLP-06A ML_Lab bridge. Cluster IDs are run-local and do not imply semantic labels.
 - Version 0.0.58. Next NLP-06C action and procedure clustering.
+
+## NLP-06C — Action and procedure clustering
+
+- Added action-occurrence text clustering and per-procedure canonical action frequency clustering through the ML_Lab bridge.
+- Assignments retain original record IDs and action spans. Procedure vectors omit unknown or ambiguous rows.
+- Version 0.0.59. Next NLP-06D hierarchical text and procedure clustering.

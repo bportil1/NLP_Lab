@@ -1571,3 +1571,21 @@ page = inspect_document_clusters(report, cluster=report["groups"][0]["cluster"],
 Reports retain original text, record IDs, noise flags and excluded rows.
 Cluster labels are run-local. The explicit dense budget and missing policies
 from NLP-06A apply.
+
+
+### NLP-06C — Action and procedure clustering
+
+```python
+from nlp_lab.procedure_clustering import cluster_procedures
+from nlp_lab.ml_clustering import ClusteringOptions
+
+result = cluster_procedures(
+    corpus, procedural, ClusteringOptions("kmeans", max_dense_cells=1_000_000),
+    unit="procedure", parameter_grid={"n_clusters": [2]}
+)
+```
+
+Use `unit="action"` to cluster individual candidate text spans with count vectors.
+Procedure clustering uses canonical action frequencies from observed rows.
+Assignments link to the original source record and, for actions, source spans.
+Review the retained links and ML_Lab exclusion list before interpreting clusters.

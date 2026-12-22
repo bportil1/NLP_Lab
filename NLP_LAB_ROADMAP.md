@@ -110,7 +110,7 @@ Primary current-research milestone.
 
 - [x] **NLP-06A** — Local ML_Lab clustering registry/search bridge with source-bound assignments and explicit dense budget
 - [x] **NLP-06B** — Source-linked document clustering and paginated cluster inspection
-- [ ] **NLP-06C** — Action and procedure clustering
+- [x] **NLP-06C** — Source-linked action and procedure clustering
 - [ ] **NLP-06D** — Hierarchical text and procedure clustering
 - [ ] **NLP-06E** — Conventional statistical topic modeling
 - [ ] **NLP-06F** — Embedding-based topic discovery
