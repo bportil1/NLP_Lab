@@ -2066,3 +2066,28 @@ uses exact normalized values, including numeric JSON representation.
 Use `require_complete=True` on projection to reject incomplete datasets.
 Reviewer IDs and checksums provide provenance consistency without authenticating
 reviewers. Keep annotation files local.
+
+### NLP-09C — Segmentation accuracy evaluation
+
+```python
+from nlp_lab.context_segmentation import ContextSegmentationConfig
+from nlp_lab.segmentation_evaluation import (
+    SegmentationEvaluationConfig, run_segmentation_evaluation,
+)
+
+report = run_segmentation_evaluation(
+    corpus, reference_dataset, ContextSegmentationConfig(),
+    SegmentationEvaluationConfig(reference_label="segment", boundary_tolerance=2),
+)
+```
+
+Use a reviewed span reference dataset. Select the label representing segments.
+Exact spans require identical start and end offsets. Boundaries are the starts
+of segments after the first, measured in Unicode code points. Tolerant
+matching pairs boundaries one-to-one within the selected distance. Delimiters
+are ignored. Segments must be nonempty and nonoverlapping.
+
+The report includes per-record matches and micro precision, recall and F1.
+Undefined metrics are null. Unresolved references raise an error by default.
+Set `incomplete="exclude"` to list and exclude them. The native Experiments
+panel also supports evaluation and local JSON download.

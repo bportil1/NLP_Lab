@@ -619,3 +619,13 @@
 - Added validated reference projections and native Experiments review, import and download controls.
 - Projections can require complete annotations. Source changes and altered review histories are rejected.
 - Version 0.0.83. Next NLP-09C segmentation accuracy evaluation.
+
+## NLP-09C — Segmentation accuracy evaluation
+
+- Added exact source-span and segment-start boundary precision, recall and F1.
+- Added one-to-one boundary matching with explicit code-point tolerance.
+- Supports delimiter and context-aware segmentation configurations.
+- Validates candidates and reviewed reference revisions. Incomplete records can be rejected or explicitly excluded.
+- Reports per-record matches, micro counts and undefined metrics as null.
+- Added local Experiments controls for evaluation and JSON download.
+- Version 0.0.84. Next NLP-09D entity and action extraction evaluation.

@@ -2,8 +2,10 @@
 from .contracts import ContractError
 from .reference_datasets import (parse_reference_spec, create_reference_dataset,
     validate_reference_dataset, append_reference_event, reference_record_details, reference_projection)
+from .segmentation_evaluation import (SegmentationEvaluationConfig, parse_candidate_config,
+                                      run_segmentation_evaluation)
 
-ROUTES = frozenset('/api/references/' + op for op in ('create', 'validate', 'append', 'inspect', 'project'))
+ROUTES = frozenset('/api/references/' + op for op in ('create', 'validate', 'append', 'inspect', 'project', 'evaluate'))
 
 
 def handle_reference(server, path, data):
@@ -34,6 +36,12 @@ def handle_reference(server, path, data):
         result = reference_record_details(data['dataset'], corpus, data['record_id'])
     elif path == '/api/references/project' and keys == base | {'dataset', 'require_complete'}:
         result = reference_projection(data['dataset'], corpus, require_complete=data['require_complete'])
+    elif path == '/api/references/evaluate' and keys == base | {'dataset', 'candidate', 'options'}:
+        options = data['options']
+        if not isinstance(options, dict) or set(options) != {'reference_label', 'boundary_tolerance', 'incomplete'}:
+            raise ContractError('Invalid segmentation evaluation options')
+        result = run_segmentation_evaluation(corpus, data['dataset'], parse_candidate_config(data['candidate']),
+                                             SegmentationEvaluationConfig(**options))
     else:
         raise ContractError('Invalid reference dataset request')
     with server.corpus_lock:

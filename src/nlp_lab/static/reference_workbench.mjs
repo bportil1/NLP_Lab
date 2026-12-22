@@ -1,7 +1,7 @@
 // Source-bound reference review. Drafts remain in browser memory.
 export function mountReferenceWorkbench({byId, request, corpusSha}) {
   const el=name=>byId('reference-'+name);
-  let dataset=null, detail=null, projection=null, offset=0, generation=0, busy=false;
+  let dataset=null, detail=null, projection=null, evaluation=null, offset=0, generation=0, busy=false;
   const message=s=>{el('message').textContent=s;};
   const post=(route,data)=>request('api/references/'+route,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
@@ -10,6 +10,7 @@ export function mountReferenceWorkbench({byId, request, corpusSha}) {
     ++generation; dataset=null; detail=null; projection=null; offset=0; busy=false;
     el('records').replaceChildren(); el('source').value=''; el('history').textContent='';
     el('download').disabled=true; el('project-download').disabled=true;
+    evaluation=null; el('evaluation-download').disabled=true; el('evaluation-result').textContent='';
     el('prev').disabled=true; el('next').disabled=true;
     message('Create a dataset or load a local reference JSON.');
   }
@@ -46,6 +47,7 @@ export function mountReferenceWorkbench({byId, request, corpusSha}) {
     if(preferred) select.value=preferred;
     el('prev').disabled=offset===0; el('next').disabled=offset+50>=rows.length;
     el('download').disabled=false; el('project-download').disabled=true; projection=null;
+    evaluation=null; el('evaluation-download').disabled=true; el('evaluation-result').textContent='';
     await inspect(current);
   }
   el('create').addEventListener('click',()=>void execute(async current=>{
@@ -91,5 +93,16 @@ export function mountReferenceWorkbench({byId, request, corpusSha}) {
     if(current()){projection=data; el('project-download').disabled=false; message('Reference projection prepared.');}
   }));
   el('project-download').addEventListener('click',()=>{if(projection) save(projection,'nlp-reference-projection.json');});
+  el('evaluate').addEventListener('click',()=>void execute(async current=>{
+    if(!dataset) throw new Error('Create or load a reference dataset first.');
+    const settings=JSON.parse(el('evaluation').value);
+    const data=await post('evaluate',{corpus_sha256:sha(),dataset,candidate:settings.candidate,options:settings.options});
+    if(!current()) return;
+    evaluation=data; el('evaluation-download').disabled=false;
+    el('evaluation-result').textContent=JSON.stringify({micro:data.micro,excluded:data.excluded},null,2);
+    message('Segmentation evaluation complete.');
+  }));
+  el('evaluation').addEventListener('input',()=>{evaluation=null; el('evaluation-download').disabled=true;});
+  el('evaluation-download').addEventListener('click',()=>{if(evaluation) save(evaluation,'nlp-segmentation-evaluation.json');});
   reset(); return {reset};
 }

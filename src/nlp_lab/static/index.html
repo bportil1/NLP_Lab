@@ -130,6 +130,15 @@
         <label><input id="reference-complete" type="checkbox" checked> Require complete annotations</label>
         <button id="reference-project" type="button">Prepare reference projection</button>
         <button id="reference-project-download" type="button" disabled>Download projection</button>
+        <h4>Segmentation evaluation</h4>
+        <label for="reference-evaluation">Candidate and evaluation options as JSON</label>
+        <textarea id="reference-evaluation" rows="9" spellcheck="false">{
+  "candidate": {"engine": "context", "options": {}},
+  "options": {"reference_label": "segment", "boundary_tolerance": 0, "incomplete": "error"}
+}</textarea>
+        <button id="reference-evaluate" type="button">Evaluate segmentation</button>
+        <button id="reference-evaluation-download" type="button" disabled>Download evaluation</button>
+        <pre id="reference-evaluation-result"></pre>
         <p id="reference-message" role="status" aria-live="polite"></p>
       </section>
       <section id="experiment-tools" hidden aria-labelledby="experiment-title">

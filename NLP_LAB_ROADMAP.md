@@ -154,7 +154,7 @@ Primary current-research milestone.
 
 - [x] **NLP-09A** — Reproducible experiment configuration
 - [x] **NLP-09B** — Reference annotations and ground-truth dataset management
-- [ ] **NLP-09C** — Segmentation accuracy evaluation
+- [x] **NLP-09C** — Segmentation accuracy evaluation
 - [ ] **NLP-09D** — Entity and action extraction evaluation
 - [ ] **NLP-09E** — Normalization and semantic equivalence evaluation
 - [ ] **NLP-09F** — Procedure reconstruction and sequence evaluation
