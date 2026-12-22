@@ -1,7 +1,7 @@
 """Independent loopback UI process for a generic PAH supervisor."""
 import os
 
-from .web import create_server, shared_readiness
+from .launch_sources import launch_native_server, parse_sources_json
 from .computation_config import parse_config_json, ComputationConfig
 from .scientific_context import parse_context_json
 
@@ -20,6 +20,7 @@ def configuration_from_environment(environment):
         raise ValueError('PAH_MODULE_RUNTIME_DIR must be an existing directory')
     return {'instance_id':instance, 'runtime_dir':runtime, 'port':port,
             'project_root':environment.get('NLP_LAB_PROJECT_ROOT') or None,
+            'sources':parse_sources_json(environment['NLP_LAB_SOURCES']) if environment.get('NLP_LAB_SOURCES') else None,
             'scientific_context':(parse_context_json(environment['NLP_LAB_SCIENTIFIC_CONTEXT'])
                 if environment.get('NLP_LAB_SCIENTIFIC_CONTEXT') else None),
             'computation_config':(parse_config_json(environment['NLP_LAB_COMPUTATION_CONFIG'])
@@ -28,11 +29,9 @@ def configuration_from_environment(environment):
 
 def main():
     config = configuration_from_environment(os.environ)
-    readiness = shared_readiness()
-    if not readiness['ready']:
-        raise RuntimeError(readiness['message'])
-    with create_server(config['port'], computation_config=config['computation_config'],
-                       scientific_context=config['scientific_context']) as server:
+    with launch_native_server(config['port'], sources=config['sources'],
+            computation_config=config['computation_config'],
+            scientific_context=config['scientific_context']) as server:
         server.nlp_instance_id = config['instance_id']
         server.nlp_runtime_dir = config['runtime_dir']
         server.nlp_project_root = config['project_root']

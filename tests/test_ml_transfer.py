@@ -216,19 +216,19 @@ class LiveMLTransferTests(unittest.TestCase):
             self.assertTrue(Path(caught.exception.receipt['manifest_path']).is_file())
 
     def test_cli_adapter_uses_exact_titles_and_no_implicit_publication(self):
-        from nlp_lab.__main__ import _open_cli_ml
+        from nlp_lab.launch_sources import sources_from_args, open_launch_sources
         with TemporaryDirectory() as directory:
             root = Path(directory)
             path = self.source(root, 3)
-            args = SimpleNamespace(ml_source=path, ml_header_mode='present', ml_collection_manifest=None,
+            args = SimpleNamespace(native_file=None, matrix=None, ml_source=str(path), ml_header_mode='present', ml_collection_manifest=None,
                                   ml_all_columns=False, ml_column=['Notes','Procedure'],
                                   ml_format=None, ml_publish_project=None)
-            transfer = _open_cli_ml(args)
+            transfer = open_launch_sources(sources_from_args(args)).transfer
             self.assertEqual([c['title'] for c in transfer.workspace.profile()['columns']], ['Notes','Procedure'])
             self.assertFalse((root/'analysis').exists())
             args.ml_column = ['Nonexistent']
             with self.assertRaises(ContractError):
-                _open_cli_ml(args)
+                open_launch_sources(sources_from_args(args))
 
     @unittest.skipUnless(sys.platform != 'win32', 'POSIX subprocess pipe polling required')
     def test_cli_launches_loopback_with_actual_owner_transfer(self):

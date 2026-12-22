@@ -2440,3 +2440,33 @@ artifacts. Receipts pin the declaration, workspace, projection and artifact.
 Study roles and project IDs are caller declarations. Context never opens data,
 grants access or changes scientific settings. The envelope is an NLP-side
 adapter contract pending host adoption.
+
+### NLP-11F — Standalone and hosted parity
+
+The CLI, PAH adapter and supervised process use the same native launch path.
+Source declarations are validated without opening files during discovery.
+Actual source opening occurs at launch. All three paths require compatible
+local Shared UI assets. Run `python -m nlp_lab --check` for diagnostics.
+
+A host may explicitly supply `nlp_lab_sources` in the adapter context. For
+example, a native source declaration contains
+
+```json
+{
+  "schema": "nlp-lab.launch-sources@1",
+  "kind": "native",
+  "path": "/absolute/path/to/input.txt",
+  "format": "text",
+  "columns": null,
+  "corpus_id": "native-workbench",
+  "source_id": "explicit-native"
+}
+```
+
+The process specification passes this declaration through `NLP_LAB_SOURCES`.
+The same contract supports `matrix` with `path` and `manifest`, and
+`ml_lab` with `path`, `header_mode`, `collection_manifest`, `columns`,
+`all_columns` and `format`. ML source opening requires the local owner API.
+Only the explicit standalone publication option writes through ML_Lab.
+No host-side source discovery or publication occurs. PAH adoption remains
+subject to host integration testing.

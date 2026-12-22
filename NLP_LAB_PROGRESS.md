@@ -742,3 +742,14 @@
 - Added local context status and artifact binding controls. No context is inferred from directory names.
 - The context envelope is an NLP adapter contract. Cross-host adoption and scientific acceptance remain unverified.
 - Version 0.0.98. Next NLP-11F — Standalone and hosted application parity.
+
+## NLP-11F — Standalone and hosted application parity
+
+- Centralized explicit native, Shared matrix and ML_Lab source opening.
+- Routed CLI, native adapter and supervised process through the same server construction path.
+- Added versioned host source declarations and process propagation without implicit source discovery.
+- Preserved explicit CLI-only owner publication. Hosted launches do not publish data.
+- Tested local standalone, adapter and supervised HTTP parity, plus Shared and ML_Lab source opening.
+- Missing Shared UI dependencies now block all launch paths with a diagnostic; use --check for diagnostics.
+- Version 0.0.99. Live PAH acceptance remains pending.
+- Next NLP-11G — Independent instances and workspace isolation.

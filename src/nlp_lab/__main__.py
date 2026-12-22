@@ -4,35 +4,8 @@ import json
 from pathlib import Path
 import sys
 from .runtime import dependency_report
-from .web import create_server
-from .ingestion import ingest_native_file
 from .contracts import ContractError
-from .matrix_selection import open_matrix_text_files
-from .ml_transfer import open_ml_lab_transfer_files
-from .ml_transfer import (preview_ml_lab_transfer, ml_lab_transfer_request,
-                          finalize_ml_lab_transfer, publish_ml_lab_transfer,
-                          MLTransferPublicationError)
-
-
-def _open_cli_ml(args):
-    options = {'header_mode': args.ml_header_mode,
-               'collection_manifest': args.ml_collection_manifest}
-    preview = preview_ml_lab_transfer(args.ml_source, **options)
-    columns = preview['columns']
-    if args.ml_all_columns:
-        ids = [c['id'] for c in columns]
-    else:
-        by_title = {c['title']: c['id'] for c in columns}
-        if len(by_title) != len(columns) or any(title not in by_title for title in args.ml_column):
-            raise ContractError('Choose exact, unique ML_Lab column titles from the owner source')
-        ids = [by_title[title] for title in args.ml_column]
-    request = ml_lab_transfer_request(preview, column_ids=ids, format=args.ml_format or 'tsv')
-    if args.ml_publish_project:
-        published = publish_ml_lab_transfer(args.ml_source, request,
-                                            project_root=args.ml_publish_project, **options)
-        print(json.dumps(published.receipt(), indent=2), flush=True)
-        return published.transfer
-    return finalize_ml_lab_transfer(args.ml_source, request, **options)
+from .ml_transfer import MLTransferPublicationError
 
 
 def main():
@@ -101,22 +74,19 @@ def main():
         return 0 if ready else 1
     if not 0 <= args.port <= 65535:
         parser.error('port must be between 0 and 65535')
+    from .launch_sources import sources_from_args, launch_native_server
     try:
-        # Keep the complete final export and its manifest alive for the duration
-        # of an explicitly opened ML_Lab session, not only the text projection.
-        native = ingest_native_file(args.native_file, corpus_id='native-workbench', source_id='explicit-native',
-                                    format=args.native_format, columns=args.native_column) if args.native_file else None
-        transfer = _open_cli_ml(args) if args.ml_source is not None else None
-        workspace = (transfer.workspace if transfer is not None else
-                     open_matrix_text_files(args.matrix, args.manifest) if args.matrix is not None else None)
-        if transfer is None and workspace is not None and workspace.available.binding.owner == 'ml_lab':
-            transfer = open_ml_lab_transfer_files(args.matrix, args.manifest)
+        sources = sources_from_args(args)
+        server = launch_native_server(args.port, sources=sources, computation_config=config,
+                                      scientific_context=science, publish_project=args.ml_publish_project)
     except MLTransferPublicationError as exc:
         print(json.dumps(exc.receipt, default=str), file=sys.stderr)
         parser.error(str(exc))
-    except ContractError as exc:
+    except (ContractError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
-    with create_server(args.port, matrix_workspace=workspace, corpus=native.corpus if native else None, ml_transfer=transfer, computation_config=config, scientific_context=science) as server:
+    with server:
+        if server.nlp_publication_receipt is not None:
+            print(json.dumps(server.nlp_publication_receipt, indent=2), flush=True)
         print(f'NLP_Lab: http://127.0.0.1:{server.server_port}/', flush=True)
         try:
             server.serve_forever()

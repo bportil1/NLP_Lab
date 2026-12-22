@@ -8,6 +8,7 @@ import json
 import sys
 from .computation_config import config_from_composition
 from .scientific_context import parse_scientific_context
+from .launch_sources import parse_launch_sources, sources_sha256
 from threading import RLock, Thread
 
 from . import __version__
@@ -64,6 +65,11 @@ def _value(context, name, default=None):
     return getattr(context, name, default) if context is not None else default
 
 
+def _json_sources(context):
+    from .contracts import _json
+    return _json(parse_launch_sources(_value(context, 'nlp_lab_sources')))
+
+
 def _binding(context):
     host = _value(context, 'host', '127.0.0.1') or '127.0.0.1'
     if host not in ('127.0.0.1', 'localhost'):
@@ -80,7 +86,8 @@ def _binding(context):
     project = _value(context, 'project_root')
     return (port, str(project) if project is not None else None,
             config_from_composition(_value(context, 'computation_lab')),
-            parse_scientific_context(_value(context, 'scientific_context')))
+            parse_scientific_context(_value(context, 'scientific_context')),
+            _json_sources(context))
 
 
 class NLPLabRuntimeAdapter:
@@ -108,19 +115,22 @@ class NLPLabRuntimeAdapter:
                                if other else None if shared['ready'] else shared['message']),
                     'metadata':{'project_root':binding[1], 'shared':shared,
                                 'computation_sha256':binding[2].sha256,
-                                'scientific_context_sha256':binding[3].sha256 if binding[3] else None}}
+                                'scientific_context_sha256':binding[3].sha256 if binding[3] else None,
+                                'sources_sha256':sources_sha256(json.loads(binding[4]))}}
 
     def process_launch_spec(self, *, context=None):
         """The supervisor supplies PAH_MODULE_* variables to the child."""
-        _, project, config, science = _binding(context)
+        _, project, config, science, sources = _binding(context)
         return {'command':[sys.executable, '-m', 'nlp_lab.process_ui'],
                 'env':{'NLP_LAB_PROJECT_ROOT':project or '',
+                       'NLP_LAB_SOURCES':sources if sources != 'null' else '',
                        'NLP_LAB_COMPUTATION_CONFIG':json.dumps(config.to_dict(), sort_keys=True),
                        'NLP_LAB_SCIENTIFIC_CONTEXT':json.dumps(science.to_dict(), sort_keys=True) if science else ''},
                 'requested_port':0, 'ui_path':'/'}
 
     def launch(self, *, context=None, detached=False):
-        from .web import create_server, shared_readiness
+        from .web import shared_readiness
+        from .launch_sources import launch_native_server
         binding = _binding(context)
         with self._lock:
             if self._running() and self._binding != binding:
@@ -129,7 +139,8 @@ class NLPLabRuntimeAdapter:
                 readiness = shared_readiness()
                 if not readiness['ready']:
                     raise RuntimeError(readiness['message'])
-                server = create_server(binding[0], computation_config=binding[2], scientific_context=binding[3])
+                server = launch_native_server(binding[0], computation_config=binding[2],
+                    scientific_context=binding[3], sources=json.loads(binding[4]))
                 server.nlp_project_root = binding[1]
                 thread = Thread(target=server.serve_forever, name='nlp-lab-ui', daemon=True)
                 try:
