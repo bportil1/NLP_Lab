@@ -9,6 +9,7 @@ import sys
 from .computation_config import config_from_composition
 from .scientific_context import parse_scientific_context
 from .launch_sources import parse_launch_sources, sources_sha256
+from .instance_scope import optional_identity
 from threading import RLock, Thread
 
 from . import __version__
@@ -87,7 +88,9 @@ def _binding(context):
     return (port, str(project) if project is not None else None,
             config_from_composition(_value(context, 'computation_lab')),
             parse_scientific_context(_value(context, 'scientific_context')),
-            _json_sources(context))
+            _json_sources(context),
+            optional_identity(_value(context, 'instance_id'), 'instance ID'),
+            optional_identity(_value(context, 'workspace_id'), 'workspace ID'))
 
 
 class NLPLabRuntimeAdapter:
@@ -116,14 +119,18 @@ class NLPLabRuntimeAdapter:
                     'metadata':{'project_root':binding[1], 'shared':shared,
                                 'computation_sha256':binding[2].sha256,
                                 'scientific_context_sha256':binding[3].sha256 if binding[3] else None,
-                                'sources_sha256':sources_sha256(json.loads(binding[4]))}}
+                                'sources_sha256':sources_sha256(json.loads(binding[4])),
+                                'instance_id':binding[5], 'workspace_id':binding[6],
+                                'active_scope':self._server.instance_scope.public() if running else None}}
 
     def process_launch_spec(self, *, context=None):
         """The supervisor supplies PAH_MODULE_* variables to the child."""
-        _, project, config, science, sources = _binding(context)
+        _, project, config, science, sources, instance_id, workspace_id = _binding(context)
         return {'command':[sys.executable, '-m', 'nlp_lab.process_ui'],
                 'env':{'NLP_LAB_PROJECT_ROOT':project or '',
                        'NLP_LAB_SOURCES':sources if sources != 'null' else '',
+                       'NLP_LAB_EXPECTED_INSTANCE_ID':instance_id or '',
+                       'NLP_LAB_WORKSPACE_ID':workspace_id or '',
                        'NLP_LAB_COMPUTATION_CONFIG':json.dumps(config.to_dict(), sort_keys=True),
                        'NLP_LAB_SCIENTIFIC_CONTEXT':json.dumps(science.to_dict(), sort_keys=True) if science else ''},
                 'requested_port':0, 'ui_path':'/'}
@@ -140,7 +147,8 @@ class NLPLabRuntimeAdapter:
                 if not readiness['ready']:
                     raise RuntimeError(readiness['message'])
                 server = launch_native_server(binding[0], computation_config=binding[2],
-                    scientific_context=binding[3], sources=json.loads(binding[4]))
+                    scientific_context=binding[3], sources=json.loads(binding[4]),
+                    instance_id=binding[5], workspace_id=binding[6], project_root=binding[1])
                 server.nlp_project_root = binding[1]
                 thread = Thread(target=server.serve_forever, name='nlp-lab-ui', daemon=True)
                 try:
@@ -152,7 +160,7 @@ class NLPLabRuntimeAdapter:
                 self._url = f'http://127.0.0.1:{server.server_port}/'
             return {'module_id':MODULE_ID, 'launched':True, 'presentation':'module_ui',
                     'surface':MODULE_ID, 'url':self._url,
-                    'metadata':{'detached':bool(detached), 'project_root':binding[1]}}
+                    'metadata':{'detached':bool(detached), **self._server.instance_scope.public()}}
 
     def artifacts(self, *, context=None):
         # Archives are explicit exports; no workspace discovery is implemented yet.
@@ -160,6 +168,8 @@ class NLPLabRuntimeAdapter:
 
     def shutdown(self, *, context=None):
         with self._lock:
+            if context is not None and self._binding is not None and _binding(context) != self._binding:
+                raise ContractError('Cannot shut down an instance belonging to another context')
             server, thread = self._server, self._thread
             self._server = self._thread = self._binding = self._url = None
             if server is not None:

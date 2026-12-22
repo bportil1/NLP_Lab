@@ -1,8 +1,14 @@
 // Native NLP domain configuration consumes Shared presentation components.
 const byId = id => document.getElementById(id);
 const status = byId('startup-status');
+let instanceToken = null;
+function localFetch(path, options={}) {
+  const headers = new Headers(options.headers || {});
+  if(instanceToken && options.method && options.method !== 'GET') headers.set('X-NLP-Instance-Token', instanceToken);
+  return fetch(path, {...options, headers});
+}
 async function getState() {
-  const response = await fetch('api/shell', {cache: 'no-store'});
+  const response = await localFetch('api/shell', {cache: 'no-store'});
   if (!response.ok) throw new Error(`Shell status HTTP ${response.status}`);
   return response.json();
 }
@@ -16,6 +22,9 @@ async function stylesheet(path) {
 }
 async function start() {
   const state = await getState();
+  instanceToken = state.instance_token;
+  if(state.instance) byId('instance-context').textContent =
+    `Workspace: ${state.instance.workspace_id} · Instance: ${state.instance.instance_id}`;
   byId('app-version').textContent = `Native workspace · ${state.version}`;
   byId('runtime-policy').textContent = state.policy.base_external_permitted
     ? 'External communication permitted by current policy; no external providers are implemented.'
@@ -30,7 +39,7 @@ async function start() {
     try {
       await stylesheet('shared/matrix.css');
       const {mountMatrixColumnInspector} = await import('../shared/matrix_inspector.mjs');
-      const response = await fetch('api/matrix/profile', {cache: 'no-store'});
+      const response = await localFetch('api/matrix/profile', {cache: 'no-store'});
       if (!response.ok) throw new Error(`Matrix profile HTTP ${response.status}`);
       const {profile, binding} = await response.json();
       byId('matrix-source').textContent = `Source: ${binding.owner} / ${binding.artifact_id} · revision ${binding.revision}`;
@@ -43,7 +52,7 @@ async function start() {
           result.textContent = 'Validating proposed text corpus…';
           async function validate() {
             try {
-              const response = await fetch('api/matrix/selection', {
+              const response = await localFetch('api/matrix/selection', {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(layout), cache: 'no-store'
               });
@@ -84,7 +93,7 @@ async function start() {
   let graphWorkbench = null;
   let reviewController = null;
   async function jsonRequest(path, options) {
-    const response = await fetch(path, {cache:'no-store', ...options});
+    const response = await localFetch(path, {cache:'no-store', ...options});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
     return data;

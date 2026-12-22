@@ -124,6 +124,7 @@ class ShellHandler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'no-referrer')
+        self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
         self.send_header('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
         self.end_headers()
         if self.command != 'HEAD':
@@ -138,10 +139,17 @@ class ShellHandler(BaseHTTPRequestHandler):
         if self.headers.get('Host') not in {f'127.0.0.1:{port}', f'localhost:{port}'}:
             self._json(403, {'error': 'Local host required'})
             return
+        if self.server.instance_scope and self.path.startswith('/api/') and self.headers.get('Sec-Fetch-Site') in ('cross-site', 'same-site'):
+            self._json(403, {'error': 'Same-origin instance request required'})
+            return
         path = urlsplit(self.path).path
         if path == '/api/manifest':
             from .pah_integration import module_manifest
             self._json(200, module_manifest())
+            return
+        if path == '/api/instance':
+            scope = self.server.instance_scope
+            self._json(200, scope.public() if scope else None)
             return
         if path == '/api/scientific-context':
             with self.server.corpus_lock:
@@ -163,7 +171,11 @@ class ShellHandler(BaseHTTPRequestHandler):
         if path == '/api/shell':
             with self.server.corpus_lock:
                 view = self.server.corpus_view
-            self._json(200, shell_state(self.server.matrix_workspace, view, self.server.computation_config))
+            state = shell_state(self.server.matrix_workspace, view, self.server.computation_config)
+            scope = self.server.instance_scope
+            state['instance'] = scope.public() if scope else None
+            state['instance_token'] = scope.request_token if scope else None
+            self._json(200, state)
             return
         if path in ('/api/corpus/profile', '/api/corpus/records', '/api/corpus/export'):
             with self.server.corpus_lock:
@@ -235,6 +247,10 @@ class ShellHandler(BaseHTTPRequestHandler):
         if (host not in {f'127.0.0.1:{port}', f'localhost:{port}'}
                 or self.headers.get('Origin') != f'http://{host}'):
             self._json(403, {'error': 'Same-origin local request required'})
+            return
+        scope = self.server.instance_scope
+        if scope and not scope.accepts(self.headers.get('X-NLP-Instance-Token')):
+            self._json(403, {'error': 'Instance token missing or belongs to another instance; reload this workspace'})
             return
         workspace = self.server.matrix_workspace
         if self.path == '/api/matrix/selection' and workspace is None:
@@ -336,7 +352,7 @@ class ShellHandler(BaseHTTPRequestHandler):
     do_HEAD = _get
 
 
-def create_server(port: int = 0, *, matrix_workspace: MatrixTextWorkspace | None = None, corpus: TextCorpus | None = None, ml_transfer=None, computation_config=None, scientific_context=None) -> ThreadingHTTPServer:
+def create_server(port: int = 0, *, matrix_workspace: MatrixTextWorkspace | None = None, corpus: TextCorpus | None = None, ml_transfer=None, computation_config=None, scientific_context=None, instance_scope=None) -> ThreadingHTTPServer:
     """Explicitly create a local server. Importing the package starts nothing."""
     if matrix_workspace is not None and not isinstance(matrix_workspace, MatrixTextWorkspace):
         raise TypeError('An explicitly opened MatrixTextWorkspace is required')
@@ -345,6 +361,7 @@ def create_server(port: int = 0, *, matrix_workspace: MatrixTextWorkspace | None
     server = ThreadingHTTPServer(('127.0.0.1', port), ShellHandler)
     if corpus is not None and not isinstance(corpus, TextCorpus):
         raise TypeError('An explicit canonical TextCorpus is required')
+    server.instance_scope = instance_scope
     server.computation_config = config
     server.scientific_context = science
     server.ml_transfer = ml_transfer

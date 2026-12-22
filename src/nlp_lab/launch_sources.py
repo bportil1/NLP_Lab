@@ -138,11 +138,13 @@ def open_launch_sources(sources, *, publish_project=None):
 
 
 def launch_native_server(port=0, *, sources=None, computation_config=None, scientific_context=None,
-                         publish_project=None):
+                         publish_project=None, instance_id=None, workspace_id=None, project_root=None):
     """Identical native server construction for each entry point."""
     from .web import create_server, shared_readiness
     from .computation_config import parse_computation_config
     from .scientific_context import parse_scientific_context
+    from .instance_scope import InstanceScope
+    scope = InstanceScope.create(instance_id=instance_id, workspace_id=workspace_id, project_root=project_root)
     config = parse_computation_config(computation_config)
     science = parse_scientific_context(scientific_context)
     if type(port) is not int or not 0 <= port <= 65535:
@@ -152,6 +154,7 @@ def launch_native_server(port=0, *, sources=None, computation_config=None, scien
         raise RuntimeError(ready['message'])
     opened = open_launch_sources(sources, publish_project=publish_project)
     server = create_server(port, matrix_workspace=opened.workspace, corpus=opened.corpus,
-        ml_transfer=opened.transfer, computation_config=config, scientific_context=science)
+        ml_transfer=opened.transfer, computation_config=config, scientific_context=science,
+        instance_scope=scope)
     server.nlp_publication_receipt = opened.publication_receipt
     return server

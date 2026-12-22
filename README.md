@@ -2470,3 +2470,21 @@ The same contract supports `matrix` with `path` and `manifest`, and
 Only the explicit standalone publication option writes through ML_Lab.
 No host-side source discovery or publication occurs. PAH adoption remains
 subject to host integration testing.
+
+### NLP-11G — Instance and workspace isolation
+
+Each launched native server owns its corpus selection, procedural draft and
+request token. A host may supply `instance_id` and `workspace_id` in the
+adapter context. The supervisor supplies `PAH_MODULE_INSTANCE_ID` and receives
+the workspace identity through `NLP_LAB_WORKSPACE_ID`. Standalone launch also
+accepts `--instance-id` and `--workspace-id`. Omitted identities are generated
+per server.
+
+Browser writes require the server's token in `X-NLP-Instance-Token`. Local API
+clients can obtain it from `/api/shell` and must also send the matching local
+Origin for POST requests. Tokens rotate on server restart. The
+`/api/instance` endpoint returns public identity information only.
+
+These checks scope browser requests and in-memory state. They do not provide
+OS-level isolation or protect against a trusted local client that can access
+the server. Separate servers sharing a workspace do not share live drafts.

@@ -753,3 +753,14 @@
 - Missing Shared UI dependencies now block all launch paths with a diagnostic; use --check for diagnostics.
 - Version 0.0.99. Live PAH acceptance remains pending.
 - Next NLP-11G — Independent instances and workspace isolation.
+
+## NLP-11G — Independent instances and workspace isolation
+
+- Added per-server instance and workspace identities with unique request tokens.
+- Propagated explicit host identities through adapters, CLI and supervised processes.
+- Rejected mismatched supervisor identities, cross-instance writes and cross-site API reads.
+- Scoped adapter shutdown to the bound context when a context is supplied.
+- Verified independent corpus selections and request tokens across two local instances.
+- Tokens provide browser request scoping. They do not isolate hostile local processes or OS resources.
+- Version 0.0.100. Live PAH workspace acceptance remains pending.
+- Next NLP-11H — Large-corpus processing, chunking and resource optimization.

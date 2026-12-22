@@ -173,7 +173,7 @@ Primary current-research milestone.
 - [x] **NLP-11D** — Bidirectional ML_Lab artifact interoperability (typed local exchanges and source-bound prediction import; project registration remains explicit)
 - [x] **NLP-11E** — Shared project, dataset and scientific context integration (explicit context bindings and provenance receipts; host integration pending)
 - [x] **NLP-11F** — Standalone and hosted application parity (common launch path and local parity tests; live PAH acceptance pending)
-- [ ] **NLP-11G** — Independent instances and workspace isolation
+- [x] **NLP-11G** — Independent instances and workspace isolation (per-server scopes and request validation; hosted acceptance pending)
 - [ ] **NLP-11H** — Large-corpus processing, chunking and resource optimization
 - [ ] **NLP-11I** — Offline execution and optional dependency isolation acceptance
 - [ ] **NLP-11J** — Complete end-to-end procedural analysis acceptance

@@ -12,6 +12,8 @@ def main():
     parser = argparse.ArgumentParser(description='Start the local NLP_Lab native shell')
     parser.add_argument('--scientific-context', help='Explicit local scientific context JSON')
     parser.add_argument('--computation-config', help='Explicit local NLP Computation Lab JSON configuration')
+    parser.add_argument('--instance-id', help='Explicit identity for this local instance')
+    parser.add_argument('--workspace-id', help='Explicit workspace identity for this instance')
     parser.add_argument('--port', type=int, default=0, help='Loopback port (0 chooses an available port)')
     parser.add_argument('--module-manifest', action='store_true', help='Print native PAH capability manifest and exit')
     parser.add_argument('--check', action='store_true', help='Report local dependencies and policy; do not start a server')
@@ -78,7 +80,8 @@ def main():
     try:
         sources = sources_from_args(args)
         server = launch_native_server(args.port, sources=sources, computation_config=config,
-                                      scientific_context=science, publish_project=args.ml_publish_project)
+                                      scientific_context=science, publish_project=args.ml_publish_project,
+                                      instance_id=args.instance_id, workspace_id=args.workspace_id)
     except MLTransferPublicationError as exc:
         print(json.dumps(exc.receipt, default=str), file=sys.stderr)
         parser.error(str(exc))
