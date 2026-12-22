@@ -555,3 +555,12 @@
 - Count and TF-IDF models fit training units only. Units from the same source record cannot cross the split.
 - Accepted actions are the default. Candidate and ambiguous inclusion require explicit settings.
 - Version 0.0.76. Next NLP-05G combined textual and non-textual predictor matrices.
+
+## NLP-05G — Combined textual and non-textual predictors
+
+- Added explicit numeric and categorical predictor selection from a pinned ML_Lab matrix.
+- Joins text cells to structured values by original row ID and verifies source text.
+- Fits text vocabulary, numeric means and categorical levels on training rows only.
+- Optional missing indicators and unseen-category indicators retain distinct states.
+- Uses the existing ML_Lab classification bridge and structured target support.
+- Version 0.0.77. Next NLP-05H relationships between extracted actions, procedures and dataset variables.

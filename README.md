@@ -1891,3 +1891,29 @@ Training and test units must come from distinct source records. Vocabulary
 and IDF are fitted on training units. The result links predictions back to
 original text spans. Multilabel targets and optional ancestor expansion use
 the structured classification interface.
+
+### NLP-05G — Combined textual and non-textual predictors
+
+```python
+from nlp_lab.combined_classification import PredictorColumns, classify_combined
+
+result = classify_combined(
+    source, corpus, spec, decisions, options,
+    text_column_id="procedure",
+    predictors=PredictorColumns(
+        numeric=("duration",), categorical=("equipment",),
+        excluded_targets=("outcome",), missing="indicator"
+    ),
+    parameter_grid={"alpha": [1.0]},
+)
+```
+
+Use a corpus with exactly one selected text column from the same finalized
+ML_Lab transfer. Split and decision IDs are corpus record IDs. Select predictor
+columns explicitly and exclude target or post-outcome columns to avoid leakage.
+The implementation cannot identify all indirect leakage. Numeric means and
+category levels are fitted on training rows. Missing numeric values can use
+the training mean and an indicator. Categories have separate missing and unseen
+indicators. The default missing policy is `error`. Structured predictors for
+all observed corpus rows are validated during transformation. Text and
+structured features are retained in the result with their source revision.
