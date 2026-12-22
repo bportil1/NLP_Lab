@@ -177,7 +177,7 @@ Primary current-research milestone.
 - [x] **NLP-11H** — Revision-bound ordered chunk processing and resumable cursors (streaming ingestion and parallel execution remain open)
 - [x] **NLP-11I** — Isolated native offline smoke checks and optional dependency guards (representative paths only)
 - [x] **NLP-11J** — Synthetic native end-to-end procedural acceptance (hosted and real-data validation pending)
-- [ ] **NLP-11K** — Root-level README, USER_MANUAL and INSTALL documentation
+- [x] **NLP-11K** — Root-level README, USER_MANUAL and INSTALL documentation
 - [ ] **NLP-11L** — Release readiness and final regression validation
 
 Checked entries denote delivered implementation, not user-machine acceptance. See the progress ledger for evidence and limitations.

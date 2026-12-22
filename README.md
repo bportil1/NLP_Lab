@@ -4,7 +4,25 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Current status:** NLP-00A foundation, NLP-00B source-backed ownership audit and NLP-00C boundary contracts (ML_Lab 0.32.0 and PAH_Shared 0.4.1 snapshots). NLP-00D adds a native read-only workbench shell consuming the shared LCF-01 rail and table. NLP-00E adds local runtime guards and dependency diagnostics using the canonical Shared external policy. NLP-01A introduces immutable original text records and ordered corpus objects. NLP-01B adds explicit local native and Shared matrix ingestion APIs. NLP-01C adds a text-only Shared matrix column inspector and revision-bound selection. NLP-01D adds explicit ML_Lab owner replay and optional owner-published transfer. NLP-01E adds non-destructive document groups and typed associated metadata. NLP-01F adds exact corpus profiles, missingness diagnostics and paged record inspection. NLP-01G adds immutable corpus projections and explicit local exports. General corpus import UI, analytical engines, provider backends and reverse feature transfer are not implemented yet.
+**Version 0.0.104.** Native text, procedural analysis, modeling and experiment APIs are available alongside the local workbench. Synthetic procedural acceptance is available. Hosted installation and real-data scientific validation remain open.
+
+## Getting started
+
+- [INSTALL.md](INSTALL.md) covers local installation, Shared and ML_Lab integration, and diagnostics.
+- [USER_MANUAL.md](USER_MANUAL.md) covers the workbench, text-column selection, procedural review and exports.
+- [NLP_LAB_ROADMAP.md](NLP_LAB_ROADMAP.md) tracks the remaining work.
+- [NLP_LAB_PROGRESS.md](NLP_LAB_PROGRESS.md) records patch validation.
+
+From the repository root, with Python 3.10 or newer:
+
+```bash
+PYTHONPATH=src python -m nlp_lab --check-offline
+PYTHONPATH=src python -m nlp_lab.procedural_acceptance
+```
+
+Both commands print JSON and return a nonzero exit status on failure. The UI requires a compatible local PAH_Shared installation. See INSTALL.md for launch instructions.
+
+The sections below retain the detailed API examples and patch history. Some early status notes describe the state at the time of that patch. Use the roadmap and progress ledger for current status.
 
 ## Development direction
 

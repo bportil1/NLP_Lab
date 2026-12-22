@@ -791,3 +791,11 @@
 - Synthetic acceptance does not establish real-data accuracy, full UI acceptance or hosted installation readiness.
 - Integrated nonbrowser regression: 632 tests run, 2 skipped; two browser tests excluded due to unavailable Chromium.
 - Version 0.0.103. Next NLP-11K — Root-level README, USER_MANUAL and INSTALL documentation.
+
+## NLP-11K — Root-level documentation
+
+- Added INSTALL.md with local source/editable setup, Shared and ML_Lab requirements, diagnostics and host checks.
+- Added USER_MANUAL.md with native and matrix launch examples, procedural review, export guidance and a headless example.
+- Updated README.md entry points and current status while retaining historical API examples.
+- Verified the native example and local diagnostic commands against the reconstructed source baseline. Live hosted acceptance remains pending.
+- Version 0.0.104. Next NLP-11L — Release readiness and final regression validation.
