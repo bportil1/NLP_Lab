@@ -265,6 +265,18 @@
         <button id="experiment-benchmark-run" type="button">Run local benchmarks</button>
         <button id="experiment-benchmark-download" type="button" disabled>Download benchmark report</button>
         <pre id="experiment-benchmark-output"></pre>
+        <h4>Experiment archive and comparison</h4>
+        <p>Select local JSON experiment artifacts or a previously exported JSON bundle. Comparisons require matching evaluation contexts.</p>
+        <input id="experiment-archive-files" type="file" accept=".json,application/json" multiple>
+        <button id="experiment-archive-load" type="button">Load and verify artifacts</button>
+        <label for="experiment-archive-baseline">Baseline [artifact ID, series name] as JSON, or blank for first</label>
+        <input id="experiment-archive-baseline" placeholder='["run.json",""]'>
+        <label for="experiment-archive-directions">Metric direction overrides as JSON</label>
+        <input id="experiment-archive-directions" value="{}">
+        <button id="experiment-archive-compare" type="button" disabled>Compare archived results</button>
+        <button id="experiment-archive-download" type="button" disabled>Download bundle</button>
+        <button id="experiment-archive-report" type="button" disabled>Download comparison</button>
+        <pre id="experiment-archive-output"></pre>
         <p id="experiment-message" role="status" aria-live="polite"></p>
         <pre id="experiment-output"></pre>
       </section>

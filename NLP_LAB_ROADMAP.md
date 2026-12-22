@@ -163,7 +163,7 @@ Primary current-research milestone.
 - [x] **NLP-09I** — Conventional NLP versus neural and LLM-based method comparisons
 - [x] **NLP-09J** — Training/test separation and data leakage prevention
 - [x] **NLP-09K** — Computational performance and resource benchmarking
-- [ ] **NLP-09L** — Experiment comparison, persistence and reproducible exports
+- [x] **NLP-09L** — Experiment comparison, persistence and reproducible exports (local bundles, integrity checks and descriptive comparisons; installed UI acceptance pending)
 
 ## Phase 11 — Computation Lab integration and acceptance
 

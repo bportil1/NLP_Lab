@@ -1,11 +1,19 @@
 // Explicit local plan preparation, validation and replay.
 export function mountExperimentWorkbench({byId, request, corpusSha, modelingConfig}) {
   const el=name=>byId('experiment-'+name);
-  let generation=0, busy=false, result=null, comparison=null, comparisonSnapshot=null, llmRequest=null, methodResult=null, splitAudit=null, guarded=null, splitSnapshot=null, foldResult=null, proposal=null;
+  let generation=0, busy=false, result=null, comparison=null, comparisonSnapshot=null, llmRequest=null, methodResult=null, splitAudit=null, guarded=null, splitSnapshot=null, foldResult=null, proposal=null, benchmark=null, archive=null, archiveReport=null, archiveEpoch=0;
   const message=s=>{el('message').textContent=s;};
   const post=(route,data)=>request('api/experiments/'+route,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
   });
+  function clearBenchmark(){
+    benchmark=null; el('benchmark-download').disabled=true; el('benchmark-output').textContent='';
+  }
+  function clearArchive(){
+    ++archiveEpoch; archive=null; archiveReport=null;
+    for(const n of ['archive-compare','archive-download','archive-report']) el(n).disabled=true;
+    el('archive-output').textContent='';
+  }
   function clearComparison(){
     comparison=null; comparisonSnapshot=null; el('download-comparison').disabled=true; el('comparison-output').textContent='';
   }
@@ -19,6 +27,7 @@ export function mountExperimentWorkbench({byId, request, corpusSha, modelingConf
     el('split-output').textContent='';
   }
   function reset(){
+    clearBenchmark(); clearArchive(); el('archive-files').value='';
     clearSplit();
     clearMethods(); el('llm-file').value='';
     clearComparison();
@@ -212,5 +221,42 @@ export function mountExperimentWorkbench({byId, request, corpusSha, modelingConf
     message('Local benchmark complete.');
   }));
   el('benchmark-download').addEventListener('click',()=>{if(benchmark) download(benchmark,'nlp-resource-benchmark.json');});
+  el('archive-files').addEventListener('change',()=>{clearArchive();});
+  for(const n of ['archive-baseline','archive-directions']){
+    el(n).addEventListener('input',()=>{archiveReport=null; el('archive-report').disabled=true;});
+  }
+  el('archive-load').addEventListener('click',()=>void execute(async current=>{
+    clearArchive();
+    const epoch=archiveEpoch, files=Array.from(el('archive-files').files);
+    if(!files.length) throw new Error('Select local JSON artifacts or one JSON bundle.');
+    const values=await Promise.all(files.map(async f=>JSON.parse(await f.text())));
+    let artifacts;
+    if(values.length===1 && values[0].schema==='nlp-lab.experiment-bundle@1'){
+      // The server rebuilds and verifies the bundle before comparison.
+      artifacts=values[0].artifacts;
+    } else {
+      artifacts=Object.fromEntries(files.map((f,i)=>[f.name,values[i]]));
+      if(Object.keys(artifacts).length!==files.length) throw new Error('Duplicate filenames.');
+    }
+    const data=values.length===1 && values[0].schema==='nlp-lab.experiment-bundle@1'
+      ? await post('archive-validate',{bundle:values[0]}) : await post('archive-build',{artifacts});
+    if(!current() || epoch!==archiveEpoch) return;
+    archive=data; el('archive-compare').disabled=false; el('archive-download').disabled=false;
+    el('archive-output').textContent=JSON.stringify(data.manifest,null,2);
+    message('Local experiment artifacts loaded and pinned.');
+  }));
+  el('archive-compare').addEventListener('click',()=>void execute(async current=>{
+    if(!archive) throw new Error('Load artifacts first.');
+    const snapshot=archive, baseline=el('archive-baseline').value, directions=el('archive-directions').value;
+    const data=await post('archive-compare',{bundle:snapshot,baseline:baseline.trim()?JSON.parse(baseline):null,
+      directions:JSON.parse(directions)});
+    if(!current() || archive!==snapshot || baseline!==el('archive-baseline').value ||
+       directions!==el('archive-directions').value) return;
+    archiveReport=data; el('archive-report').disabled=false;
+    el('archive-output').textContent=JSON.stringify({baseline:data.baseline,rows:data.rows,scope:data.scope},null,2);
+    message('Descriptive comparison complete.');
+  }));
+  el('archive-download').addEventListener('click',()=>{if(archive) download(archive,'nlp-experiment-bundle.json');});
+  el('archive-report').addEventListener('click',()=>{if(archiveReport) download(archiveReport,'nlp-archive-comparison.json');});
   reset(); return {reset};
 }

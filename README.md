@@ -2321,3 +2321,19 @@ affect comparability.
 The Experiments panel runs benchmarks explicitly and downloads JSON locally.
 GPU telemetry and hardware discovery are disabled. No model or dependency
 downloads are performed.
+
+### NLP-09L — Experiment archives and comparison
+
+Select local JSON experiment artifacts or one exported JSON bundle in Experiments.
+Verify the artifacts, choose a baseline as `[artifact ID, series name]`, and
+compare. An empty series name denotes a single-result artifact. Direction
+overrides use a JSON object such as `{"accuracy":"higher"}`. Unknown or
+mismatched evaluation contexts produce no deltas. Differences are descriptive.
+
+The `nlp_lab.experiment_archive` API provides `build_bundle`,
+`validate_bundle`, `compare_bundle`, `save_bundle` and `load_bundle`.
+Use `format="zip"` for deterministic ZIP output. Existing paths are protected
+unless `overwrite=True` is explicitly supplied. Reading accepts a configurable
+`max_bytes` limit. Checksums establish content integrity and do not authenticate
+authors or establish scientific validity. No training or external communication
+occurs during archive inspection.

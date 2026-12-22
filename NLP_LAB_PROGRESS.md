@@ -694,3 +694,12 @@
 - Added wall/CPU timing, throughput, process peak memory and output stability reports.
 - Added Experiments controls and JSON downloads. GPU probing remains disabled.
 - Version 0.0.92. Next NLP-09L experiment comparison, persistence and reproducible exports.
+
+## NLP-09L — Experiment comparison, persistence and reproducible exports
+
+- Added local JSON and deterministic ZIP experiment bundles with canonical manifests and checksum validation.
+- Added explicit atomic file persistence, no-clobber by default, and bounded archive reading with configurable byte limits.
+- Added descriptive metric comparisons with explicit baselines, direction overrides and matching-context safeguards.
+- Added local Experiments controls for loading JSON artifacts, comparing results and downloading JSON bundles and reports.
+- Integrity checks verify content pins; scientific validity and replay require the original source and appropriate execution checks. ZIP support is available through the Python API.
+- Version 0.0.93. Installed UI acceptance remains open.

@@ -1,5 +1,6 @@
 """Loopback experiment planning and replay routes."""
 from .contracts import ContractError
+from .experiment_archive import build_bundle, validate_bundle, compare_bundle
 from .benchmarks import parse_benchmark_options, run_benchmarks
 from .experiments import prepare_experiment, validate_experiment, run_experiment
 from .comparative_experiments import run_comparative_experiment
@@ -7,10 +8,17 @@ from .method_comparison import prepare_llm_request, compare_methods
 from .split_audit import (audit_splits, parse_split_policy, propose_grouped_splits, run_guarded_modeling, run_audited_folds)
 
 ROUTES = frozenset(('/api/experiments/prepare', '/api/experiments/validate', '/api/experiments/run', '/api/experiments/compare', '/api/experiments/llm-request', '/api/experiments/compare-methods', '/api/experiments/audit-split',
-                    '/api/experiments/propose-split', '/api/experiments/run-guarded', '/api/experiments/run-folds', '/api/experiments/benchmark'))
+                    '/api/experiments/propose-split', '/api/experiments/run-guarded', '/api/experiments/run-folds', '/api/experiments/benchmark', '/api/experiments/archive-build', '/api/experiments/archive-validate', '/api/experiments/archive-compare'))
 
 
 def handle_experiment(server, path, data):
+    # Archive inspection is independent of the currently open corpus.
+    if path == '/api/experiments/archive-validate' and isinstance(data, dict) and set(data) == {'bundle'}:
+        return validate_bundle(data['bundle'])
+    if path == '/api/experiments/archive-build' and isinstance(data, dict) and set(data) == {'artifacts'}:
+        return build_bundle(data['artifacts'])
+    if path == '/api/experiments/archive-compare' and isinstance(data, dict) and set(data) == {'bundle', 'baseline', 'directions'}:
+        return compare_bundle(data['bundle'], baseline=data['baseline'], directions=data['directions'])
     with server.corpus_lock:
         view, source = server.corpus_view, server.ml_transfer
     if view is None or not isinstance(data, dict) or data.get('corpus_sha256') != view.corpus.corpus_sha256:
