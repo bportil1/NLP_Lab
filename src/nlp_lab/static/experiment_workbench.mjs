@@ -1,7 +1,7 @@
 // Explicit local plan preparation, validation and replay.
 export function mountExperimentWorkbench({byId, request, corpusSha, modelingConfig}) {
   const el=name=>byId('experiment-'+name);
-  let generation=0, busy=false, result=null, comparison=null, comparisonSnapshot=null;
+  let generation=0, busy=false, result=null, comparison=null, comparisonSnapshot=null, llmRequest=null, methodResult=null;
   const message=s=>{el('message').textContent=s;};
   const post=(route,data)=>request('api/experiments/'+route,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
@@ -9,7 +9,12 @@ export function mountExperimentWorkbench({byId, request, corpusSha, modelingConf
   function clearComparison(){
     comparison=null; comparisonSnapshot=null; el('download-comparison').disabled=true; el('comparison-output').textContent='';
   }
+  function clearMethods(){
+    llmRequest=null; methodResult=null;
+    el('llm-download').disabled=true; el('method-download').disabled=true; el('method-output').textContent='';
+  }
   function reset(){
+    clearMethods(); el('llm-file').value='';
     clearComparison();
     ++generation; busy=false; result=null; el('plan').value=''; el('output').textContent='';
     el('download-plan').disabled=true; el('download-result').disabled=true;
@@ -83,5 +88,34 @@ export function mountExperimentWorkbench({byId, request, corpusSha, modelingConf
       if(comparison) download(comparison,'nlp-comparison.json');
     }catch(error){clearComparison(); message(error.message);}
   });
+  for(const name of ['method-settings','llm-file']){
+    el(name).addEventListener('input',clearMethods);
+    el(name).addEventListener('change',clearMethods);
+  }
+  el('llm-prepare').addEventListener('click',()=>void execute(async current=>{
+    clearMethods();
+    const source=sha(), config=modelingConfig(), snapshot=el('method-settings').value, settings=JSON.parse(snapshot);
+    const data=await post('llm-request',{corpus_sha256:source,config,example_ids:settings.example_ids});
+    if(!current() || source!==corpusSha() || snapshot!==el('method-settings').value ||
+       JSON.stringify(config)!==JSON.stringify(modelingConfig())) return;
+    llmRequest=data; el('llm-download').disabled=false;
+    message('Request prepared for an explicitly chosen local LLM adapter.');
+  }));
+  el('llm-download').addEventListener('click',()=>{if(llmRequest) download(llmRequest,'nlp-llm-request.json');});
+  el('method-run').addEventListener('click',()=>void execute(async current=>{
+    clearMethods();
+    const source=sha(), config=modelingConfig(), snapshot=el('method-settings').value;
+    const settings=JSON.parse(snapshot), file=el('llm-file').files[0];
+    const response=file ? JSON.parse(await file.text()) : null;
+    const data=await post('compare-methods',{corpus_sha256:source,config,neural:settings.neural,
+      example_ids:settings.example_ids,unavailable:settings.unavailable,llm_response:response});
+    if(!current() || source!==corpusSha() || snapshot!==el('method-settings').value ||
+       JSON.stringify(config)!==JSON.stringify(modelingConfig())) return;
+    methodResult=data; el('method-download').disabled=false;
+    el('method-output').textContent=JSON.stringify({llm_status:data.llm_status,
+      evaluated_ids:data.evaluated_ids,metrics:data.metrics,excluded:data.excluded},null,2);
+    message('Method comparison completed locally.');
+  }));
+  el('method-download').addEventListener('click',()=>{if(methodResult) download(methodResult,'nlp-method-comparison.json');});
   reset(); return {reset};
 }

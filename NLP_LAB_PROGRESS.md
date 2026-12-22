@@ -670,3 +670,11 @@
 - Added baseline metric differences, source links, runtime metadata and local JSON export.
 - Documented the internal cross-validation preprocessing limitation and avoided automatic holdout winner selection.
 - Version 0.0.89. Next NLP-09I conventional NLP versus neural and LLM-based method comparisons.
+
+## NLP-09I — Conventional, neural and local LLM comparisons
+
+- Added fixed-holdout comparison of conventional and ML_Lab MLP classifiers.
+- Added explicit local LLM classification request/response contracts with optional training examples.
+- Added common-cohort metrics and explicit abstention handling.
+- Added local Experiments controls and JSON downloads.
+- Version 0.0.90. Next NLP-09J training/test separation and data leakage prevention.

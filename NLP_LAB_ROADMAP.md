@@ -160,7 +160,7 @@ Primary current-research milestone.
 - [x] **NLP-09F** — Procedure reconstruction and sequence evaluation
 - [x] **NLP-09G** — Classification and clustering evaluation through ML_Lab
 - [x] **NLP-09H** — Comparative preprocessing and representation experiments
-- [ ] **NLP-09I** — Conventional NLP versus neural and LLM-based method comparisons
+- [x] **NLP-09I** — Conventional NLP versus neural and LLM-based method comparisons
 - [ ] **NLP-09J** — Training/test separation and data leakage prevention
 - [ ] **NLP-09K** — Computational performance and resource benchmarking
 - [ ] **NLP-09L** — Experiment comparison, persistence and reproducible exports

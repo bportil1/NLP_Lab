@@ -212,6 +212,21 @@
         <button id="experiment-compare" type="button">Run comparison locally</button>
         <button id="experiment-download-comparison" type="button" disabled>Download comparison</button>
         <pre id="experiment-comparison-output"></pre>
+        <h4>Conventional, neural and local LLM comparison</h4>
+        <p>Uses the text-only single-label Modeling configuration. The baseline estimator must be conventional.</p>
+        <label for="experiment-method-settings">Method settings as JSON</label>
+        <textarea id="experiment-method-settings" rows="6" spellcheck="false">{
+  "neural": {"estimator_id": "mlp", "parameter_grid": {"alpha": [0.001], "max_iter": [200]}},
+  "example_ids": [],
+  "unavailable": "error"
+}</textarea>
+        <button id="experiment-llm-prepare" type="button">Prepare local LLM request</button>
+        <button id="experiment-llm-download" type="button" disabled>Download LLM request</button>
+        <label for="experiment-llm-file">Optional local LLM response JSON</label>
+        <input id="experiment-llm-file" type="file" accept=".json,application/json">
+        <button id="experiment-method-run" type="button">Compare methods locally</button>
+        <button id="experiment-method-download" type="button" disabled>Download method comparison</button>
+        <pre id="experiment-method-output"></pre>
         <p id="experiment-message" role="status" aria-live="polite"></p>
         <pre id="experiment-output"></pre>
       </section>

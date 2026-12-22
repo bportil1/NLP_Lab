@@ -2227,3 +2227,32 @@ split. Its scores do not estimate a fully nested preprocessing pipeline.
 Holdout differences are descriptive and are not used to select a winner.
 The Experiments panel runs comparisons locally and downloads the report,
 including configurations, fitted vectorizers, source links and metric differences.
+
+### NLP-09I — Conventional, neural and local LLM comparisons
+
+```python
+from nlp_lab.method_comparison import prepare_llm_request, run_local_llm, compare_methods
+
+request = prepare_llm_request(corpus, modeling_config, example_ids=())
+# Supply a trusted local adapter implementing describe() and classify(request).
+response = run_local_llm(corpus, modeling_config, local_adapter, example_ids=())
+report = compare_methods(corpus, modeling_config,
+                         {"estimator_id": "mlp", "parameter_grid": {"max_iter": [200]}},
+                         llm_response=response)
+```
+
+Use a text-only single-label Modeling configuration with a conventional
+baseline. ML_Lab fits the baseline and MLP with the same split and preprocessing.
+The optional LLM request contains holdout text without labels and only the
+explicitly selected training examples. The adapter returns a response with
+the request checksum, local model descriptor, settings and one status/label
+row per input. The response schema is `nlp-lab.llm-classification-response@1`.
+
+No LLM runtime, model download or remote endpoint is included. The caller
+supplies a trusted local adapter or imports its response JSON. Provider
+declarations and checksums establish consistency and cannot prove offline
+execution. The native Experiments panel can export requests and import
+responses. Missing LLM responses are reported as not supplied. With
+`unavailable="exclude"`, abstained or failed records are excluded from every
+method's metrics. Holdout scores are descriptive. ML_Lab's internal CV uses
+vectors fitted on the full training split.
