@@ -129,7 +129,7 @@ Primary current-research milestone.
 - [x] **NLP-05B** — Local ML_Lab single-label classification bridge
 - [x] **NLP-05C** — Training-only count and TF-IDF text classification
 - [x] **NLP-05D** — Multiclass, multilabel and hierarchical classification
-- [ ] **NLP-05E** — Sentiment and contextual classification
+- [x] **NLP-05E** — Sentiment and contextual classification
 - [ ] **NLP-05F** — Action and procedure classification
 - [ ] **NLP-05G** — Combined textual and non-textual predictor matrices
 - [ ] **NLP-05H** — Relationships between extracted actions, procedures and associated dataset variables

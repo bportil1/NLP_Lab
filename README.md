@@ -1848,3 +1848,22 @@ For multilabel targets, each label receives a binary model. Constant
 training targets use constant predictions. Ancestor expansion affects
 truth labels; inspect `hierarchy_violations` for inconsistent predictions.
 The training and held-out split remains explicit.
+
+### NLP-05E — Sentiment and contextual classification
+
+```python
+from nlp_lab.contextual_classification import ContextCue, ContextConfig, classify_context
+
+rules = ContextConfig(
+    (ContextCue("good", "positive", kind="sentiment"),
+     ContextCue("bad", "negative", kind="sentiment"),
+     ContextCue("pressure fault", "equipment")),
+    sentiment_inverses=(("positive", "negative"), ("negative", "positive")),
+)
+result = classify_context(corpus, rules)
+```
+
+Inspect each row's state, scores and source offsets. The longest matching cue
+wins at each token. Sentiment negation and modifiers use a preceding-token
+window bounded by punctuation. The rule scores are uncalibrated and language
+dependent. Ties and missing evidence produce no label.

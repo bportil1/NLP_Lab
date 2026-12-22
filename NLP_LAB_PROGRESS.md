@@ -539,3 +539,11 @@
 - Constant training labels use explicit constant predictors. Reports include per-label F1 and micro F1.
 - Source alignment, split membership and dense budgets are checked. Version 0.0.74.
 - Next NLP-05E sentiment and contextual classification.
+
+## NLP-05E — Sentiment and contextual classification
+
+- Added configurable local phrase cues with source offsets and per-cue scores.
+- Sentiment rules support explicit inverse labels, bounded negation and modifiers.
+- Context cues retain their labels. Ties, insufficient evidence and missing text remain unclassified.
+- Rule scores are uncalibrated. Validation checks the corpus and rule revision by recomputation.
+- Version 0.0.75. Next NLP-05F action and procedure classification.
