@@ -466,3 +466,10 @@
 - Repeated actions count once per procedure. Observed empty procedures contribute to the denominator.
 - Unknown rows are excluded; partial rows require explicit inclusion. Results retain source IDs and validate against the action matrix.
 - Version 0.0.64. Next NLP-06I frequent sequential pattern discovery.
+
+## NLP-06I — Frequent sequential patterns
+
+- Added bounded-length path discovery over recorded precedence relations.
+- Counts each canonical sequence once per eligible procedure and retains action-ID witnesses.
+- Excludes cyclic, ambiguous and unordered records. Mention position never establishes execution order.
+- Version 0.0.65. Next NLP-06J action transition matrices and networks.

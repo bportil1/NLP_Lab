@@ -116,7 +116,7 @@ Primary current-research milestone.
 - [x] **NLP-06F** — Local embedding-based topic discovery
 - [x] **NLP-06G** — Statistical and embedding topic vocabulary inspection
 - [x] **NLP-06H** — Source-bound frequent action combinations and co-occurrence analysis
-- [ ] **NLP-06I** — Frequent sequential pattern discovery
+- [x] **NLP-06I** — Source-bound frequent precedence path discovery
 - [ ] **NLP-06J** — Action transition matrices and networks
 - [ ] **NLP-06K** — Conditional transition probabilities
 - [ ] **NLP-06L** — Procedural variants and process discovery

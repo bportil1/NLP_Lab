@@ -1678,3 +1678,19 @@ is the fraction of procedures containing the antecedent that also contain the
 consequent. Lift compares joint support to independent support. These are
 unordered annotation associations. Larger itemsets can be expensive; choose
 `max_size` deliberately. Pass the original matrix configuration when nondefault.
+
+
+### NLP-06I — Sequential patterns
+
+```python
+from nlp_lab.sequential_patterns import PatternOptions, discover_sequential_patterns
+
+report = discover_sequential_patterns(
+    corpus, procedural, options=PatternOptions(max_length=3, min_records=2)
+)
+```
+
+Patterns follow direct recorded precedence edges. Support is measured over
+eligible acyclic records with canonical ordering evidence. The default
+sequence configuration requires accepted relations. Each pattern includes
+source action-ID witnesses. Longer paths may be expensive.
