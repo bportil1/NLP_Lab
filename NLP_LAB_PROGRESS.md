@@ -502,3 +502,10 @@
 - Added rare recorded procedure variant flags using the process discovery report.
 - Explicit thresholds produce review candidates. Missing, empty and unsupported records are reported separately.
 - Version 0.0.69. Next NLP-06N unsupervised visualization and export.
+
+## NLP-06N — Unsupervised visualization and export
+
+- Added source-validated transition graph projections for the Shared graph viewer and sparse matrix inspection.
+- Added JSON and CSV exports for transition views and tabular projections for combinations, sequences, variants, unusual records and statistical topic weights.
+- Exports return local text without writing files. Graph source mappings preserve action and relation evidence.
+- Version 0.0.70. This concludes the NLP-06 patch series. Next NLP-05A annotation and classification-target management.

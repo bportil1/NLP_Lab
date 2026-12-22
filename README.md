@@ -1756,3 +1756,25 @@ procedure_review = unusual_procedures(corpus, procedural, max_permutations=10000
 Text scores measure cosine distance to the mean of nonempty count vectors.
 Procedure flags use recorded graph variant frequency. These are descriptive
 review signals. Thresholds require judgment and do not establish errors.
+
+
+### NLP-06N — Unsupervised visualization and export
+
+```python
+from nlp_lab.unsupervised_views import (
+    transition_view, export_transition_view, unsupervised_table,
+    export_unsupervised_table,
+)
+
+view = transition_view(corpus, procedural, transitions)
+graph = view["graph"]  # PAH_Shared graph-view contract
+csv_text = export_transition_view(view, format="csv")
+table = unsupervised_table(cooccurrence_report)
+json_text = export_unsupervised_table(cooccurrence_report, format="json")
+```
+
+Pass the original transition options and sequence configuration when
+nondefault. The graph projection retains source mappings. CSV exports are
+sparse tables; JSON retains structured values and provenance. Writing files
+remains an explicit caller operation. The graph projection is available to
+the Shared viewer through the Python API.

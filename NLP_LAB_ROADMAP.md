@@ -121,7 +121,7 @@ Primary current-research milestone.
 - [x] **NLP-06K** — Record incidence and outgoing transition probabilities
 - [x] **NLP-06L** — Recorded procedural graph variants and process edges
 - [x] **NLP-06M** — Source-linked unusual text and procedure review candidates
-- [ ] **NLP-06N** — Unsupervised analysis visualization and export
+- [x] **NLP-06N** — Unsupervised graph projections and table exports
 
 ## Phase 8 — Supervised modeling
 
