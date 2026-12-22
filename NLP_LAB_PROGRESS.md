@@ -799,3 +799,13 @@
 - Updated README.md entry points and current status while retaining historical API examples.
 - Verified the native example and local diagnostic commands against the reconstructed source baseline. Live hosted acceptance remains pending.
 - Version 0.0.104. Next NLP-11L — Release readiness and final regression validation.
+
+## NLP-11L — Release readiness and regression validation
+
+- Added a local release checker for root documentation, source/project versions, PAH entry points, packaged UI asset patterns and native assets.
+- Added offline and synthetic procedural smoke checks to the report. Optional `--run-tests` runs nonbrowser regression in a child process and reports skips and exclusions.
+- Reports include a checksum and return a failure exit status when a check fails. No publishing or installation is performed.
+- Hosted UI, Chromium browser acceptance and scientific validation on real data remain open.
+- Local release validation passed 17 checks. Integrated nonbrowser regression ran 634 tests with 2 skipped; two Chromium tests were excluded by name.
+- Built the wheel locally with dependency resolution and index access disabled. Verified native assets, release checker and PAH entry points in the wheel.
+- Version 0.0.105. The planned NLP-11 patch sequence is complete. Hosted and browser acceptance remain pending.

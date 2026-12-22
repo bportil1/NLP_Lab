@@ -4,7 +4,7 @@
 
 Local-first scientific natural-language and procedural analysis. NLP_Lab is an independent application intended to participate in the PAH Computation Lab alongside ML_Lab and Hierarchical Modeling Lab.
 
-**Version 0.0.104.** Native text, procedural analysis, modeling and experiment APIs are available alongside the local workbench. Synthetic procedural acceptance is available. Hosted installation and real-data scientific validation remain open.
+**Version 0.0.105.** Native text, procedural analysis, modeling and experiment APIs are available alongside the local workbench. Synthetic procedural acceptance and local release checks are available. Hosted installation and real-data scientific validation remain open.
 
 ## Getting started
 
@@ -21,6 +21,8 @@ PYTHONPATH=src python -m nlp_lab.procedural_acceptance
 ```
 
 Both commands print JSON and return a nonzero exit status on failure. The UI requires a compatible local PAH_Shared installation. See INSTALL.md for launch instructions.
+
+For release validation run `PYTHONPATH=src python -m nlp_lab.release_check --root . --run-tests`.
 
 The sections below retain the detailed API examples and patch history. Some early status notes describe the state at the time of that patch. Use the roadmap and progress ledger for current status.
 

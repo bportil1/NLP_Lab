@@ -97,3 +97,20 @@ If the UI check fails, inspect `pah_shared.source`, `loaded_version`,
 Check the active interpreter with `python -m pip --version`. Verify the
 local Shared checkout contains LCF-01 before reinstalling it. If PAH uses
 another interpreter, run the same diagnostic there.
+
+## Release validation
+
+From the source checkout:
+
+```bash
+PYTHONPATH=src python -m nlp_lab.release_check --root .
+PYTHONPATH=src python -m nlp_lab.release_check --root . --run-tests
+```
+
+The second command runs the local regression suite in a child process.
+It excludes the two named Chromium-dependent tests and reports exclusions
+and skips. Add local Shared and ML_Lab `src` paths to `PYTHONPATH` for
+integrated coverage. Use `--timeout 600` to increase the test timeout.
+A passing report covers the checks performed. Verify browser and PAH-hosted
+acceptance separately before publishing. The command does not publish,
+install packages or change the checkout.

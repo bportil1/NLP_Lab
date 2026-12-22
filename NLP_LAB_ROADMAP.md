@@ -178,6 +178,6 @@ Primary current-research milestone.
 - [x] **NLP-11I** — Isolated native offline smoke checks and optional dependency guards (representative paths only)
 - [x] **NLP-11J** — Synthetic native end-to-end procedural acceptance (hosted and real-data validation pending)
 - [x] **NLP-11K** — Root-level README, USER_MANUAL and INSTALL documentation
-- [ ] **NLP-11L** — Release readiness and final regression validation
+- [x] **NLP-11L** — Local release checks and regression validation (hosted and browser acceptance pending)
 
 Checked entries denote delivered implementation, not user-machine acceptance. See the progress ledger for evidence and limitations.
