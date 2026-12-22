@@ -703,3 +703,12 @@
 - Added local Experiments controls for loading JSON artifacts, comparing results and downloading JSON bundles and reports.
 - Integrity checks verify content pins; scientific validity and replay require the original source and appropriate execution checks. ZIP support is available through the Python API.
 - Version 0.0.93. Installed UI acceptance remains open.
+
+## NLP-11A — Native application registration and capability descriptors
+
+- Added PAH module and runtime package entry points with local capability descriptors.
+- Added independent native loopback UI adapters and a supervisor process launch specification.
+- Added `--module-manifest` and the local `/api/manifest` endpoint.
+- Preserved the existing `--manifest` matrix argument. No automatic data opening, project scanning or output creation.
+- Validated manifest declarations, CLI, context binding and independent local server lifecycle. PAH host registration and installed entry-point discovery remain unverified.
+- Version 0.0.94. Next NLP-11B PAH_Shared Lab Workflow Rail compatibility.

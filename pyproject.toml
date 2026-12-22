@@ -4,12 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nlp-lab"
-version = "0.0.93"
+version = "0.0.94"
 description = "Local-first scientific natural language and procedural analysis"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{name = "Bryan Portillo"}]
 dependencies = []
+
+[project.entry-points."pah.modules"]
+nlp_lab = "nlp_lab.pah_integration:module_manifest"
+
+[project.entry-points."pah.runtimes"]
+nlp_lab = "nlp_lab.pah_integration:runtime_adapter"
 
 [tool.setuptools.packages.find]
 where = ["src"]

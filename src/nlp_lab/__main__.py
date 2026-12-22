@@ -37,6 +37,7 @@ def _open_cli_ml(args):
 def main():
     parser = argparse.ArgumentParser(description='Start the local NLP_Lab native shell')
     parser.add_argument('--port', type=int, default=0, help='Loopback port (0 chooses an available port)')
+    parser.add_argument('--module-manifest', action='store_true', help='Print native PAH capability manifest and exit')
     parser.add_argument('--check', action='store_true', help='Report local dependencies and policy; do not start a server')
     parser.add_argument('--native-file', help='Explicit local native text/CSV/TSV/JSON file')
     parser.add_argument('--native-format', choices=('text', 'csv', 'tsv', 'json'))
@@ -53,6 +54,10 @@ def main():
     parser.add_argument('--ml-format', choices=('csv', 'tsv'), help='Shared transfer format (default tsv)')
     parser.add_argument('--ml-publish-project', help='Explicitly publish through the ML_Lab owner in this project')
     args = parser.parse_args()
+    if args.module_manifest:
+        from .pah_integration import module_manifest
+        print(json.dumps(module_manifest(), indent=2))
+        return 0
     if args.native_file is not None:
         if not args.native_format or args.matrix or args.ml_source:
             parser.error('--native-file requires --native-format and cannot combine with matrix/ML source')

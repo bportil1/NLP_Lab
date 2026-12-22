@@ -1,0 +1,40 @@
+"""Independent loopback UI process for a generic PAH supervisor."""
+import os
+
+from .web import create_server, shared_readiness
+
+
+def configuration_from_environment(environment):
+    instance = environment.get('PAH_MODULE_INSTANCE_ID', '').strip()
+    runtime = environment.get('PAH_MODULE_RUNTIME_DIR', '').strip()
+    try:
+        port = int(environment.get('PAH_MODULE_PORT', ''))
+    except (ValueError, TypeError) as exc:
+        raise ValueError('PAH_MODULE_PORT must be an integer') from exc
+    if not instance or not runtime or not 1 <= port <= 65535:
+        raise ValueError('Instance ID, runtime directory and a port from 1 to 65535 are required')
+    from pathlib import Path
+    if not Path(runtime).expanduser().is_dir():
+        raise ValueError('PAH_MODULE_RUNTIME_DIR must be an existing directory')
+    return {'instance_id':instance, 'runtime_dir':runtime, 'port':port,
+            'project_root':environment.get('NLP_LAB_PROJECT_ROOT') or None}
+
+
+def main():
+    config = configuration_from_environment(os.environ)
+    readiness = shared_readiness()
+    if not readiness['ready']:
+        raise RuntimeError(readiness['message'])
+    with create_server(config['port']) as server:
+        server.nlp_instance_id = config['instance_id']
+        server.nlp_runtime_dir = config['runtime_dir']
+        server.nlp_project_root = config['project_root']
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

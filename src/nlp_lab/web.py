@@ -140,6 +140,10 @@ class ShellHandler(BaseHTTPRequestHandler):
             self._json(403, {'error': 'Local host required'})
             return
         path = urlsplit(self.path).path
+        if path == '/api/manifest':
+            from .pah_integration import module_manifest
+            self._json(200, module_manifest())
+            return
         if path == '/api/shell':
             self._json(200, shell_state(self.server.matrix_workspace))
             return

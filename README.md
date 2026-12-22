@@ -2337,3 +2337,25 @@ unless `overwrite=True` is explicitly supplied. Reading accepts a configurable
 `max_bytes` limit. Checksums establish content integrity and do not authenticate
 authors or establish scientific validity. No training or external communication
 occurs during archive inspection.
+
+### NLP-11A — Native registration
+
+The package declares `pah.modules` and `pah.runtimes` entry points for
+`nlp_lab`. Inspect the declaration without starting a server:
+
+```bash
+python -m nlp_lab --module-manifest
+```
+
+The runtime adapter owns a loopback UI per adapter instance. A host can also
+use its process launch specification to run `python -m nlp_lab.process_ui`
+with `PAH_MODULE_INSTANCE_ID`, `PAH_MODULE_RUNTIME_DIR` and
+`PAH_MODULE_PORT`. The supervisor supplies an existing runtime directory and
+a port. No corpus is opened implicitly. The native UI requires compatible
+local PAH_Shared assets. The manifest lists native API capabilities; optional
+ML_Lab integration is resolved only when explicitly requested.
+
+Package metadata must be refreshed after applying this patch for host
+entry-point discovery. Use the existing local environment and local build
+tools, for example `python -m pip install --no-index --no-deps --no-build-isolation -e .`.
+Actual PAH installation and hosted acceptance remain to be verified.
