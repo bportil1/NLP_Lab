@@ -10,6 +10,7 @@ import json
 from urllib.parse import urlsplit
 
 from . import __version__
+from .workflow_rail import workflow_projection
 from .reference_routes import ROUTES as REFERENCE_ROUTES, handle_reference
 from .experiment_routes import ROUTES as EXPERIMENT_ROUTES, handle_experiment
 from .modeling_routes import ROUTES as MODELING_ROUTES, handle_modeling
@@ -45,7 +46,7 @@ WORKBENCHES = (
 )
 SHARED_ASSETS = ('lab_workflow_rail.mjs', 'lab_workflow_rail.css', 'interactive_graph_view.mjs', 'interactive_graph_view.css', 'table_component.mjs',
                  'table_view.mjs', 'table_exports.mjs', 'table.css', 'matrix_inspector.mjs', 'matrix.css')
-OWN_ASSETS = ('index.html', 'app.mjs', 'app.css', 'linguistic_review.mjs', 'procedural_workbench.mjs', 'modeling_workbench.mjs', 'experiment_workbench.mjs', 'reference_workbench.mjs')
+OWN_ASSETS = ('index.html', 'app.mjs', 'app.css', 'linguistic_review.mjs', 'procedural_workbench.mjs', 'modeling_workbench.mjs', 'experiment_workbench.mjs', 'reference_workbench.mjs', 'workflow_rail.mjs')
 MIME = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
         '.css': 'text/css; charset=utf-8'}
 
@@ -71,10 +72,13 @@ def shared_readiness() -> dict:
                 'message': f'PAH_Shared unavailable: {exc}. Install the compatible local checkout explicitly.'}
 
 
-def shell_state(matrix_workspace=None) -> dict:
+def shell_state(matrix_workspace=None, corpus_view=None) -> dict:
     return {'application': 'NLP_Lab', 'version': __version__, 'shared': shared_readiness(),
             'active_dataset': None, 'matrix_open': matrix_workspace is not None,
             'analysis_ready': False, 'policy': policy_status(),
+            'workflow': workflow_projection(WORKBENCHES,
+                corpus_sha256=corpus_view.corpus.corpus_sha256 if corpus_view else None,
+                matrix_open=matrix_workspace is not None),
             'workbenches': [{'id': key, 'label': label, 'description': description,
                              'sprint': sprint, 'status': 'Available' if key in ('corpus', 'linguistic', 'procedural', 'modeling', 'experiments') else 'Planned'}
                             for key, label, description, sprint in WORKBENCHES]}
@@ -144,8 +148,18 @@ class ShellHandler(BaseHTTPRequestHandler):
             from .pah_integration import module_manifest
             self._json(200, module_manifest())
             return
+        if path == '/api/workflow/rail':
+            with self.server.corpus_lock:
+                view = self.server.corpus_view
+                projection = workflow_projection(WORKBENCHES,
+                    corpus_sha256=view.corpus.corpus_sha256 if view else None,
+                    matrix_open=self.server.matrix_workspace is not None)
+            self._json(200, projection)
+            return
         if path == '/api/shell':
-            self._json(200, shell_state(self.server.matrix_workspace))
+            with self.server.corpus_lock:
+                view = self.server.corpus_view
+            self._json(200, shell_state(self.server.matrix_workspace, view))
             return
         if path in ('/api/corpus/profile', '/api/corpus/records', '/api/corpus/export'):
             with self.server.corpus_lock:

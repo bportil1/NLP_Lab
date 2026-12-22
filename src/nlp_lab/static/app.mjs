@@ -64,6 +64,7 @@ async function start() {
       byId('matrix-result').textContent = `Matrix selection unavailable: ${error.message}`;
     }
   }
+  let workflowRail = null;
   let corpusLoaded = false;
   let sourceSha = null;
   let pageOffset = 0;
@@ -129,6 +130,7 @@ async function start() {
       }
       byId('corpus-records').append(table);
       byId('corpus-message').textContent = `Showing ${page.records.length} of ${page.total_matched} records, offset ${pageOffset}.`;
+      if (workflowRail) void workflowRail.refresh();
     } catch (error) {
       corpusLoaded = false;
       byId('corpus-message').textContent = error.message;
@@ -201,16 +203,16 @@ async function start() {
   });
   await refreshCorpus();
   const workbenches = state.workbenches;
+  const {mountNLPWorkflowRail} = await import('./workflow_rail.mjs');
   let selected = workbenches[0].id;
-  const rail = mountLabWorkflowRail(byId('workbench-rail'), {
-    heading: 'NLP_LAB', title: 'Workbenches', navigationLabel: 'NLP workbenches',
-    onSelect(id) { if (workbenches.some(w => w.id === id)) { selected = id; render(); } }
+  workflowRail = mountNLPWorkflowRail({root:byId('workbench-rail'), mountRail:mountLabWorkflowRail,
+    initial:state.workflow, request:jsonRequest,
+    onSelect(id) { if (id && workbenches.some(w => w.id === id)) { selected = id; render(); } },
+    onError(error) { byId('workbench-status').textContent = `Workflow status refresh failed: ${error.message}`; }
   });
   function render() {
     const item = workbenches.find(w => w.id === selected);
-    rail.render({steps: workbenches.map(w => ({id: w.id, label: w.label, provider: 'NLP_Lab',
-      status: w.id === 'corpus' && matrixReady ? 'Selection ready' : w.status,
-      indicator: w.id === 'corpus' && matrixReady ? 'ready' : 'missing_capability', complete: false})), selectedId: selected});
+    if (!item) return;
     byId('matrix-selection').hidden = selected !== 'corpus' || !state.matrix_open;
     byId('corpus-tools').hidden = selected !== 'corpus';
     byId('linguistic-tools').hidden = selected !== 'linguistic';
@@ -218,13 +220,14 @@ async function start() {
     byId('modeling-tools').hidden = selected !== 'modeling';
     byId('experiment-tools').hidden = selected !== 'experiments';
     byId('reference-tools').hidden = selected !== 'experiments';
-    byId('dataset-context').textContent = state.matrix_open
+    byId('dataset-context').textContent = activeCorpusSha ? `Active corpus · ${activeCorpusSha}` : state.matrix_open
       ? 'Explicit matrix export opened for text-column selection; no dataset registered.'
       : 'No dataset loaded';
     byId('workbench-title').textContent = item.label;
     byId('workbench-description').textContent = item.description;
     byId('workbench-status').textContent = selected === 'corpus' && matrixReady
       ? 'Matrix text-column selection available; inspect the corpus after applying a layout.'
+      : selected === 'corpus' ? (corpusLoaded ? 'Inspect the active corpus.' : 'Open a native corpus or explicitly select matrix text columns.')
       : selected === 'experiments' ? 'Prepare, validate and replay a local experiment plan.'
       : selected === 'modeling' ? 'Configure explicit targets, predictors and train/test splits.'
       : selected === 'procedural' ? 'Configure local rules and run the selected corpus explicitly.'

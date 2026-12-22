@@ -168,7 +168,7 @@ Primary current-research milestone.
 ## Phase 11 — Computation Lab integration and acceptance
 
 - [x] **NLP-11A** — Native application registration and capability descriptors (package entry points and local adapter validated; host installation pending)
-- [ ] **NLP-11B** — PAH_Shared Lab Workflow Rail compatibility
+- [x] **NLP-11B** — PAH_Shared Lab Workflow Rail compatibility (native state projection and refresh; hosted visual acceptance pending)
 - [ ] **NLP-11C** — Computation Lab configuration integration
 - [ ] **NLP-11D** — Bidirectional ML_Lab artifact interoperability
 - [ ] **NLP-11E** — Shared project, dataset and scientific context integration
