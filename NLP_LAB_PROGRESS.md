@@ -487,3 +487,11 @@
 - Record incidence includes terminal source actions in the denominator. Branching probabilities can sum above one.
 - Outgoing probabilities normalize edge occurrences per source. Both views retain source witnesses.
 - Version 0.0.67. Next NLP-06L procedural variants and process discovery.
+
+## NLP-06L — Procedural variants and process discovery
+
+- Groups recorded precedence graphs by canonical action labels and directed edges, preserving repeated occurrences.
+- Reports variant support, source record IDs and aggregate process edges.
+- Explicit per-record permutation budget excludes expensive canonicalization cases with a diagnostic.
+- Cyclic, ambiguous and unordered records are excluded. Version 0.0.68.
+- Next NLP-06M unusual text and procedure identification.

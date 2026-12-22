@@ -1727,3 +1727,17 @@ action that also contain the directed edge. Branches can overlap. Outgoing
 probabilities normalize observed edge occurrences per source. Missing edges
 are absent from the sparse matrix; sources without outgoing edges have no
 outgoing distribution. These estimates describe recorded annotations.
+
+
+### NLP-06L — Process variants
+
+```python
+from nlp_lab.process_discovery import discover_process_variants
+
+report = discover_process_variants(corpus, procedural, max_permutations=10000)
+```
+
+Variants compare labeled directed graphs up to renaming action occurrences.
+Direct recorded edges are preserved, including redundant edges. The budget
+limits permutations per record; excluded records are listed. Aggregate process
+edges describe observed relations and do not establish execution truth.

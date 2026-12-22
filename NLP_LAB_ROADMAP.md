@@ -119,7 +119,7 @@ Primary current-research milestone.
 - [x] **NLP-06I** — Source-bound frequent precedence path discovery
 - [x] **NLP-06J** — Source-linked action transition matrices and networks
 - [x] **NLP-06K** — Record incidence and outgoing transition probabilities
-- [ ] **NLP-06L** — Procedural variants and process discovery
+- [x] **NLP-06L** — Recorded procedural graph variants and process edges
 - [ ] **NLP-06M** — Unusual text and procedure identification
 - [ ] **NLP-06N** — Unsupervised analysis visualization and export
 
