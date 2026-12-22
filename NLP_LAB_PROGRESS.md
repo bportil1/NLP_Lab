@@ -653,3 +653,11 @@
 - Added explicit unavailable, ambiguous and cycle policies.
 - Added local evaluation controls and procedural artifact export.
 - Version 0.0.87. Next NLP-09G classification and clustering evaluation through ML_Lab.
+
+## NLP-09G — Classification and clustering evaluation through ML_Lab
+
+- Added source-bound prediction artifacts and adapters for supervised, structured and clustering results.
+- Added ML_Lab classification and external clustering metrics, per-label diagnostics and confusion counts.
+- Added multilabel micro and subset metrics with explicit missing and noise policies.
+- Added local Experiments evaluation and JSON downloads.
+- Version 0.0.88. Next NLP-09H comparative preprocessing and representation experiments.

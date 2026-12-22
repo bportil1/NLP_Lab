@@ -174,6 +174,15 @@
         <button id="reference-procedure-run" type="button">Evaluate procedure</button>
         <button id="reference-procedure-download" type="button" disabled>Download procedure evaluation</button>
         <pre id="reference-procedure-result"></pre>
+        <h4>Classification and clustering evaluation</h4>
+        <p>Use the active reviewed reference dataset and a local ML_Lab prediction result.</p>
+        <label for="reference-model-file">Prediction or ML result JSON</label>
+        <input id="reference-model-file" type="file" accept=".json,application/json">
+        <label for="reference-model-config">Evaluation policies as JSON</label>
+        <textarea id="reference-model-config" rows="2" spellcheck="false">{"missing":"error","noise":"include"}</textarea>
+        <button id="reference-model-run" type="button">Evaluate model results</button>
+        <button id="reference-model-download" type="button" disabled>Download model evaluation</button>
+        <pre id="reference-model-result"></pre>
         <p id="reference-message" role="status" aria-live="polite"></p>
       </section>
       <section id="experiment-tools" hidden aria-labelledby="experiment-title">

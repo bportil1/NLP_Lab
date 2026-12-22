@@ -1,6 +1,8 @@
 """Local reference dataset operations. The browser retains the draft."""
 from dataclasses import fields
 from .contracts import ContractError
+from .model_evaluation import (parse_model_evaluation_config, import_ml_predictions,
+    validate_evaluation_predictions, evaluate_model, SCHEMA as PREDICTION_SCHEMA)
 from .procedure_evaluation import parse_procedure_evaluation_config, evaluate_procedure
 from .equivalence_evaluation import (parse_normalization_config, parse_equivalence_config,
     evaluate_normalization, build_equivalence_reference, evaluate_equivalence)
@@ -14,7 +16,7 @@ from .reference_datasets import (parse_reference_spec, create_reference_dataset,
 from .segmentation_evaluation import (SegmentationEvaluationConfig, parse_candidate_config,
                                       run_segmentation_evaluation)
 
-ROUTES = frozenset('/api/references/' + op for op in ('create', 'validate', 'append', 'inspect', 'project', 'evaluate', 'evaluate-extraction', 'evaluate-normalization', 'evaluate-equivalence', 'evaluate-procedure'))
+ROUTES = frozenset('/api/references/' + op for op in ('create', 'validate', 'append', 'inspect', 'project', 'evaluate', 'evaluate-extraction', 'evaluate-normalization', 'evaluate-equivalence', 'evaluate-procedure', 'evaluate-model'))
 
 
 def handle_reference(server, path, data):
@@ -45,6 +47,13 @@ def handle_reference(server, path, data):
         result = reference_record_details(data['dataset'], corpus, data['record_id'])
     elif path == '/api/references/project' and keys == base | {'dataset', 'require_complete'}:
         result = reference_projection(data['dataset'], corpus, require_complete=data['require_complete'])
+    elif path == '/api/references/evaluate-model' and keys == base | {'dataset', 'predictions', 'config'}:
+        predictions = data['predictions']
+        if isinstance(predictions, dict) and predictions.get('schema') == PREDICTION_SCHEMA:
+            validate_evaluation_predictions(predictions, corpus)
+        else:
+            predictions = import_ml_predictions(corpus, predictions)
+        result = evaluate_model(corpus, data['dataset'], predictions, parse_model_evaluation_config(data['config']))
     elif path == '/api/references/evaluate-procedure' and keys == base | {'reference', 'candidate', 'config'}:
         result = evaluate_procedure(corpus, data['reference'], data['candidate'],
                                     parse_procedure_evaluation_config(data['config']))

@@ -2173,3 +2173,30 @@ per-record discrepancies and excluded records. Undefined metrics are null.
 The Experiments panel accepts local procedural JSON files. The Procedural
 Workbench can export the underlying procedural artifact. Reference relations
 must be explicitly reviewed before using them as ground truth.
+
+### NLP-09G — Classification and clustering evaluation
+
+```python
+from nlp_lab.model_evaluation import (
+    import_ml_predictions, evaluate_model, ModelEvaluationConfig,
+)
+
+predictions = import_ml_predictions(corpus, ml_result)
+report = evaluate_model(corpus, reviewed_reference, predictions,
+                        ModelEvaluationConfig(missing="exclude", noise="exclude"))
+```
+
+Evaluation requires compatible local ML_Lab metric dependencies. Supported
+results include NLP_Lab supervised, text classification, structured
+classification and clustering projections. Explicit predictions can also be
+bound with `build_evaluation_predictions`. Reference labels must match the
+prediction taxonomy. Cluster IDs are arbitrary and agreement metrics are
+invariant to their renaming. Noise is identified by cluster ID -1.
+
+Single-label reports include ML_Lab metrics, per-label counts and confusion
+entries. Multilabel reports include per-label ML_Lab metrics, micro scores and
+subset accuracy. Clustering reports use ML_Lab external agreement metrics.
+Missing references and predictions raise by default and can be excluded
+explicitly. Reports evaluate existing predictions without training models.
+Use the Experiments panel to load a local prediction result and download the
+evaluation JSON.

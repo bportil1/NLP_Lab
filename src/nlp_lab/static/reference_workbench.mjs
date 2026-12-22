@@ -1,7 +1,7 @@
 // Source-bound reference review. Drafts remain in browser memory.
 export function mountReferenceWorkbench({byId, request, corpusSha}) {
   const el=name=>byId('reference-'+name);
-  let dataset=null, detail=null, projection=null, evaluation=null, extraction=null, equivalence=null, procedure=null, offset=0, generation=0, busy=false;
+  let dataset=null, detail=null, projection=null, evaluation=null, extraction=null, equivalence=null, procedure=null, modelEvaluation=null, offset=0, generation=0, busy=false;
   const message=s=>{el('message').textContent=s;};
   const post=(route,data)=>request('api/references/'+route,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
@@ -15,7 +15,11 @@ export function mountReferenceWorkbench({byId, request, corpusSha}) {
   function clearProcedure(){
     procedure=null; el('procedure-download').disabled=true; el('procedure-result').textContent='';
   }
+  function clearModel(){
+    modelEvaluation=null; el('model-download').disabled=true; el('model-result').textContent='';
+  }
   function reset(){
+    clearModel(); el('model-file').value='';
     clearProcedure(); clearEquivalence(); clearExtraction();
     el('procedure-gold').value=''; el('procedure-candidate').value='';
     ++generation; dataset=null; detail=null; projection=null; offset=0; busy=false;
@@ -48,7 +52,7 @@ export function mountReferenceWorkbench({byId, request, corpusSha}) {
   }
   async function page(current, preferred=null){
     if(!dataset) return;
-    clearExtraction(); clearEquivalence();
+    clearExtraction(); clearEquivalence(); clearModel();
     const rows=dataset.rows;
     if(preferred){const index=rows.findIndex(r=>r.record_id===preferred); if(index>=0) offset=Math.floor(index/50)*50;}
     const select=el('records'); select.replaceChildren(); detail=null;
@@ -164,5 +168,23 @@ export function mountReferenceWorkbench({byId, request, corpusSha}) {
     message('Procedure evaluation complete.');
   }));
   el('procedure-download').addEventListener('click',()=>{if(procedure) save(procedure,'nlp-procedure-evaluation.json');});
+  for(const name of ['model-file','model-config']){
+    el(name).addEventListener('input',clearModel);
+    el(name).addEventListener('change',clearModel);
+  }
+  el('model-run').addEventListener('click',()=>void execute(async current=>{
+    clearModel();
+    if(!dataset) throw new Error('Load a reviewed reference dataset first.');
+    const file=el('model-file').files[0], source=sha();
+    if(!file) throw new Error('Choose a local prediction JSON file.');
+    const data=await post('evaluate-model',{corpus_sha256:source,dataset,
+      predictions:JSON.parse(await file.text()),config:JSON.parse(el('model-config').value)});
+    if(!current() || source!==corpusSha()) return;
+    modelEvaluation=data; el('model-download').disabled=false;
+    el('model-result').textContent=JSON.stringify({kind:data.kind,metrics:data.metrics,
+      per_label:data.per_label,excluded:data.excluded},null,2);
+    message('Model evaluation complete.');
+  }));
+  el('model-download').addEventListener('click',()=>{if(modelEvaluation) save(modelEvaluation,'nlp-model-evaluation.json');});
   reset(); return {reset};
 }
