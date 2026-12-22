@@ -16,6 +16,7 @@ def main():
     parser.add_argument('--workspace-id', help='Explicit workspace identity for this instance')
     parser.add_argument('--port', type=int, default=0, help='Loopback port (0 chooses an available port)')
     parser.add_argument('--module-manifest', action='store_true', help='Print native PAH capability manifest and exit')
+    parser.add_argument('--check-offline', action='store_true', help='Run isolated native offline smoke checks and exit')
     parser.add_argument('--check', action='store_true', help='Report local dependencies and policy; do not start a server')
     parser.add_argument('--native-file', help='Explicit local native text/CSV/TSV/JSON file')
     parser.add_argument('--native-format', choices=('text', 'csv', 'tsv', 'json'))
@@ -32,6 +33,13 @@ def main():
     parser.add_argument('--ml-format', choices=('csv', 'tsv'), help='Shared transfer format (default tsv)')
     parser.add_argument('--ml-publish-project', help='Explicitly publish through the ML_Lab owner in this project')
     args = parser.parse_args()
+    if args.check_offline:
+        if any(value for key, value in vars(args).items() if key != 'check_offline'):
+            parser.error('--check-offline cannot be combined with other options')
+        from .offline_check import run_offline_check
+        report = run_offline_check()
+        print(json.dumps(report, indent=2))
+        return 0 if report['passed'] else 1
     from .computation_config import parse_config_json, ComputationConfig
     try:
         if args.computation_config:

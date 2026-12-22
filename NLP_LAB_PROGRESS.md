@@ -773,3 +773,11 @@
 - Source corpora remain materialized in memory. No streaming ingestion, parallel workers or GPU scheduling are included.
 - Integrated nonbrowser regression: 624 tests run, 2 skipped; two browser tests excluded because Chromium is unavailable. Clean baseline patch application verified.
 - Version 0.0.101. Next NLP-11I — Offline execution and optional dependency isolation acceptance.
+
+## NLP-11I — Offline execution and optional dependency isolation
+
+- Added `python -m nlp_lab --check-offline` to run representative native checks in a fresh interpreter.
+- The probe records blocked optional imports, network connection/name-resolution events and process launches. Violations remain visible if caught by the tested code.
+- Checked corpus creation, tokenization, local embeddings, chunk processing and manifest discovery without Shared, ML_Lab or scientific packages.
+- The diagnostic does not install packages or change the host process. Python audit hooks are not an OS sandbox and do not certify every workflow or third-party provider.
+- Version 0.0.102. Next NLP-11J — Complete end-to-end procedural analysis acceptance.

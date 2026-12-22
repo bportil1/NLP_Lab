@@ -2500,3 +2500,16 @@ keep the operation ID and configuration consistent with the transform.
 
 Chunking bounds temporary result batches. The input corpus is still in memory.
 Execution is sequential and cancellation is checked between chunks.
+
+### NLP-11I — Offline diagnostics
+
+Run `python -m nlp_lab --check-offline` for a JSON report and exit status.
+A fresh interpreter exercises representative native corpus, tokenization,
+local embedding, chunk and manifest paths with optional imports and selected
+network/process audit events blocked. The probe never installs dependencies.
+It covers these paths only and is not an OS security boundary.
+
+The native Python APIs need no optional scientific packages for the checked
+operations. The standalone/hosted UI still requires compatible local
+PAH_Shared assets. ML_Lab transfer requires its explicitly installed owner.
+Use `python -m nlp_lab --check` to inspect UI readiness separately.
