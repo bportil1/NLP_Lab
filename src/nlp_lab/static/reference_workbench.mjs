@@ -1,7 +1,7 @@
 // Source-bound reference review. Drafts remain in browser memory.
 export function mountReferenceWorkbench({byId, request, corpusSha}) {
   const el=name=>byId('reference-'+name);
-  let dataset=null, detail=null, projection=null, evaluation=null, extraction=null, offset=0, generation=0, busy=false;
+  let dataset=null, detail=null, projection=null, evaluation=null, extraction=null, equivalence=null, offset=0, generation=0, busy=false;
   const message=s=>{el('message').textContent=s;};
   const post=(route,data)=>request('api/references/'+route,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
@@ -9,8 +9,11 @@ export function mountReferenceWorkbench({byId, request, corpusSha}) {
   function clearExtraction(){
     extraction=null; el('extraction-download').disabled=true; el('extraction-result').textContent='';
   }
+  function clearEquivalence(){
+    equivalence=null; el('equivalence-download').disabled=true; el('equivalence-result').textContent='';
+  }
   function reset(){
-    clearExtraction();
+    clearEquivalence(); clearExtraction();
     ++generation; dataset=null; detail=null; projection=null; offset=0; busy=false;
     el('records').replaceChildren(); el('source').value=''; el('history').textContent='';
     el('download').disabled=true; el('project-download').disabled=true;
@@ -41,7 +44,7 @@ export function mountReferenceWorkbench({byId, request, corpusSha}) {
   }
   async function page(current, preferred=null){
     if(!dataset) return;
-    clearExtraction();
+    clearExtraction(); clearEquivalence();
     const rows=dataset.rows;
     if(preferred){const index=rows.findIndex(r=>r.record_id===preferred); if(index>=0) offset=Math.floor(index/50)*50;}
     const select=el('records'); select.replaceChildren(); detail=null;
@@ -122,5 +125,22 @@ export function mountReferenceWorkbench({byId, request, corpusSha}) {
   }));
   el('extraction').addEventListener('input',clearExtraction);
   el('extraction-download').addEventListener('click',()=>{if(extraction) save(extraction,'nlp-extraction-evaluation.json');});
+  for(const kind of ['normalization','equivalence']){
+    el(kind+'-run').addEventListener('click',()=>void execute(async current=>{
+      clearEquivalence();
+      const settings=JSON.parse(el('equivalence').value), source=sha();
+      if(kind==='normalization' && !dataset) throw new Error('Load a canonical-string reference dataset first.');
+      const payload=kind==='normalization'
+        ? {corpus_sha256:source,dataset,config:settings.normalization,incomplete:settings.incomplete}
+        : {corpus_sha256:source,pairs:settings.pairs,config:settings.config,vectors:settings.vectors ?? null};
+      const data=await post('evaluate-'+kind,payload);
+      if(!current() || source!==corpusSha()) return;
+      equivalence=data; el('equivalence-download').disabled=false;
+      el('equivalence-result').textContent=JSON.stringify({metrics:data.metrics,excluded:data.excluded},null,2);
+      message(kind+' evaluation complete.');
+    }));
+  }
+  el('equivalence').addEventListener('input',clearEquivalence);
+  el('equivalence-download').addEventListener('click',()=>{if(equivalence) save(equivalence,'nlp-equivalence-evaluation.json');});
   reset(); return {reset};
 }

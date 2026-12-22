@@ -2115,3 +2115,32 @@ are null. Incomplete references and unsuccessful predictions raise by default
 and can be explicitly excluded. Ambiguous action rows can also be included
 explicitly. The Experiments panel supports local rule-based candidates and
 downloads the report as JSON.
+
+### NLP-09E — Normalization and semantic equivalence evaluation
+
+```python
+from nlp_lab.normalization import NormalizationConfig
+from nlp_lab.equivalence_evaluation import (
+    evaluate_normalization, build_equivalence_reference, evaluate_equivalence, EquivalenceConfig,
+)
+
+normalization_report = evaluate_normalization(
+    corpus, canonical_text_reference,
+    NormalizationConfig(case="casefold", whitespace="collapse_all", strip_edges=True),
+)
+pair_reference = build_equivalence_reference(corpus, [
+    {"left": left_record_id, "right": right_record_id, "equivalent": True, "reviewer": "reviewer-1"},
+])
+pair_report = evaluate_equivalence(corpus, pair_reference, EquivalenceConfig())
+```
+
+Canonical-text references use reviewed single labels containing the expected
+text. Normalization is scored by exact string equality. Pair judgments use
+explicit record IDs and reviewer IDs. Duplicate unordered pairs are rejected.
+Pair methods include normalized exact equality, token Jaccard and cosine of
+locally supplied word-vector means. Cosine requires an explicit
+`LocalWordEmbeddingProvider` and reports token coverage. These scores are
+proxies for equivalence and require independently judged pairs and a suitable
+threshold. Missing, empty or unscorable pairs raise by default and can be
+listed with `unavailable="exclude"`. Undefined metrics are null. The native
+Experiments panel supports both evaluations and local JSON downloads.

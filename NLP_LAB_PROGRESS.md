@@ -637,3 +637,11 @@
 - Added explicit policies for incomplete references, unsuccessful predictions and ambiguous actions.
 - Added local Experiments controls and evaluation JSON download.
 - Version 0.0.85. Next NLP-09E normalization and semantic equivalence evaluation.
+
+## NLP-09E — Normalization and semantic equivalence evaluation
+
+- Added exact canonical-text evaluation against reviewed single-label references.
+- Added source-bound explicit pair judgments and normalized exact, token Jaccard and local embedding cosine scoring.
+- Added threshold-based confusion counts, accuracy, precision, recall and F1, with explicit unscorable-pair handling.
+- Added local Experiments controls and JSON report downloads.
+- Version 0.0.86. Next NLP-09F procedure reconstruction and sequence evaluation.

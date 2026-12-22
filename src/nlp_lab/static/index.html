@@ -149,6 +149,20 @@
         <button id="reference-extraction-run" type="button">Evaluate extraction</button>
         <button id="reference-extraction-download" type="button" disabled>Download extraction evaluation</button>
         <pre id="reference-extraction-result"></pre>
+        <h4>Normalization and semantic equivalence</h4>
+        <p>Normalization uses a single-label reference containing canonical strings. Pair evaluation uses explicit reviewer judgments and corpus record IDs.</p>
+        <label for="reference-equivalence">Evaluation settings as JSON</label>
+        <textarea id="reference-equivalence" rows="12" spellcheck="false">{
+  "normalization": {"unicode_form": "NFC", "case": "casefold", "whitespace": "collapse_all", "strip_edges": true},
+  "incomplete": "error",
+  "pairs": [],
+  "config": {"method": "token_jaccard", "threshold": 0.8, "unavailable": "error"},
+  "vectors": null
+}</textarea>
+        <button id="reference-normalization-run" type="button">Evaluate normalization</button>
+        <button id="reference-equivalence-run" type="button">Evaluate pairs</button>
+        <button id="reference-equivalence-download" type="button" disabled>Download evaluation</button>
+        <pre id="reference-equivalence-result"></pre>
         <p id="reference-message" role="status" aria-live="polite"></p>
       </section>
       <section id="experiment-tools" hidden aria-labelledby="experiment-title">

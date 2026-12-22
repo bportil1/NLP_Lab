@@ -156,7 +156,7 @@ Primary current-research milestone.
 - [x] **NLP-09B** — Reference annotations and ground-truth dataset management
 - [x] **NLP-09C** — Segmentation accuracy evaluation
 - [x] **NLP-09D** — Entity and action extraction evaluation
-- [ ] **NLP-09E** — Normalization and semantic equivalence evaluation
+- [x] **NLP-09E** — Normalization and semantic equivalence evaluation
 - [ ] **NLP-09F** — Procedure reconstruction and sequence evaluation
 - [ ] **NLP-09G** — Classification and clustering evaluation through ML_Lab
 - [ ] **NLP-09H** — Comparative preprocessing and representation experiments

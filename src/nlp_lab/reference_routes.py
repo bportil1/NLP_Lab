@@ -1,6 +1,9 @@
 """Local reference dataset operations. The browser retains the draft."""
 from dataclasses import fields
 from .contracts import ContractError
+from .equivalence_evaluation import (parse_normalization_config, parse_equivalence_config,
+    evaluate_normalization, build_equivalence_reference, evaluate_equivalence)
+from .embeddings import LocalWordEmbeddingProvider
 from .extraction_evaluation import (ExtractionEvaluationConfig, evaluate_entity_extraction,
                                     evaluate_action_extraction)
 from .named_entities import LocalRuleNERProvider, recognize_entities
@@ -10,7 +13,7 @@ from .reference_datasets import (parse_reference_spec, create_reference_dataset,
 from .segmentation_evaluation import (SegmentationEvaluationConfig, parse_candidate_config,
                                       run_segmentation_evaluation)
 
-ROUTES = frozenset('/api/references/' + op for op in ('create', 'validate', 'append', 'inspect', 'project', 'evaluate', 'evaluate-extraction'))
+ROUTES = frozenset('/api/references/' + op for op in ('create', 'validate', 'append', 'inspect', 'project', 'evaluate', 'evaluate-extraction', 'evaluate-normalization', 'evaluate-equivalence'))
 
 
 def handle_reference(server, path, data):
@@ -41,6 +44,14 @@ def handle_reference(server, path, data):
         result = reference_record_details(data['dataset'], corpus, data['record_id'])
     elif path == '/api/references/project' and keys == base | {'dataset', 'require_complete'}:
         result = reference_projection(data['dataset'], corpus, require_complete=data['require_complete'])
+    elif path == '/api/references/evaluate-normalization' and keys == base | {'dataset', 'config', 'incomplete'}:
+        result = evaluate_normalization(corpus, data['dataset'], parse_normalization_config(data['config']),
+                                        incomplete=data['incomplete'])
+    elif path == '/api/references/evaluate-equivalence' and keys == base | {'pairs', 'config', 'vectors'}:
+        config = parse_equivalence_config(data['config'])
+        provider = LocalWordEmbeddingProvider(data['vectors']) if data['vectors'] is not None else None
+        result = evaluate_equivalence(corpus, build_equivalence_reference(corpus, data['pairs']),
+                                      config, provider=provider)
     elif path == '/api/references/evaluate-extraction' and keys == base | {'dataset', 'candidate', 'options'}:
         candidate, options = data['candidate'], data['options']
         if (not isinstance(candidate, dict) or set(candidate) != {'kind', 'options'}
