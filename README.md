@@ -1556,3 +1556,18 @@ Select a valid cluster count for the retained records. Missing rows default
 to rejection and zero vectors default to retention. Dropped rows are listed
 in the result. Scaling defaults to none for text vectors; choose another mode
 explicitly when appropriate. Cluster IDs are local to the run.
+
+
+### NLP-06B — Document clustering
+
+```python
+from nlp_lab.document_clustering import cluster_documents, inspect_document_clusters
+
+result = cluster_documents(corpus, vectors, options, parameter_grid={"n_clusters": [2]})
+report = result["documents"]
+page = inspect_document_clusters(report, cluster=report["groups"][0]["cluster"], limit=25)
+```
+
+Reports retain original text, record IDs, noise flags and excluded rows.
+Cluster labels are run-local. The explicit dense budget and missing policies
+from NLP-06A apply.

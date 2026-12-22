@@ -420,3 +420,9 @@
 - Missing and zero vectors have explicit policies. ML_Lab's current metrics require dense arrays; callers supply a dense-cell budget before allocation. Search requires an explicit parameter grid.
 - Results retain source-linked assignments, noise flags, excluded rows, settings, owner metrics and checksums. Validation checks alignment without refitting.
 - Verified with the local ML_Lab K-Means implementation. No automatic installation, network access or dataset registration. NLP_Lab v0.0.57. Next NLP-06B document and description clustering.
+
+## NLP-06B — Document and description clustering
+
+- Added source-linked document cluster reports and paginated inspection, including noise and excluded records.
+- Uses the NLP-06A ML_Lab bridge. Cluster IDs are run-local and do not imply semantic labels.
+- Version 0.0.58. Next NLP-06C action and procedure clustering.

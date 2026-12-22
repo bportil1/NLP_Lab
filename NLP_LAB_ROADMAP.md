@@ -109,7 +109,7 @@ Primary current-research milestone.
 ## Phase 7 — Unsupervised analysis and procedural pattern discovery
 
 - [x] **NLP-06A** — Local ML_Lab clustering registry/search bridge with source-bound assignments and explicit dense budget
-- [ ] **NLP-06B** — Document and description clustering
+- [x] **NLP-06B** — Source-linked document clustering and paginated cluster inspection
 - [ ] **NLP-06C** — Action and procedure clustering
 - [ ] **NLP-06D** — Hierarchical text and procedure clustering
 - [ ] **NLP-06E** — Conventional statistical topic modeling
