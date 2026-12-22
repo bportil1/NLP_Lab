@@ -1,8 +1,9 @@
 """Loopback experiment planning and replay routes."""
 from .contracts import ContractError
 from .experiments import prepare_experiment, validate_experiment, run_experiment
+from .comparative_experiments import run_comparative_experiment
 
-ROUTES = frozenset(('/api/experiments/prepare', '/api/experiments/validate', '/api/experiments/run'))
+ROUTES = frozenset(('/api/experiments/prepare', '/api/experiments/validate', '/api/experiments/run', '/api/experiments/compare'))
 
 
 def handle_experiment(server, path, data):
@@ -11,7 +12,9 @@ def handle_experiment(server, path, data):
     if view is None or not isinstance(data, dict) or data.get('corpus_sha256') != view.corpus.corpus_sha256:
         raise ContractError('Corpus missing or revision changed')
     corpus = view.corpus
-    if path == '/api/experiments/prepare' and set(data) == {'corpus_sha256', 'experiment_id', 'description', 'config'}:
+    if path == '/api/experiments/compare' and set(data) == {'corpus_sha256', 'config', 'variants'}:
+        result = run_comparative_experiment(corpus, data['config'], data['variants'])
+    elif path == '/api/experiments/prepare' and set(data) == {'corpus_sha256', 'experiment_id', 'description', 'config'}:
         result = prepare_experiment(corpus, source, experiment_id=data['experiment_id'],
                                     description=data['description'], config=data['config'])
     elif (path in ('/api/experiments/validate', '/api/experiments/run')

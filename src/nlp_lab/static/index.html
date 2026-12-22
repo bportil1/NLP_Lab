@@ -202,6 +202,16 @@
         <button id="experiment-run" type="button">Run validated plan</button>
         <button id="experiment-download-plan" type="button" disabled>Download plan</button>
         <button id="experiment-download-result" type="button" disabled>Download run</button>
+        <h4>Compare text preprocessing and representations</h4>
+        <p>Uses the current text-only single-label Modeling configuration and its fixed train/test split.</p>
+        <label for="experiment-variants">Variants as JSON</label>
+        <textarea id="experiment-variants" rows="12" spellcheck="false">[
+  {"name":"count","normalization":{},"morphology":null,"representation":"count","vectorizer":{}},
+  {"name":"tfidf","normalization":{"unicode_form":"NFC","case":"casefold","strip_edges":true},"morphology":null,"representation":"tfidf","vectorizer":{}}
+]</textarea>
+        <button id="experiment-compare" type="button">Run comparison locally</button>
+        <button id="experiment-download-comparison" type="button" disabled>Download comparison</button>
+        <pre id="experiment-comparison-output"></pre>
         <p id="experiment-message" role="status" aria-live="polite"></p>
         <pre id="experiment-output"></pre>
       </section>

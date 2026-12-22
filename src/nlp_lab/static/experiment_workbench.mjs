@@ -1,12 +1,16 @@
 // Explicit local plan preparation, validation and replay.
 export function mountExperimentWorkbench({byId, request, corpusSha, modelingConfig}) {
   const el=name=>byId('experiment-'+name);
-  let generation=0, busy=false, result=null;
+  let generation=0, busy=false, result=null, comparison=null, comparisonSnapshot=null;
   const message=s=>{el('message').textContent=s;};
   const post=(route,data)=>request('api/experiments/'+route,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
   });
+  function clearComparison(){
+    comparison=null; comparisonSnapshot=null; el('download-comparison').disabled=true; el('comparison-output').textContent='';
+  }
   function reset(){
+    clearComparison();
     ++generation; busy=false; result=null; el('plan').value=''; el('output').textContent='';
     el('download-plan').disabled=true; el('download-result').disabled=true;
     message('Prepare a plan from the Modeling configuration or load a local plan.');
@@ -59,5 +63,25 @@ export function mountExperimentWorkbench({byId, request, corpusSha, modelingConf
   el('download-plan').addEventListener('click',()=>{try{download(JSON.parse(el('plan').value),'nlp-experiment-plan.json');}
     catch(error){message(error.message);}});
   el('download-result').addEventListener('click',()=>{if(result) download(result,'nlp-experiment-run.json');});
+  el('variants').addEventListener('input',clearComparison);
+  el('compare').addEventListener('click',()=>void execute(async current=>{
+    clearComparison();
+    const source=sha(), config=modelingConfig(), snapshot=el('variants').value;
+    const data=await post('compare',{corpus_sha256:source,config,variants:JSON.parse(snapshot)});
+    if(!current() || source!==corpusSha() || snapshot!==el('variants').value ||
+       JSON.stringify(config)!==JSON.stringify(modelingConfig())) return;
+    comparison=data; comparisonSnapshot=JSON.stringify(config); el('download-comparison').disabled=false;
+    el('comparison-output').textContent=JSON.stringify({baseline:data.baseline,
+      deltas_from_baseline:data.deltas_from_baseline,limitations:data.limitations},null,2);
+    message('Comparison completed locally.');
+  }));
+  el('download-comparison').addEventListener('click',()=>{
+    try{
+      if(comparison && comparisonSnapshot!==JSON.stringify(modelingConfig())){
+        clearComparison(); message('Modeling configuration changed. Run the comparison again.'); return;
+      }
+      if(comparison) download(comparison,'nlp-comparison.json');
+    }catch(error){clearComparison(); message(error.message);}
+  });
   reset(); return {reset};
 }

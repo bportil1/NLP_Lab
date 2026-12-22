@@ -661,3 +661,12 @@
 - Added multilabel micro and subset metrics with explicit missing and noise policies.
 - Added local Experiments evaluation and JSON downloads.
 - Version 0.0.88. Next NLP-09H comparative preprocessing and representation experiments.
+
+## NLP-09H — Comparative preprocessing and representation experiments
+
+- Added controlled text-only classification comparisons using fixed splits, estimator settings and parameter grids.
+- Added explicit normalization, morphology, count and TF-IDF variants.
+- Fitted each vocabulary and IDF on training records only.
+- Added baseline metric differences, source links, runtime metadata and local JSON export.
+- Documented the internal cross-validation preprocessing limitation and avoided automatic holdout winner selection.
+- Version 0.0.89. Next NLP-09I conventional NLP versus neural and LLM-based method comparisons.

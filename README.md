@@ -2200,3 +2200,30 @@ Missing references and predictions raise by default and can be excluded
 explicitly. Reports evaluate existing predictions without training models.
 Use the Experiments panel to load a local prediction result and download the
 evaluation JSON.
+
+### NLP-09H — Comparative preprocessing and representation experiments
+
+```python
+from nlp_lab.comparative_experiments import run_comparative_experiment
+
+variants = [
+    {"name": "count", "normalization": {}, "morphology": None,
+     "representation": "count", "vectorizer": {}},
+    {"name": "tfidf", "normalization": {"case": "casefold", "unicode_form": "NFC"},
+     "morphology": None, "representation": "tfidf", "vectorizer": {}},
+]
+report = run_comparative_experiment(corpus, modeling_config, variants)
+```
+
+Use a text-only single-label classification Modeling configuration. All
+variants share the same explicit train/test IDs, estimator, seed and search
+grid. The first variant is the baseline. Normalization and optional morphology
+are applied per record. Morphology joins derived word tokens, so punctuation
+is removed. Count and TF-IDF vocabularies and IDF are fitted on training
+records only.
+
+ML_Lab internal cross-validation uses vectors fitted on the full training
+split. Its scores do not estimate a fully nested preprocessing pipeline.
+Holdout differences are descriptive and are not used to select a winner.
+The Experiments panel runs comparisons locally and downloads the report,
+including configurations, fitted vectorizers, source links and metric differences.
