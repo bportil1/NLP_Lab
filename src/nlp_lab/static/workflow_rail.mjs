@@ -1,7 +1,8 @@
 // NLP-owned state and navigation; PAH_Shared owns the rail renderer.
-export function mountNLPWorkflowRail({root, mountRail, initial, request, onSelect, onError}) {
+export function mountNLPWorkflowRail({root, mountRail, initial, initialId, request, onSelect, onError}) {
   if (initial?.schema !== 'nlp-lab.workflow-rail@1') throw new Error('Unsupported NLP workflow projection');
-  let projection = initial, selected = initial.steps[0]?.id ?? null;
+  let projection = initial, selected = initial.steps.some(s => s.id === initialId)
+    ? initialId : initial.steps[0]?.id ?? null;
   let generation = 0, disposed = false;
   const controller = mountRail(root, {
     heading:'NLP_LAB', title:'Workbenches', navigationLabel:'NLP workbenches',

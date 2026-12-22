@@ -2359,3 +2359,27 @@ Package metadata must be refreshed after applying this patch for host
 entry-point discovery. Use the existing local environment and local build
 tools, for example `python -m pip install --no-index --no-deps --no-build-isolation -e .`.
 Actual PAH installation and hosted acceptance remain to be verified.
+
+### NLP-11C — Computation Lab configuration
+
+NLP_Lab accepts an explicit, versioned navigation configuration. The default
+includes all workbenches in their native order. Example local JSON
+
+```json
+{
+  "schema": "nlp-lab.computation-config@1",
+  "workbench_order": ["corpus", "modeling", "experiments"],
+  "initial_workbench": "modeling"
+}
+```
+
+Start standalone with `python -m nlp_lab --computation-config config.json`.
+An adapter context may supply `computation_lab: {"nlp_lab": <configuration>}`.
+Other modules' sections are ignored by NLP_Lab. The process launch specification
+passes the validated configuration through `NLP_LAB_COMPUTATION_CONFIG`.
+Inspect the active configuration at `/api/computation/config`.
+
+Workbench visibility affects navigation. Scientific APIs and permission policy
+remain independent. No data is opened and no analysis is launched by configuration.
+The host must explicitly pass the composition to each module; hosted acceptance
+has not yet been verified.

@@ -32,3 +32,11 @@ test('invalid refresh preserves last valid projection and reports error', async 
   assert.ok(error);
   rail.destroy();
 });
+
+test('configured initial workbench is selected', () => {
+  let last;
+  const rail=mountNLPWorkflowRail({root:{}, initial:projection(), initialId:'modeling',
+    mountRail:()=>({render(v){last=v;}, destroy(){}}), request:async()=>projection()});
+  assert.equal(last.selectedId, 'modeling');
+  rail.destroy();
+});

@@ -36,6 +36,7 @@ def _open_cli_ml(args):
 
 def main():
     parser = argparse.ArgumentParser(description='Start the local NLP_Lab native shell')
+    parser.add_argument('--computation-config', help='Explicit local NLP Computation Lab JSON configuration')
     parser.add_argument('--port', type=int, default=0, help='Loopback port (0 chooses an available port)')
     parser.add_argument('--module-manifest', action='store_true', help='Print native PAH capability manifest and exit')
     parser.add_argument('--check', action='store_true', help='Report local dependencies and policy; do not start a server')
@@ -54,6 +55,15 @@ def main():
     parser.add_argument('--ml-format', choices=('csv', 'tsv'), help='Shared transfer format (default tsv)')
     parser.add_argument('--ml-publish-project', help='Explicitly publish through the ML_Lab owner in this project')
     args = parser.parse_args()
+    from .computation_config import parse_config_json, ComputationConfig
+    try:
+        if args.computation_config:
+            from pathlib import Path
+            config = parse_config_json(Path(args.computation_config).read_text(encoding='utf-8'))
+        else:
+            config = ComputationConfig()
+    except (OSError, ValueError, UnicodeError) as exc:
+        parser.error(str(exc))
     if args.module_manifest:
         from .pah_integration import module_manifest
         print(json.dumps(module_manifest(), indent=2))
@@ -102,7 +112,7 @@ def main():
         parser.error(str(exc))
     except ContractError as exc:
         parser.error(str(exc))
-    with create_server(args.port, matrix_workspace=workspace, corpus=native.corpus if native else None, ml_transfer=transfer) as server:
+    with create_server(args.port, matrix_workspace=workspace, corpus=native.corpus if native else None, ml_transfer=transfer, computation_config=config) as server:
         print(f'NLP_Lab: http://127.0.0.1:{server.server_port}/', flush=True)
         try:
             server.serve_forever()

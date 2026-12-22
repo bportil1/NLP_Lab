@@ -33,17 +33,8 @@ from .phrase_structures import LocalRulePhraseExtractor, PHRASE_CAPABILITY
 from .named_entities import LocalRuleNERProvider, NER_CAPABILITY
 from .context_expressions import LocalContextExpressionProvider, CONTEXT_CAPABILITY
 
-# Domain configuration, not a reusable navigation implementation.
-WORKBENCHES = (
-    ('corpus', 'Data & Corpus', 'Import and inspect text, selected matrix columns and document collections.', 'NLP-01'),
-    ('preprocessing', 'Preprocessing', 'Clean text, tokenize, segment irregular descriptions and review boundaries.', 'NLP-02'),
-    ('representation', 'Representation', 'Text statistics, vocabulary, sparse vectors and embeddings.', 'NLP-03'),
-    ('linguistic', 'Linguistic Analysis', 'Linguistic structure, entities and source-linked annotations.', 'NLP-04'),
-    ('procedural', 'Procedural Analysis', 'Extract, normalize and review actions; analyze documented sequences.', 'NLP-07'),
-    ('semantic', 'Semantic Analysis', 'Compare descriptions, actions and procedures; retrieve related text.', 'NLP-08'),
-    ('modeling', 'Modeling', 'Topics, clustering, classification and associated dataset variables.', 'NLP-05 / NLP-06'),
-    ('experiments', 'Experiments', 'Evaluate methods, reference annotations and reproducible pipelines.', 'NLP-09'),
-)
+from .workbench_catalog import WORKBENCHES
+from .computation_config import ComputationConfig, parse_computation_config
 SHARED_ASSETS = ('lab_workflow_rail.mjs', 'lab_workflow_rail.css', 'interactive_graph_view.mjs', 'interactive_graph_view.css', 'table_component.mjs',
                  'table_view.mjs', 'table_exports.mjs', 'table.css', 'matrix_inspector.mjs', 'matrix.css')
 OWN_ASSETS = ('index.html', 'app.mjs', 'app.css', 'linguistic_review.mjs', 'procedural_workbench.mjs', 'modeling_workbench.mjs', 'experiment_workbench.mjs', 'reference_workbench.mjs', 'workflow_rail.mjs')
@@ -72,16 +63,19 @@ def shared_readiness() -> dict:
                 'message': f'PAH_Shared unavailable: {exc}. Install the compatible local checkout explicitly.'}
 
 
-def shell_state(matrix_workspace=None, corpus_view=None) -> dict:
+def shell_state(matrix_workspace=None, corpus_view=None, computation_config=None) -> dict:
+    config = parse_computation_config(computation_config)
+    workbenches = config.workbenches()
     return {'application': 'NLP_Lab', 'version': __version__, 'shared': shared_readiness(),
+            'computation': config.to_dict(), 'computation_sha256': config.sha256,
             'active_dataset': None, 'matrix_open': matrix_workspace is not None,
             'analysis_ready': False, 'policy': policy_status(),
-            'workflow': workflow_projection(WORKBENCHES,
+            'workflow': workflow_projection(workbenches,
                 corpus_sha256=corpus_view.corpus.corpus_sha256 if corpus_view else None,
                 matrix_open=matrix_workspace is not None),
             'workbenches': [{'id': key, 'label': label, 'description': description,
                              'sprint': sprint, 'status': 'Available' if key in ('corpus', 'linguistic', 'procedural', 'modeling', 'experiments') else 'Planned'}
-                            for key, label, description, sprint in WORKBENCHES]}
+                            for key, label, description, sprint in workbenches]}
 
 
 _LOCAL_LINGUISTIC_PROVIDERS = {
@@ -148,10 +142,14 @@ class ShellHandler(BaseHTTPRequestHandler):
             from .pah_integration import module_manifest
             self._json(200, module_manifest())
             return
+        if path == '/api/computation/config':
+            config = self.server.computation_config
+            self._json(200, {'config':config.to_dict(), 'sha256':config.sha256})
+            return
         if path == '/api/workflow/rail':
             with self.server.corpus_lock:
                 view = self.server.corpus_view
-                projection = workflow_projection(WORKBENCHES,
+                projection = workflow_projection(self.server.computation_config.workbenches(),
                     corpus_sha256=view.corpus.corpus_sha256 if view else None,
                     matrix_open=self.server.matrix_workspace is not None)
             self._json(200, projection)
@@ -159,7 +157,7 @@ class ShellHandler(BaseHTTPRequestHandler):
         if path == '/api/shell':
             with self.server.corpus_lock:
                 view = self.server.corpus_view
-            self._json(200, shell_state(self.server.matrix_workspace, view))
+            self._json(200, shell_state(self.server.matrix_workspace, view, self.server.computation_config))
             return
         if path in ('/api/corpus/profile', '/api/corpus/records', '/api/corpus/export'):
             with self.server.corpus_lock:
@@ -332,13 +330,15 @@ class ShellHandler(BaseHTTPRequestHandler):
     do_HEAD = _get
 
 
-def create_server(port: int = 0, *, matrix_workspace: MatrixTextWorkspace | None = None, corpus: TextCorpus | None = None, ml_transfer=None) -> ThreadingHTTPServer:
+def create_server(port: int = 0, *, matrix_workspace: MatrixTextWorkspace | None = None, corpus: TextCorpus | None = None, ml_transfer=None, computation_config=None) -> ThreadingHTTPServer:
     """Explicitly create a local server. Importing the package starts nothing."""
     if matrix_workspace is not None and not isinstance(matrix_workspace, MatrixTextWorkspace):
         raise TypeError('An explicitly opened MatrixTextWorkspace is required')
+    config = parse_computation_config(computation_config)
     server = ThreadingHTTPServer(('127.0.0.1', port), ShellHandler)
     if corpus is not None and not isinstance(corpus, TextCorpus):
         raise TypeError('An explicit canonical TextCorpus is required')
+    server.computation_config = config
     server.ml_transfer = ml_transfer
     server.procedural_session = None
     server.matrix_workspace = matrix_workspace

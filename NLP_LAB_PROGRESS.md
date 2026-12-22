@@ -712,3 +712,13 @@
 - Preserved the existing `--manifest` matrix argument. No automatic data opening, project scanning or output creation.
 - Validated manifest declarations, CLI, context binding and independent local server lifecycle. PAH host registration and installed entry-point discovery remain unverified.
 - Version 0.0.94. Next NLP-11B PAH_Shared Lab Workflow Rail compatibility.
+
+## NLP-11C — Computation Lab configuration integration
+
+- Added a versioned NLP composition configuration for workbench order, visibility and initial selection.
+- Passed explicit configuration through native adapters, supervised processes and the standalone CLI.
+- Added a local read-only configuration endpoint and stable configuration checksum.
+- Validated configuration before server binding; separate adapter contexts retain their own configuration.
+- Configuration controls navigation only. It grants no provider permissions and opens no data.
+- Host-side Computation Lab wiring remains unverified. Version 0.0.96.
+- Next NLP-11D — Bidirectional ML_Lab artifact interoperability.

@@ -169,7 +169,7 @@ Primary current-research milestone.
 
 - [x] **NLP-11A** — Native application registration and capability descriptors (package entry points and local adapter validated; host installation pending)
 - [x] **NLP-11B** — PAH_Shared Lab Workflow Rail compatibility (native state projection and refresh; hosted visual acceptance pending)
-- [ ] **NLP-11C** — Computation Lab configuration integration
+- [x] **NLP-11C** — Computation Lab configuration integration (NLP navigation configuration and adapter propagation; actual host composition acceptance pending)
 - [ ] **NLP-11D** — Bidirectional ML_Lab artifact interoperability
 - [ ] **NLP-11E** — Shared project, dataset and scientific context integration
 - [ ] **NLP-11F** — Standalone and hosted application parity

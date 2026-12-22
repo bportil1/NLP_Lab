@@ -204,9 +204,9 @@ async function start() {
   await refreshCorpus();
   const workbenches = state.workbenches;
   const {mountNLPWorkflowRail} = await import('./workflow_rail.mjs');
-  let selected = workbenches[0].id;
+  let selected = state.computation.initial_workbench;
   workflowRail = mountNLPWorkflowRail({root:byId('workbench-rail'), mountRail:mountLabWorkflowRail,
-    initial:state.workflow, request:jsonRequest,
+    initial:state.workflow, initialId:selected, request:jsonRequest,
     onSelect(id) { if (id && workbenches.some(w => w.id === id)) { selected = id; render(); } },
     onError(error) { byId('workbench-status').textContent = `Workflow status refresh failed: ${error.message}`; }
   });

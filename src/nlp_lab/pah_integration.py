@@ -4,7 +4,9 @@ The host owns supervision and workspace selection. NLP_Lab owns its UI and
 scientific APIs. No host package, network access or directory scanning is needed.
 """
 from collections.abc import Mapping
+import json
 import sys
+from .computation_config import config_from_composition
 from threading import RLock, Thread
 
 from . import __version__
@@ -50,7 +52,8 @@ def module_manifest():
                     'capability_contract':'nlp-lab.capabilities@1',
                     'capability_descriptors':capability_descriptors(),
                     'optional_integrations':['pah_shared', 'ml_lab'],
-                    'process_launch':True, 'embedded_ui':False},
+                    'process_launch':True, 'embedded_ui':False,
+                    'computation_config_contract':'nlp-lab.computation-config@1'},
     }
 
 
@@ -74,7 +77,8 @@ def _binding(context):
         raise ContractError('NLP Lab port must be an integer from 0 through 65535')
     # Project identity scopes the adapter. No implicit filesystem access.
     project = _value(context, 'project_root')
-    return port, str(project) if project is not None else None
+    return (port, str(project) if project is not None else None,
+            config_from_composition(_value(context, 'computation_lab')))
 
 
 class NLPLabRuntimeAdapter:
@@ -100,13 +104,15 @@ class NLPLabRuntimeAdapter:
                     'presentation':'module_ui',
                     'message':('Adapter is bound to another context; shut it down before reuse.'
                                if other else None if shared['ready'] else shared['message']),
-                    'metadata':{'project_root':binding[1], 'shared':shared}}
+                    'metadata':{'project_root':binding[1], 'shared':shared,
+                                'computation_sha256':binding[2].sha256}}
 
     def process_launch_spec(self, *, context=None):
         """The supervisor supplies PAH_MODULE_* variables to the child."""
-        _, project = _binding(context)
+        _, project, config = _binding(context)
         return {'command':[sys.executable, '-m', 'nlp_lab.process_ui'],
-                'env':{'NLP_LAB_PROJECT_ROOT':project} if project else {},
+                'env':{**({'NLP_LAB_PROJECT_ROOT':project} if project else {}),
+                       'NLP_LAB_COMPUTATION_CONFIG':json.dumps(config.to_dict(), sort_keys=True)},
                 'requested_port':0, 'ui_path':'/'}
 
     def launch(self, *, context=None, detached=False):
@@ -119,7 +125,7 @@ class NLPLabRuntimeAdapter:
                 readiness = shared_readiness()
                 if not readiness['ready']:
                     raise RuntimeError(readiness['message'])
-                server = create_server(binding[0])
+                server = create_server(binding[0], computation_config=binding[2])
                 server.nlp_project_root = binding[1]
                 thread = Thread(target=server.serve_forever, name='nlp-lab-ui', daemon=True)
                 try:
