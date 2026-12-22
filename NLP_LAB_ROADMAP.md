@@ -113,7 +113,7 @@ Primary current-research milestone.
 - [x] **NLP-06C** — Source-linked action and procedure clustering
 - [x] **NLP-06D** — Source-linked hierarchical clustering trees and cuts
 - [x] **NLP-06E** — Local LDA and NMF topic discovery
-- [ ] **NLP-06F** — Embedding-based topic discovery
+- [x] **NLP-06F** — Local embedding-based topic discovery
 - [ ] **NLP-06G** — Topic interpretation and vocabulary inspection
 - [ ] **NLP-06H** — Frequent action combinations and co-occurrence analysis
 - [ ] **NLP-06I** — Frequent sequential pattern discovery

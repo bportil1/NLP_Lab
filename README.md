@@ -1625,3 +1625,21 @@ Choose `lda` or `nmf`. Local scikit-learn and SciPy are required for fitting.
 Weights are method-specific. Topic IDs are local to the fitted run.
 This patch exports fitted components and document weights; it does not
 provide inference on new documents.
+
+
+### NLP-06F — Embedding topic discovery
+
+```python
+from nlp_lab.embedding_topics import discover_embedding_topics
+from nlp_lab.ml_clustering import ClusteringOptions
+
+result = discover_embedding_topics(
+    corpus, document_embeddings,
+    ClusteringOptions("kmeans", max_dense_cells=1_000_000, missing="drop"),
+    parameter_grid={"n_clusters": [2]}, representatives=5
+)
+```
+
+Topics are candidate clusters. Representatives are ranked by cosine similarity
+to the unscaled cluster mean. Zero-norm comparisons have null scores.
+Local document embeddings and ML_Lab are required.

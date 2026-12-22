@@ -446,3 +446,10 @@
 - Retains topic components, document weights, vocabulary and excluded records.
 - Missing input requires an explicit policy. Empty documents remain unassigned.
 - Version 0.0.61. Next NLP-06F embedding-based topic discovery.
+
+## NLP-06F — Embedding-based topic discovery
+
+- Added local document embedding clustering with mean vectors and cosine-ranked representative records.
+- Reuses the ML_Lab clustering bridge and its explicit resource and missing-data policies.
+- Candidate clusters retain run-local IDs and noise flags. No automatic semantic labels or model downloads.
+- Version 0.0.62. Next NLP-06G topic interpretation and vocabulary inspection.
