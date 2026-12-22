@@ -1526,3 +1526,33 @@ validate_workbench(bundle, corpus)
 Counts describe selected annotations. Mention order does not establish execution
 order. Review and source checks establish consistency with the supplied corpus;
 they do not authenticate reviewer identity or establish that an action occurred.
+
+
+### NLP-06A — Local ML_Lab clustering
+
+The optional bridge uses an explicitly installed local ML_Lab and its
+clustering dependencies. Inspect the available registry before choosing an
+estimator. No ML_Lab import occurs when importing the bridge.
+
+```python
+from nlp_lab.ml_clustering import (
+    ClusteringOptions, clustering_capabilities, prepare_clustering_input,
+    run_ml_clustering, validate_ml_clustering,
+)
+
+capabilities = clustering_capabilities()
+options = ClusteringOptions("kmeans", max_dense_cells=1_000_000,
+                            missing="drop", zero="drop", repeats=3)
+preview = prepare_clustering_input(corpus, vectors, options)
+result = run_ml_clustering(corpus, vectors, options,
+                           parameter_grid={"n_clusters": [2, 3]})
+validate_ml_clustering(result, corpus, vectors, options)
+```
+
+Choose a cell budget appropriate to local memory. The current ML_Lab
+clustering evaluation requires dense input. The bridge checks the budget
+before allocating the array; the budget excludes estimator working memory.
+Select a valid cluster count for the retained records. Missing rows default
+to rejection and zero vectors default to retention. Dropped rows are listed
+in the result. Scaling defaults to none for text vectors; choose another mode
+explicitly when appropriate. Cluster IDs are local to the run.

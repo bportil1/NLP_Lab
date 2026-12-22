@@ -412,3 +412,11 @@
 - Workbench validation replays the rules and review history. Local routes reject stale corpus/draft revisions and cross-origin requests. ML_Lab exchange export requires an explicitly opened ML_Lab source and selected text column.
 - Native shell and Python APIs are implemented in v0.0.56. Review status is editable in the shell; span corrections, merge/split and reusable correction rules remain available through the existing Python APIs. No automatic relation inference or ML_Lab registration occurs. Browser acceptance remains pending.
 - Next roadmap phase is modeling (NLP-05/06) or semantic analysis (NLP-08), according to current priority.
+
+## December 22, 2026 — NLP-06A
+
+- Added an optional local ML_Lab clustering bridge using the actual estimator registry and search API. No clustering algorithms are duplicated in NLP_Lab.
+- Supports validated count, TF-IDF, numerical and document embedding artifacts. Joins by record ID and checks source text and selection revisions.
+- Missing and zero vectors have explicit policies. ML_Lab's current metrics require dense arrays; callers supply a dense-cell budget before allocation. Search requires an explicit parameter grid.
+- Results retain source-linked assignments, noise flags, excluded rows, settings, owner metrics and checksums. Validation checks alignment without refitting.
+- Verified with the local ML_Lab K-Means implementation. No automatic installation, network access or dataset registration. NLP_Lab v0.0.57. Next NLP-06B document and description clustering.
