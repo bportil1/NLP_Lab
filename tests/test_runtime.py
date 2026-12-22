@@ -72,7 +72,7 @@ class RuntimeTests(unittest.TestCase):
         result = subprocess.run([sys.executable, '-m', 'nlp_lab', '--check'],
                                 capture_output=True, text=True, timeout=15)
         state = json.loads(result.stdout)
-        self.assertEqual(state['nlp_lab']['loaded_version'], '0.0.80')
+        self.assertEqual(state['nlp_lab']['loaded_version'], '0.0.81')
         expected = (state['pah_shared']['ui']['ready'] and state['policy']['available']
                     and not state['pah_shared']['version_mismatch'] and not state['nlp_lab']['version_mismatch'])
         self.assertEqual(result.returncode, 0 if expected else 1)

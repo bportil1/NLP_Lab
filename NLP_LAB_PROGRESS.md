@@ -591,3 +591,12 @@
 - Classification uses class probabilities when available or supported decision scores. Regression uses prediction changes.
 - Feature masking does not renormalize TF-IDF or establish causal effects. Optional caller budgets reject oversized explanations.
 - Version 0.0.80. Next NLP-05K classification and predictive-modeling workbench.
+
+## NLP-05K — Classification and predictive-modeling workbench
+
+- Added native Modeling controls for paginated source records, explicit splits and class labels.
+- Added local text classification, combined classification and numeric/duration regression runs.
+- Combined runs require a matching ML_Lab transfer. Optional attribution supports single-label classification and regression.
+- Results include a summary and a downloadable local JSON bundle. Corpus revision changes invalidate requests.
+- Version 0.0.81. This concludes NLP-05. Next NLP-09A reproducible experiment configuration.
+- Local catalog, request validation and training tests passed. Browser acceptance remains unverified because the Chromium executable was missing in the test environment.

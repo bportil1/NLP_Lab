@@ -89,6 +89,25 @@
         <button id="linguistic-review-export" type="button" disabled>Validate and export review JSON</button>
         <p id="linguistic-review-message" role="status" aria-live="polite"></p>
       </section>
+      <section id="modeling-tools" hidden aria-labelledby="modeling-title">
+        <h3 id="modeling-title">Classification and predictive modeling</h3>
+        <p>Load records, assign train/test splits and class labels, then edit the configuration.
+          Regression and combined predictors require an opened ML_Lab transfer.</p>
+        <button id="model-load" type="button">Load current corpus</button>
+        <p id="model-columns"></p>
+        <button id="model-prev" type="button">Previous page</button>
+        <button id="model-next" type="button">Next page</button>
+        <div id="model-records" class="table-scroll"></div>
+        <label for="model-config">Model configuration (JSON)</label>
+        <textarea id="model-config" rows="22" spellcheck="false"></textarea>
+        <p>For combined modeling set predictors to numeric, categorical, excluded_targets and missing
+          fields, and select text_column_id. For regression set task to regression and target to
+          column_id, start_column_id, end_column_id and unit. See README for examples.</p>
+        <button id="model-run" type="button">Run local model</button>
+        <p id="model-message" role="status" aria-live="polite"></p>
+        <pre id="model-result"></pre>
+        <button id="model-export" type="button" disabled>Download result JSON</button>
+      </section>
       <section id="procedural-tools" hidden aria-labelledby="procedural-title">
         <h3 id="procedural-title">Procedural analysis workbench</h3>
         <p>Run local candidate extraction on the selected corpus. Define verbs and canonical terms explicitly. Commas and other boundaries are interpreted conservatively.</p>

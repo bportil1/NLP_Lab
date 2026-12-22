@@ -1982,3 +1982,29 @@ Structured predictors remain fixed. TF-IDF is not renormalized after masking.
 Scores are model-dependent and do not establish causality. Multilabel models
 are outside this interface. Classifiers must expose compatible probability or
 decision scores.
+
+### NLP-05K — Modeling workbench
+
+Open **Modeling** in the native shell, load the current corpus, and assign
+training and test records. For single-label classification, edit the label
+definitions and reviewer in the JSON configuration, then select labels in the
+record table. Reload the page of records after editing label definitions.
+Multilabel decisions can be entered directly as arrays in the JSON.
+
+For combined modeling, set `text_column_id` to the selected source column and
+`predictors` to an object such as
+
+```json
+{"numeric":["duration_estimate"],"categorical":["equipment"],"excluded_targets":["outcome"],"missing":"indicator"}
+```
+
+For regression set `task` to `regression` and `target` to
+`{"column_id":"outcome","start_column_id":null,"end_column_id":null,"unit":"seconds"}`.
+For duration use a null column_id and explicit start/end columns.
+Choose an ML_Lab regression estimator and parameter grid. Enable `interpret`
+for combined single-label classification or regression to include text masking
+attributions. Text-only classification uses null predictors and text_column_id.
+Use explicit target exclusions and avoid post-outcome predictors.
+
+Runs execute locally on demand. Download the JSON result before leaving the
+session. The workbench does not register or save datasets.

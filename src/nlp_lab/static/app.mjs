@@ -80,6 +80,8 @@ async function start() {
     return data;
   }
   const {mountProceduralWorkbench} = await import('./procedural_workbench.mjs');
+  const {mountModelingWorkbench} = await import('./modeling_workbench.mjs');
+  const modelingUI = mountModelingWorkbench({byId, request:jsonRequest, corpusSha:()=>activeCorpusSha});
   const proceduralUI = mountProceduralWorkbench({byId, request:jsonRequest, corpusSha:()=>activeCorpusSha});
   async function refreshCorpus() {
     try {
@@ -87,7 +89,7 @@ async function start() {
       sourceSha = sourceSha || profile.corpus_sha256;
       if (activeCorpusSha !== profile.corpus_sha256) {
         activeCorpusSha = profile.corpus_sha256;
-        proceduralUI.reset();
+        proceduralUI.reset(); modelingUI.reset();
         ++linguisticGeneration; reviewController?.destroy(); reviewController = null; graphWorkbench?.destroy(); graphWorkbench = null;
         byId('linguistic-graph').replaceChildren();
         byId('linguistic-detail').textContent = 'Select a graph node to inspect its original source span.';
@@ -208,6 +210,7 @@ async function start() {
     byId('corpus-tools').hidden = selected !== 'corpus';
     byId('linguistic-tools').hidden = selected !== 'linguistic';
     byId('procedural-tools').hidden = selected !== 'procedural';
+    byId('modeling-tools').hidden = selected !== 'modeling';
     byId('dataset-context').textContent = state.matrix_open
       ? 'Explicit matrix export opened for text-column selection; no dataset registered.'
       : 'No dataset loaded';
@@ -215,6 +218,7 @@ async function start() {
     byId('workbench-description').textContent = item.description;
     byId('workbench-status').textContent = selected === 'corpus' && matrixReady
       ? 'Matrix text-column selection available; inspect the corpus after applying a layout.'
+      : selected === 'modeling' ? 'Configure explicit targets, predictors and train/test splits.'
       : selected === 'procedural' ? 'Configure local rules and run the selected corpus explicitly.'
       : selected === 'linguistic' ? 'Choose a record from the current corpus page and explicitly run a local candidate analysis.'
       : `Planned (${item.sprint}). No analytical engine is available for this workbench yet.`;
