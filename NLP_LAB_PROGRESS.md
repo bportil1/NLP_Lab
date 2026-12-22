@@ -764,3 +764,12 @@
 - Tokens provide browser request scoping. They do not isolate hostile local processes or OS resources.
 - Version 0.0.100. Live PAH workspace acceptance remains pending.
 - Next NLP-11H — Large-corpus processing, chunking and resource optimization.
+
+## NLP-11H — Large-corpus processing and chunking
+
+- Added ordered chunk processing with plan pins for corpus revision, operation ID, configuration and chunk size.
+- Added validated resumable cursors, cancellation between chunks and per-chunk elapsed time.
+- A failed chunk is not yielded. Callers must persist outputs before advancing their checkpoint.
+- Source corpora remain materialized in memory. No streaming ingestion, parallel workers or GPU scheduling are included.
+- Integrated nonbrowser regression: 624 tests run, 2 skipped; two browser tests excluded because Chromium is unavailable. Clean baseline patch application verified.
+- Version 0.0.101. Next NLP-11I — Offline execution and optional dependency isolation acceptance.

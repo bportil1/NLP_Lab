@@ -2488,3 +2488,15 @@ Origin for POST requests. Tokens rotate on server restart. The
 These checks scope browser requests and in-memory state. They do not provide
 OS-level isolation or protect against a trusted local client that can access
 the server. Separate servers sharing a workspace do not share live drafts.
+
+### NLP-11H — Ordered chunk processing
+
+Use `ChunkPlan.create(corpus, chunk_size, operation_id, config)` and
+`process_chunks(plan, transform, checkpoint=..., cancelled=...)` from
+`nlp_lab.chunk_processing`. Each yielded chunk carries ordered record IDs,
+results, elapsed time and a checkpoint. Persist the result before saving its
+checkpoint. Resuming an interrupted chunk repeats that chunk. The caller must
+keep the operation ID and configuration consistent with the transform.
+
+Chunking bounds temporary result batches. The input corpus is still in memory.
+Execution is sequential and cancellation is checked between chunks.
