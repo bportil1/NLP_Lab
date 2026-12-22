@@ -1643,3 +1643,19 @@ result = discover_embedding_topics(
 Topics are candidate clusters. Representatives are ranked by cosine similarity
 to the unscaled cluster mean. Zero-norm comparisons have null scores.
 Local document embeddings and ML_Lab are required.
+
+
+### NLP-06G — Topic vocabulary inspection
+
+```python
+from nlp_lab.topic_inspection import inspect_statistical_vocabulary, inspect_embedding_vocabulary
+
+statistical_terms = inspect_statistical_vocabulary(statistical_result, top_terms=10)
+embedding_terms = inspect_embedding_vocabulary(
+    embedding_result, corpus, counts, vocabulary, top_terms=10
+)
+```
+
+Statistical weights come from the fitted topic model. Embedding cluster terms
+are ranked by observed count, with document frequencies reported separately.
+These terms support human interpretation; no topic names are inferred.

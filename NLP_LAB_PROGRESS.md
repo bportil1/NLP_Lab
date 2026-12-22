@@ -453,3 +453,9 @@
 - Reuses the ML_Lab clustering bridge and its explicit resource and missing-data policies.
 - Candidate clusters retain run-local IDs and noise flags. No automatic semantic labels or model downloads.
 - Version 0.0.62. Next NLP-06G topic interpretation and vocabulary inspection.
+
+## NLP-06G — Topic interpretation and vocabulary inspection
+
+- Added ranked statistical topic vocabulary and source-aligned lexical frequency reports for embedding clusters.
+- Embedding reports retain document frequency, token counts and noise flags. Vocabulary inspection uses the fitted count model.
+- Version 0.0.63. Next NLP-06H frequent action combinations and co-occurrence analysis.
