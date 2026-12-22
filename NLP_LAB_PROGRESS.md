@@ -645,3 +645,11 @@
 - Added threshold-based confusion counts, accuracy, precision, recall and F1, with explicit unscorable-pair handling.
 - Added local Experiments controls and JSON report downloads.
 - Version 0.0.86. Next NLP-09F procedure reconstruction and sequence evaluation.
+
+## NLP-09F — Procedure reconstruction and sequence evaluation
+
+- Added source-bound comparison of action spans, direct precedence, implied precedence and structural relations.
+- Added reversed-order counts, graph accuracy and per-record discrepancy witnesses.
+- Added explicit unavailable, ambiguous and cycle policies.
+- Added local evaluation controls and procedural artifact export.
+- Version 0.0.87. Next NLP-09G classification and clustering evaluation through ML_Lab.

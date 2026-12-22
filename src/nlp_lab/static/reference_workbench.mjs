@@ -1,7 +1,7 @@
 // Source-bound reference review. Drafts remain in browser memory.
 export function mountReferenceWorkbench({byId, request, corpusSha}) {
   const el=name=>byId('reference-'+name);
-  let dataset=null, detail=null, projection=null, evaluation=null, extraction=null, equivalence=null, offset=0, generation=0, busy=false;
+  let dataset=null, detail=null, projection=null, evaluation=null, extraction=null, equivalence=null, procedure=null, offset=0, generation=0, busy=false;
   const message=s=>{el('message').textContent=s;};
   const post=(route,data)=>request('api/references/'+route,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
@@ -12,8 +12,12 @@ export function mountReferenceWorkbench({byId, request, corpusSha}) {
   function clearEquivalence(){
     equivalence=null; el('equivalence-download').disabled=true; el('equivalence-result').textContent='';
   }
+  function clearProcedure(){
+    procedure=null; el('procedure-download').disabled=true; el('procedure-result').textContent='';
+  }
   function reset(){
-    clearEquivalence(); clearExtraction();
+    clearProcedure(); clearEquivalence(); clearExtraction();
+    el('procedure-gold').value=''; el('procedure-candidate').value='';
     ++generation; dataset=null; detail=null; projection=null; offset=0; busy=false;
     el('records').replaceChildren(); el('source').value=''; el('history').textContent='';
     el('download').disabled=true; el('project-download').disabled=true;
@@ -142,5 +146,23 @@ export function mountReferenceWorkbench({byId, request, corpusSha}) {
   }
   el('equivalence').addEventListener('input',clearEquivalence);
   el('equivalence-download').addEventListener('click',()=>{if(equivalence) save(equivalence,'nlp-equivalence-evaluation.json');});
+  for(const name of ['procedure-gold','procedure-candidate','procedure-config']){
+    el(name).addEventListener('input',clearProcedure);
+    el(name).addEventListener('change',clearProcedure);
+  }
+  el('procedure-run').addEventListener('click',()=>void execute(async current=>{
+    clearProcedure();
+    const source=sha(), gold=el('procedure-gold').files[0], candidate=el('procedure-candidate').files[0];
+    if(!gold || !candidate) throw new Error('Choose both procedural artifacts first.');
+    const config=JSON.parse(el('procedure-config').value);
+    const data=await post('evaluate-procedure',{corpus_sha256:source,
+      reference:JSON.parse(await gold.text()),candidate:JSON.parse(await candidate.text()),config});
+    if(!current() || source!==corpusSha()) return;
+    procedure=data; el('procedure-download').disabled=false;
+    el('procedure-result').textContent=JSON.stringify({micro:data.micro,graph_metrics:data.graph_metrics,
+      excluded:data.excluded},null,2);
+    message('Procedure evaluation complete.');
+  }));
+  el('procedure-download').addEventListener('click',()=>{if(procedure) save(procedure,'nlp-procedure-evaluation.json');});
   reset(); return {reset};
 }

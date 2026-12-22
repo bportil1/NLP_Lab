@@ -119,6 +119,9 @@ class WorkbenchTests(unittest.TestCase):
                 result = post('export', {'workbench_sha256':reviewed['workbench_sha256'],
                                          'format':'tables','text_column_id':None})
                 self.assertIn('actions', result['tables'])
+                procedural = post('export', {'workbench_sha256':reviewed['workbench_sha256'],
+                                            'format':'procedural','text_column_id':None})
+                self.assertEqual(procedural['schema'], 'nlp-lab.procedures@1')
                 with server.corpus_lock:
                     server.corpus_view = server.corpus_workspace.full_view()
                 with self.assertRaises(HTTPError):

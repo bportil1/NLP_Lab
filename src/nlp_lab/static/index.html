@@ -163,6 +163,17 @@
         <button id="reference-equivalence-run" type="button">Evaluate pairs</button>
         <button id="reference-equivalence-download" type="button" disabled>Download evaluation</button>
         <pre id="reference-equivalence-result"></pre>
+        <h4>Procedure reconstruction and sequence evaluation</h4>
+        <p>Load two procedural artifacts bound to the open corpus. Reference annotations must be reviewed and accepted.</p>
+        <label for="reference-procedure-gold">Reviewed reference artifact</label>
+        <input id="reference-procedure-gold" type="file" accept=".json,application/json">
+        <label for="reference-procedure-candidate">Candidate artifact</label>
+        <input id="reference-procedure-candidate" type="file" accept=".json,application/json">
+        <label for="reference-procedure-config">Evaluation policies as JSON</label>
+        <textarea id="reference-procedure-config" rows="3" spellcheck="false">{"unavailable":"error","ambiguous":"error","cycles":"error"}</textarea>
+        <button id="reference-procedure-run" type="button">Evaluate procedure</button>
+        <button id="reference-procedure-download" type="button" disabled>Download procedure evaluation</button>
+        <pre id="reference-procedure-result"></pre>
         <p id="reference-message" role="status" aria-live="polite"></p>
       </section>
       <section id="experiment-tools" hidden aria-labelledby="experiment-title">
@@ -244,6 +255,7 @@
           <button id="procedure-review" type="button">Apply review to draft</button>
           <h4>Local exports</h4>
           <button id="procedure-bundle" type="button">Download workbench JSON</button>
+          <button id="procedure-procedural" type="button">Download procedural artifact JSON</button>
           <button id="procedure-tables" type="button">Download linked tables JSON</button>
           <label for="procedure-column">ML_Lab text column ID</label>
           <input id="procedure-column" type="text" placeholder="Selected source column ID">

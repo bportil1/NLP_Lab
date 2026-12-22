@@ -83,7 +83,7 @@ export function mountProceduralWorkbench({byId, request, corpusSha}) {
       decisions:[{action_id:el('action').value,status:el('status').value,note:el('note').value}]});
     if(current()) {showPage(data); message('Review applied to a new draft. Inspect the record again.');}
   }));
-  for (const format of ['bundle','tables','ml']) {
+  for (const format of ['bundle','procedural','tables','ml']) {
     el(format).addEventListener('click',()=>void execute(async current=>{
       const data=await post('export',{workbench_sha256:pinned(),format,text_column_id:format==='ml'?el('column').value:null});
       if(!current()) return;

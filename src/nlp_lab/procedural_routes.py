@@ -69,6 +69,8 @@ def handle_procedural(server, path, data):
         _fields(data, ('workbench_sha256', 'format', 'text_column_id'))
         if data['format'] == 'bundle':
             response = bundle
+        elif data['format'] == 'procedural':
+            response = bundle['procedural']
         elif data['format'] == 'tables':
             response = bundle['linked_tables']
         elif data['format'] == 'ml':

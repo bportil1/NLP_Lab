@@ -2144,3 +2144,32 @@ proxies for equivalence and require independently judged pairs and a suitable
 threshold. Missing, empty or unscorable pairs raise by default and can be
 listed with `unavailable="exclude"`. Undefined metrics are null. The native
 Experiments panel supports both evaluations and local JSON downloads.
+
+### NLP-09F — Procedure reconstruction and sequence evaluation
+
+```python
+from nlp_lab.procedure_evaluation import ProcedureEvaluationConfig, evaluate_procedure
+
+report = evaluate_procedure(
+    corpus, reviewed_procedure, candidate_procedure,
+    ProcedureEvaluationConfig(unavailable="error", ambiguous="exclude", cycles="error"),
+)
+```
+
+Both artifacts must refer to the same corpus revision. Reference actions and
+relations must be accepted or rejected. Candidate and accepted predictions
+are evaluated. Actions align by exact original source span. Duplicate included
+spans are rejected as ambiguous.
+
+Direct precedence normalizes `follows` to `precedes`. Implied precedence
+compares transitive reachability in acyclic graphs. Structural comparisons
+cover conditional, repeated, unordered, concurrent and alternative relations.
+Unordered, concurrent and alternative relations are symmetric. Exact graph
+accuracy compares actions, implied precedence and structural relations.
+Mention order supplies no precedence evidence.
+
+Reports contain micro precision, recall and F1, reversed-order counts,
+per-record discrepancies and excluded records. Undefined metrics are null.
+The Experiments panel accepts local procedural JSON files. The Procedural
+Workbench can export the underlying procedural artifact. Reference relations
+must be explicitly reviewed before using them as ground truth.

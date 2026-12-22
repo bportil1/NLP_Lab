@@ -1,6 +1,7 @@
 """Local reference dataset operations. The browser retains the draft."""
 from dataclasses import fields
 from .contracts import ContractError
+from .procedure_evaluation import parse_procedure_evaluation_config, evaluate_procedure
 from .equivalence_evaluation import (parse_normalization_config, parse_equivalence_config,
     evaluate_normalization, build_equivalence_reference, evaluate_equivalence)
 from .embeddings import LocalWordEmbeddingProvider
@@ -13,7 +14,7 @@ from .reference_datasets import (parse_reference_spec, create_reference_dataset,
 from .segmentation_evaluation import (SegmentationEvaluationConfig, parse_candidate_config,
                                       run_segmentation_evaluation)
 
-ROUTES = frozenset('/api/references/' + op for op in ('create', 'validate', 'append', 'inspect', 'project', 'evaluate', 'evaluate-extraction', 'evaluate-normalization', 'evaluate-equivalence'))
+ROUTES = frozenset('/api/references/' + op for op in ('create', 'validate', 'append', 'inspect', 'project', 'evaluate', 'evaluate-extraction', 'evaluate-normalization', 'evaluate-equivalence', 'evaluate-procedure'))
 
 
 def handle_reference(server, path, data):
@@ -44,6 +45,9 @@ def handle_reference(server, path, data):
         result = reference_record_details(data['dataset'], corpus, data['record_id'])
     elif path == '/api/references/project' and keys == base | {'dataset', 'require_complete'}:
         result = reference_projection(data['dataset'], corpus, require_complete=data['require_complete'])
+    elif path == '/api/references/evaluate-procedure' and keys == base | {'reference', 'candidate', 'config'}:
+        result = evaluate_procedure(corpus, data['reference'], data['candidate'],
+                                    parse_procedure_evaluation_config(data['config']))
     elif path == '/api/references/evaluate-normalization' and keys == base | {'dataset', 'config', 'incomplete'}:
         result = evaluate_normalization(corpus, data['dataset'], parse_normalization_config(data['config']),
                                         incomplete=data['incomplete'])
