@@ -582,3 +582,12 @@
 - Target columns cannot be predictors. Missing selected targets and negative durations are rejected.
 - Reports held-out predictions, metrics and search results with source row IDs.
 - Version 0.0.79. Next NLP-05J prediction interpretation and source-text attribution.
+
+## NLP-05J — Prediction interpretation and source-text attribution
+
+- Added held-out interpretation for combined single-label classifiers and numeric regressors.
+- Masks individual text features while retaining structured predictors and the original predicted class.
+- Links vocabulary terms to all matching original text spans and reports signed score changes.
+- Classification uses class probabilities when available or supported decision scores. Regression uses prediction changes.
+- Feature masking does not renormalize TF-IDF or establish causal effects. Optional caller budgets reject oversized explanations.
+- Version 0.0.80. Next NLP-05K classification and predictive-modeling workbench.

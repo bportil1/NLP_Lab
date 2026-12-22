@@ -75,7 +75,7 @@ def _finite_json(value):
 
 
 def model_outcome(source, corpus, options, *, target, predictors, text_column_id,
-                  parameter_grid, text_config=TextClassificationConfig()):
+                  parameter_grid, text_config=TextClassificationConfig(), _return_fitted=False):
     """Fit an ML_Lab regressor with explicit train/test IDs and one target.
 
     SupervisedOptions carries the regression estimator ID and split settings.
@@ -149,4 +149,5 @@ def model_outcome(source, corpus, options, *, target, predictors, text_column_id
             'predictions': [{'record_id': rid, 'source_row_id': records[rid].reference.row_id,
                              'observed': float(y), 'predicted': float(pred)}
                             for rid, y, pred in zip(options.test_ids, result.y_true, result.y_pred)]}
-    return {**body, 'result_sha256': _json_digest(body)}
+    report = {**body, 'result_sha256': _json_digest(body)}
+    return (report, result.fitted_model, prepared) if _return_fitted else report

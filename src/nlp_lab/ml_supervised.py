@@ -71,7 +71,8 @@ def prepare_supervised(corpus, vectors, annotations, spec, decisions, options):
     return {'width': width, **result}
 
 
-def run_ml_supervised(corpus, vectors, annotations, spec, decisions, options, *, parameter_grid):
+def run_ml_supervised(corpus, vectors, annotations, spec, decisions, options, *, parameter_grid,
+                      _return_fitted=False):
     """Use ML_Lab selection with explicit splits and an explicit search grid."""
     prepared = prepare_supervised(corpus, vectors, annotations, spec, decisions, options)
     grid = json.loads(_json(parameter_grid))
@@ -117,4 +118,5 @@ def run_ml_supervised(corpus, vectors, annotations, spec, decisions, options, *,
             'failed_candidates': result.failed_candidates,
             'test_predictions': [{'record_id': row['record_id'], 'label': str(label)}
                 for row, label in zip(prepared['test'], result.fitted_model.predict(xe))]}
-    return {**body, 'result_sha256': _json_digest(body)}
+    report = {**body, 'result_sha256': _json_digest(body)}
+    return (report, result.fitted_model) if _return_fitted else report

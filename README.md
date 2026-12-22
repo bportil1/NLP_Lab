@@ -1960,3 +1960,25 @@ Duration timestamps must be ISO strings with time zones. Durations are elapsed
 time in seconds, minutes or hours. Target columns must be excluded from
 predictors. Missing selected targets and negative durations are rejected.
 The result contains held-out predictions and metrics. Undefined metrics are null.
+
+### NLP-05J — Prediction interpretation and source-text attribution
+
+```python
+from nlp_lab.prediction_interpretation import interpret_classification
+
+result = interpret_classification(
+    source, corpus, spec, decisions, options,
+    predictors=predictors, text_column_id="procedure",
+    parameter_grid={"alpha": [1.0]}, max_features_per_record=100,
+)
+```
+
+Use `interpret_outcome` with a `RegressionTarget` for numeric outcomes or durations.
+The result contains the model report and held-out interpretations. Each text
+attribution masks one vocabulary feature and reports the original score minus
+the masked score. Classification holds the original predicted class fixed.
+All occurrences of the term share one attribution and retain source offsets.
+Structured predictors remain fixed. TF-IDF is not renormalized after masking.
+Scores are model-dependent and do not establish causality. Multilabel models
+are outside this interface. Classifiers must expose compatible probability or
+decision scores.
