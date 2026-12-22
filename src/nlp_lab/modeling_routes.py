@@ -1,9 +1,10 @@
 """Same-origin native shell routes for explicit modeling runs."""
 from .contracts import ContractError
 from .ml_exchange import build_ml_exchange, import_ml_result
+from .scientific_context import bind_scientific_artifact
 from .modeling_workbench import modeling_catalog, modeling_summary, run_modeling_workbench
 
-ROUTES = frozenset(('/api/modeling/catalog', '/api/modeling/run', '/api/modeling/ml-exchange', '/api/modeling/import-ml-result'))
+ROUTES = frozenset(('/api/modeling/catalog', '/api/modeling/run', '/api/modeling/ml-exchange', '/api/modeling/import-ml-result', '/api/modeling/bind-context'))
 
 
 def handle_modeling(server, path, data):
@@ -17,6 +18,8 @@ def handle_modeling(server, path, data):
         raise ContractError('Corpus revision changed')
     if path == '/api/modeling/catalog' and set(data) == {'corpus_sha256', 'offset'}:
         result = modeling_catalog(corpus, source, offset=data['offset'])
+    elif path == '/api/modeling/bind-context' and set(data) == {'corpus_sha256', 'artifact'}:
+        result = bind_scientific_artifact(server.scientific_context, view, data['artifact'])
     elif path == '/api/modeling/ml-exchange' and set(data) == {'corpus_sha256', 'include_text'}:
         result = build_ml_exchange(corpus, include_text=data['include_text']).bundle()
     elif path == '/api/modeling/import-ml-result' and set(data) == {'corpus_sha256', 'result'}:

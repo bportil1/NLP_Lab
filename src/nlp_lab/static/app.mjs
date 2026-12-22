@@ -64,6 +64,15 @@ async function start() {
       byId('matrix-result').textContent = `Matrix selection unavailable: ${error.message}`;
     }
   }
+  async function refreshScientificContext() {
+    const node=byId('scientific-context-status');
+    try {
+      const data=await jsonRequest('api/scientific-context');
+      node.textContent=data.project
+        ? `Project: ${data.project.label} · Study: ${data.study_id} · Dataset: ${data.dataset_id ?? 'none'} · ${data.status}`
+        : 'Scientific context unconfigured.';
+    } catch(error) {node.textContent='Scientific context unavailable: '+error.message;}
+  }
   let workflowRail = null;
   let corpusLoaded = false;
   let sourceSha = null;
@@ -134,6 +143,8 @@ async function start() {
     } catch (error) {
       corpusLoaded = false;
       byId('corpus-message').textContent = error.message;
+    } finally {
+      await refreshScientificContext();
     }
   }
   byId('corpus-refresh').addEventListener('click', () => {pageOffset=0; void refreshCorpus();});

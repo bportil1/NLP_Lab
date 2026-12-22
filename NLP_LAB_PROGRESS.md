@@ -732,3 +732,13 @@
 - Added Modeling controls for explicit matrix download and prediction import.
 - ML_Lab project registration remains a separate owner operation. Raw unbound ML outputs are rejected.
 - Version 0.0.97. Next NLP-11E — Shared project, dataset and scientific context integration.
+
+## NLP-11E — Shared project, dataset and scientific context integration
+
+- Added an immutable, versioned project/dataset/study context declaration.
+- Validated corpus, selection and matrix revision pins against the active projection.
+- Added explicit context receipts for supported experiment, reference, prediction and ML exchange artifacts.
+- Passed context through the native adapter, supervised process and standalone CLI.
+- Added local context status and artifact binding controls. No context is inferred from directory names.
+- The context envelope is an NLP adapter contract. Cross-host adoption and scientific acceptance remain unverified.
+- Version 0.0.98. Next NLP-11F — Standalone and hosted application parity.

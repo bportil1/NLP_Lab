@@ -35,6 +35,7 @@ from .context_expressions import LocalContextExpressionProvider, CONTEXT_CAPABIL
 
 from .workbench_catalog import WORKBENCHES
 from .computation_config import ComputationConfig, parse_computation_config
+from .scientific_context import parse_scientific_context, context_status
 SHARED_ASSETS = ('lab_workflow_rail.mjs', 'lab_workflow_rail.css', 'interactive_graph_view.mjs', 'interactive_graph_view.css', 'table_component.mjs',
                  'table_view.mjs', 'table_exports.mjs', 'table.css', 'matrix_inspector.mjs', 'matrix.css')
 OWN_ASSETS = ('index.html', 'app.mjs', 'app.css', 'linguistic_review.mjs', 'procedural_workbench.mjs', 'modeling_workbench.mjs', 'experiment_workbench.mjs', 'reference_workbench.mjs', 'workflow_rail.mjs')
@@ -141,6 +142,11 @@ class ShellHandler(BaseHTTPRequestHandler):
         if path == '/api/manifest':
             from .pah_integration import module_manifest
             self._json(200, module_manifest())
+            return
+        if path == '/api/scientific-context':
+            with self.server.corpus_lock:
+                status = context_status(self.server.scientific_context, self.server.corpus_view)
+            self._json(200, status)
             return
         if path == '/api/computation/config':
             config = self.server.computation_config
@@ -330,15 +336,17 @@ class ShellHandler(BaseHTTPRequestHandler):
     do_HEAD = _get
 
 
-def create_server(port: int = 0, *, matrix_workspace: MatrixTextWorkspace | None = None, corpus: TextCorpus | None = None, ml_transfer=None, computation_config=None) -> ThreadingHTTPServer:
+def create_server(port: int = 0, *, matrix_workspace: MatrixTextWorkspace | None = None, corpus: TextCorpus | None = None, ml_transfer=None, computation_config=None, scientific_context=None) -> ThreadingHTTPServer:
     """Explicitly create a local server. Importing the package starts nothing."""
     if matrix_workspace is not None and not isinstance(matrix_workspace, MatrixTextWorkspace):
         raise TypeError('An explicitly opened MatrixTextWorkspace is required')
     config = parse_computation_config(computation_config)
+    science = parse_scientific_context(scientific_context)
     server = ThreadingHTTPServer(('127.0.0.1', port), ShellHandler)
     if corpus is not None and not isinstance(corpus, TextCorpus):
         raise TypeError('An explicit canonical TextCorpus is required')
     server.computation_config = config
+    server.scientific_context = science
     server.ml_transfer = ml_transfer
     server.procedural_session = None
     server.matrix_workspace = matrix_workspace

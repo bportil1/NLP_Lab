@@ -2402,3 +2402,41 @@ including workbench wrappers. It preserves missing predictions as absent rows.
 Unbound external models and arbitrary raw ML result tables are unsupported.
 Checksums establish consistency. No dataset is registered or activated in
 ML_Lab by these operations. Existing owner publication remains explicit.
+
+### NLP-11E — Scientific context
+
+An optional `nlp-lab.scientific-context@1` declaration identifies a project,
+dataset revision and study. The dataset must pin the exact active corpus and
+selection. Matrix corpora also require the full matrix binding. Example for a
+native corpus, with the SHA-256 placeholder replaced by its actual corpus hash
+
+```json
+{
+  "schema": "nlp-lab.scientific-context@1",
+  "project": {"id": "project-1", "label": "Procedure study"},
+  "dataset": {
+    "id": "dataset-1",
+    "revision": "r1",
+    "corpus_sha256": "<64 lowercase hex characters>",
+    "selection_sha256": null,
+    "matrix_binding": null
+  },
+  "science": {
+    "study_id": "study-1",
+    "objectives": ["Compare procedure descriptions"],
+    "variables": [{"id": "outcome", "role": "outcome", "description": "Observed outcome"}]
+  }
+}
+```
+
+Start with `python -m nlp_lab --scientific-context context.json` and the
+appropriate explicit corpus arguments. A host adapter may supply the same
+object as `scientific_context` in its context. The process specification passes
+it through `NLP_LAB_SCIENTIFIC_CONTEXT`.
+
+The local status endpoint reports whether the declaration matches the active
+corpus. Modeling can export a binding receipt for supported source-bound
+artifacts. Receipts pin the declaration, workspace, projection and artifact.
+Study roles and project IDs are caller declarations. Context never opens data,
+grants access or changes scientific settings. The envelope is an NLP-side
+adapter contract pending host adoption.

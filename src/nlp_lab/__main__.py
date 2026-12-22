@@ -1,6 +1,7 @@
 """Explicit standalone application entry point."""
 import argparse
 import json
+from pathlib import Path
 import sys
 from .runtime import dependency_report
 from .web import create_server
@@ -36,6 +37,7 @@ def _open_cli_ml(args):
 
 def main():
     parser = argparse.ArgumentParser(description='Start the local NLP_Lab native shell')
+    parser.add_argument('--scientific-context', help='Explicit local scientific context JSON')
     parser.add_argument('--computation-config', help='Explicit local NLP Computation Lab JSON configuration')
     parser.add_argument('--port', type=int, default=0, help='Loopback port (0 chooses an available port)')
     parser.add_argument('--module-manifest', action='store_true', help='Print native PAH capability manifest and exit')
@@ -58,10 +60,12 @@ def main():
     from .computation_config import parse_config_json, ComputationConfig
     try:
         if args.computation_config:
-            from pathlib import Path
             config = parse_config_json(Path(args.computation_config).read_text(encoding='utf-8'))
         else:
             config = ComputationConfig()
+        from .scientific_context import parse_context_json
+        science = (parse_context_json(Path(args.scientific_context).read_text(encoding='utf-8'))
+                   if args.scientific_context else None)
     except (OSError, ValueError, UnicodeError) as exc:
         parser.error(str(exc))
     if args.module_manifest:
@@ -112,7 +116,7 @@ def main():
         parser.error(str(exc))
     except ContractError as exc:
         parser.error(str(exc))
-    with create_server(args.port, matrix_workspace=workspace, corpus=native.corpus if native else None, ml_transfer=transfer, computation_config=config) as server:
+    with create_server(args.port, matrix_workspace=workspace, corpus=native.corpus if native else None, ml_transfer=transfer, computation_config=config, scientific_context=science) as server:
         print(f'NLP_Lab: http://127.0.0.1:{server.server_port}/', flush=True)
         try:
             server.serve_forever()

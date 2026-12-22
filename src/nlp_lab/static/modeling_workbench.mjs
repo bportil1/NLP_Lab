@@ -20,6 +20,7 @@ export function mountModelingWorkbench({byId, request, corpusSha}) {
   function config(){return JSON.parse(el('config').value);}
   function reset(){
     ++generation; busy=false; page=null; bundle=null;
+    el('context-file').value=''; el('context-status').textContent='';
     el('exchange-text').checked=false; el('exchange-file').value=''; el('exchange-status').textContent='';
     el('config').value=JSON.stringify(template(),null,2);
     el('records').replaceChildren(); el('result').textContent='';
@@ -113,6 +114,17 @@ export function mountModelingWorkbench({byId, request, corpusSha}) {
     link.click(); URL.revokeObjectURL(url);
   }
   const exchangeStatus=el('exchange-status');
+  el('context-bind').addEventListener('click',()=>void execute(async current=>{
+    const sha=corpusSha(), file=el('context-file').files[0], output=el('context-status');
+    if(!sha || !file) {output.textContent='Open a corpus and select a JSON artifact.'; return;}
+    try {
+      const artifact=JSON.parse(await file.text());
+      const receipt=await post('bind-context',{corpus_sha256:sha,artifact});
+      if(!current() || sha!==corpusSha()) return;
+      downloadExchange(receipt,'nlp-scientific-context-binding.json');
+      output.textContent='Context receipt validated and downloaded.';
+    } catch(error) {output.textContent=error.message; throw error;}
+  }));
   for (const action of ['export','import']) {
     el('exchange-'+action).addEventListener('click',()=>void execute(async current=>{
       const sha=corpusSha();

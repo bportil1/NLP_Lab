@@ -11,6 +11,7 @@
   <header class="app-header"><h1>NLP_Lab</h1><span id="app-version">Native scientific workspace</span></header>
   <p id="startup-status" role="status">Checking local shared components…</p>
   <p id="runtime-policy" class="context" role="status"></p>
+  <p id="scientific-context-status" class="context" role="status">Scientific context unconfigured.</p>
   <noscript>JavaScript is required to display the local shared workbench components.</noscript>
   <main id="workspace" class="lab-mode hidden" hidden>
     <aside id="workbench-rail"></aside>
@@ -282,6 +283,11 @@
       </section>
       <section id="modeling-tools" hidden aria-labelledby="modeling-title">
         <h3 id="modeling-title">Classification and predictive modeling</h3>
+        <h4>Scientific context binding</h4>
+        <p>Attach the configured project and study context to a source-bound experiment artifact.</p>
+        <input id="model-context-file" type="file" accept=".json,application/json">
+        <button id="model-context-bind" type="button">Validate and download context receipt</button>
+        <p id="model-context-status" role="status"></p>
         <h4>ML_Lab exchange</h4>
         <p>Export the current corpus as a typed local matrix or import a source-bound modeling result.</p>
         <label><input id="model-exchange-text" type="checkbox"> Include original text in export</label>

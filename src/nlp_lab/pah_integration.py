@@ -7,6 +7,7 @@ from collections.abc import Mapping
 import json
 import sys
 from .computation_config import config_from_composition
+from .scientific_context import parse_scientific_context
 from threading import RLock, Thread
 
 from . import __version__
@@ -78,7 +79,8 @@ def _binding(context):
     # Project identity scopes the adapter. No implicit filesystem access.
     project = _value(context, 'project_root')
     return (port, str(project) if project is not None else None,
-            config_from_composition(_value(context, 'computation_lab')))
+            config_from_composition(_value(context, 'computation_lab')),
+            parse_scientific_context(_value(context, 'scientific_context')))
 
 
 class NLPLabRuntimeAdapter:
@@ -105,14 +107,16 @@ class NLPLabRuntimeAdapter:
                     'message':('Adapter is bound to another context; shut it down before reuse.'
                                if other else None if shared['ready'] else shared['message']),
                     'metadata':{'project_root':binding[1], 'shared':shared,
-                                'computation_sha256':binding[2].sha256}}
+                                'computation_sha256':binding[2].sha256,
+                                'scientific_context_sha256':binding[3].sha256 if binding[3] else None}}
 
     def process_launch_spec(self, *, context=None):
         """The supervisor supplies PAH_MODULE_* variables to the child."""
-        _, project, config = _binding(context)
+        _, project, config, science = _binding(context)
         return {'command':[sys.executable, '-m', 'nlp_lab.process_ui'],
-                'env':{**({'NLP_LAB_PROJECT_ROOT':project} if project else {}),
-                       'NLP_LAB_COMPUTATION_CONFIG':json.dumps(config.to_dict(), sort_keys=True)},
+                'env':{'NLP_LAB_PROJECT_ROOT':project or '',
+                       'NLP_LAB_COMPUTATION_CONFIG':json.dumps(config.to_dict(), sort_keys=True),
+                       'NLP_LAB_SCIENTIFIC_CONTEXT':json.dumps(science.to_dict(), sort_keys=True) if science else ''},
                 'requested_port':0, 'ui_path':'/'}
 
     def launch(self, *, context=None, detached=False):
@@ -125,7 +129,7 @@ class NLPLabRuntimeAdapter:
                 readiness = shared_readiness()
                 if not readiness['ready']:
                     raise RuntimeError(readiness['message'])
-                server = create_server(binding[0], computation_config=binding[2])
+                server = create_server(binding[0], computation_config=binding[2], scientific_context=binding[3])
                 server.nlp_project_root = binding[1]
                 thread = Thread(target=server.serve_forever, name='nlp-lab-ui', daemon=True)
                 try:
