@@ -1694,3 +1694,20 @@ Patterns follow direct recorded precedence edges. Support is measured over
 eligible acyclic records with canonical ordering evidence. The default
 sequence configuration requires accepted relations. Each pattern includes
 source action-ID witnesses. Longer paths may be expensive.
+
+
+### NLP-06J — Action transitions
+
+```python
+from nlp_lab.action_transitions import TransitionOptions, build_action_transitions
+
+transitions = build_action_transitions(
+    corpus, procedural, options=TransitionOptions(measure="records")
+)
+edges = transitions["network"]["edges"]
+```
+
+Sparse entries use indices into the ordered labels list. The default counts
+each canonical edge once per procedure. Choose `occurrences` to count distinct
+action pairs. Multiple annotations of the same action pair are deduplicated.
+Only recorded precedence edges contribute. No ordering is inferred from text.

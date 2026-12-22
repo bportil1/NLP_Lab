@@ -473,3 +473,10 @@
 - Counts each canonical sequence once per eligible procedure and retains action-ID witnesses.
 - Excludes cyclic, ambiguous and unordered records. Mention position never establishes execution order.
 - Version 0.0.65. Next NLP-06J action transition matrices and networks.
+
+## NLP-06J — Action transition matrices and networks
+
+- Added sparse canonical transition matrices and directed networks from recorded precedence edges.
+- Counts can represent procedures or distinct action-edge occurrences. Network edges retain source relation IDs.
+- Cyclic and unavailable ordering is excluded. Ambiguous analysis requires explicit inclusion.
+- Version 0.0.66. Next NLP-06K conditional transition probabilities.
