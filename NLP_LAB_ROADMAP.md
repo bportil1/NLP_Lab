@@ -118,7 +118,7 @@ Primary current-research milestone.
 - [x] **NLP-06H** — Source-bound frequent action combinations and co-occurrence analysis
 - [x] **NLP-06I** — Source-bound frequent precedence path discovery
 - [x] **NLP-06J** — Source-linked action transition matrices and networks
-- [ ] **NLP-06K** — Conditional transition probabilities
+- [x] **NLP-06K** — Record incidence and outgoing transition probabilities
 - [ ] **NLP-06L** — Procedural variants and process discovery
 - [ ] **NLP-06M** — Unusual text and procedure identification
 - [ ] **NLP-06N** — Unsupervised analysis visualization and export

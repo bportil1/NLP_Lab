@@ -1711,3 +1711,19 @@ Sparse entries use indices into the ordered labels list. The default counts
 each canonical edge once per procedure. Choose `occurrences` to count distinct
 action pairs. Multiple annotations of the same action pair are deduplicated.
 Only recorded precedence edges contribute. No ordering is inferred from text.
+
+
+### NLP-06K — Conditional transitions
+
+```python
+from nlp_lab.transition_probabilities import conditional_transitions
+
+incidence = conditional_transitions(corpus, procedural, basis="records")
+outgoing = conditional_transitions(corpus, procedural, basis="outgoing")
+```
+
+Record incidence measures the fraction of eligible records containing a source
+action that also contain the directed edge. Branches can overlap. Outgoing
+probabilities normalize observed edge occurrences per source. Missing edges
+are absent from the sparse matrix; sources without outgoing edges have no
+outgoing distribution. These estimates describe recorded annotations.

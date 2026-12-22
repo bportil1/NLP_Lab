@@ -480,3 +480,10 @@
 - Counts can represent procedures or distinct action-edge occurrences. Network edges retain source relation IDs.
 - Cyclic and unavailable ordering is excluded. Ambiguous analysis requires explicit inclusion.
 - Version 0.0.66. Next NLP-06K conditional transition probabilities.
+
+## NLP-06K — Conditional transition probabilities
+
+- Added record-incidence and outgoing-edge probability views over recorded action transitions.
+- Record incidence includes terminal source actions in the denominator. Branching probabilities can sum above one.
+- Outgoing probabilities normalize edge occurrences per source. Both views retain source witnesses.
+- Version 0.0.67. Next NLP-06L procedural variants and process discovery.
