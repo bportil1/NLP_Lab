@@ -106,18 +106,13 @@ def _encode(values, features, missing):
     return entries, offset
 
 
-def classify_combined(source, corpus, spec, decisions, options, *, predictors,
-                      text_column_id, parameter_grid, text_config=TextClassificationConfig(),
-                      include_ancestors=False):
-    """Classify a single selected text column plus explicitly selected matrix columns.
-
-    Target decisions and split IDs are canonical corpus record IDs. Structured
-    values join by original matrix row ID. No target column is selected implicitly.
-    """
+def prepare_combined_features(source, corpus, options, *, predictors,
+                              text_column_id, text_config=TextClassificationConfig()):
+    """Fit text and structured encoders using explicit training record IDs."""
     if (not isinstance(source, MLMatrixTransfer) or not isinstance(corpus, TextCorpus)
             or corpus.selection is None or source.binding != corpus.selection.binding
             or not isinstance(predictors, PredictorColumns) or not isinstance(options, SupervisedOptions)
-            or not isinstance(text_config, TextClassificationConfig) or type(include_ancestors) is not bool):
+            or not isinstance(text_config, TextClassificationConfig)):
         raise ContractError('Expected matching matrix source and explicit classification options')
     if corpus.selection.column_ids != (text_column_id,):
         raise ContractError('Select exactly one text column for combined classification')
@@ -177,16 +172,29 @@ def classify_combined(source, corpus, spec, decisions, options, *, predictors,
                'corpus_sha256': corpus.corpus_sha256, 'selection_sha256': corpus.selection.selection_sha256,
                'shape': [len(combined_rows), text_width + structured_width], 'rows': combined_rows}
     vectors['result_sha256'] = _json_digest(vectors)
-    annotations = build_target_annotations(corpus, spec, decisions)
-    result = classify_targets(corpus, vectors, annotations, spec, decisions, options,
-                              parameter_grid=parameter_grid, include_ancestors=include_ancestors)
-    body = {'schema': 'nlp-lab.combined-classification@1', 'corpus_sha256': corpus.corpus_sha256,
+    body = {'schema': 'nlp-lab.combined-features@1', 'corpus_sha256': corpus.corpus_sha256,
             'source_manifest_sha256': source.binding.manifest_sha256,
             'text_column_id': text_column_id, 'predictors': asdict(predictors),
             'text_config': asdict(text_config), 'training_corpus_sha256': train.corpus_sha256,
             'text_model': model, 'structured_features': features, 'text_width': text_width,
-            'structured_width': structured_width, 'vectors': vectors, 'classification': result}
+            'structured_width': structured_width, 'vectors': vectors}
     # Convert tuple-valued configuration to JSON arrays for the artifact.
     import json
     body['predictors'] = json.loads(json.dumps(body['predictors']))
+    return {**body, 'result_sha256': _json_digest(body)}
+
+
+def classify_combined(source, corpus, spec, decisions, options, *, predictors,
+                      text_column_id, parameter_grid, text_config=TextClassificationConfig(),
+                      include_ancestors=False):
+    """Classify a single selected text column plus explicit matrix predictors."""
+    if type(include_ancestors) is not bool:
+        raise ContractError('include_ancestors must be boolean')
+    prepared = prepare_combined_features(source, corpus, options, predictors=predictors,
+                                         text_column_id=text_column_id, text_config=text_config)
+    annotations = build_target_annotations(corpus, spec, decisions)
+    result = classify_targets(corpus, prepared['vectors'], annotations, spec, decisions, options,
+                              parameter_grid=parameter_grid, include_ancestors=include_ancestors)
+    body = {k: v for k, v in prepared.items() if k != 'result_sha256'}
+    body.update(schema='nlp-lab.combined-classification@1', classification=result)
     return {**body, 'result_sha256': _json_digest(body)}

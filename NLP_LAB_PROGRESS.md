@@ -573,3 +573,12 @@
 - Pairwise missing values are excluded and contributing record IDs are retained.
 - Undefined statistics remain null. Results are descriptive and do not establish causality.
 - Version 0.0.78. Next NLP-05I outcome and duration modeling using combined features.
+
+## NLP-05I — Outcome and duration modeling
+
+- Shared combined-feature preparation between classification and regression.
+- Added local ML_Lab regression search for explicit numeric outcomes.
+- Added elapsed-duration targets from explicit timezone-aware ISO timestamp pairs.
+- Target columns cannot be predictors. Missing selected targets and negative durations are rejected.
+- Reports held-out predictions, metrics and search results with source row IDs.
+- Version 0.0.79. Next NLP-05J prediction interpretation and source-text attribution.

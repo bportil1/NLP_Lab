@@ -1939,3 +1939,24 @@ indicators. Categorical associations use Cramér's V for presence and membership
 Each result includes contributing record IDs and pairwise sample counts.
 Missing pairs are excluded and constant variables yield null scores.
 These descriptive statistics do not establish causality or significance.
+
+### NLP-05I — Outcome and duration modeling
+
+```python
+from nlp_lab.outcome_modeling import RegressionTarget, model_outcome
+
+result = model_outcome(
+    source, corpus, options,
+    target=RegressionTarget(start_column_id="started", end_column_id="finished",
+                            unit="minutes"),
+    predictors=predictors, text_column_id="procedure",
+    parameter_grid={"alpha": [1.0]},
+)
+```
+
+Use `RegressionTarget(column_id="outcome")` for a numeric outcome.
+`SupervisedOptions` supplies the regression estimator ID and explicit split.
+Duration timestamps must be ISO strings with time zones. Durations are elapsed
+time in seconds, minutes or hours. Target columns must be excluded from
+predictors. Missing selected targets and negative durations are rejected.
+The result contains held-out predictions and metrics. Undefined metrics are null.

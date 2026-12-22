@@ -133,7 +133,7 @@ Primary current-research milestone.
 - [x] **NLP-05F** — Action and procedure classification
 - [x] **NLP-05G** — Combined textual and non-textual predictor matrices
 - [x] **NLP-05H** — Relationships between extracted actions, procedures and associated dataset variables
-- [ ] **NLP-05I** — Outcome and duration modeling using combined features
+- [x] **NLP-05I** — Outcome and duration modeling using combined features
 - [ ] **NLP-05J** — Prediction interpretation and source-text attribution
 - [ ] **NLP-05K** — Classification and predictive-modeling workbench
 
