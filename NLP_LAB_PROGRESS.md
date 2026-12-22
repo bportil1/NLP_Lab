@@ -404,3 +404,11 @@
 - Joins by original row and selected text-column IDs. Preserves original columns and rows, numeric zeros, null results, unselected cells and explicit partial states.
 - Transfer audit pins the procedural artifact, matrix settings and stable feature IDs. The existing Shared exchange and optional ML_Lab read-only decoder validate the output.
 - No dataset registration, activation or foreign repository writes occur. NLP_Lab v0.0.55. Next NLP-07Q complete procedural analysis workbench.
+
+## December 21, 2026 — NLP-07Q
+
+- Added a native Procedural Analysis workbench with explicit local rule configuration, source record inspection, action review and downloadable workbench and linked-table bundles.
+- Composes candidate extraction, optional argument/detail and English execution cues, terminology normalization, recorded sequence and structure projections, action features and linked tables. Review decisions create new source-bound drafts with reviewer notes.
+- Workbench validation replays the rules and review history. Local routes reject stale corpus/draft revisions and cross-origin requests. ML_Lab exchange export requires an explicitly opened ML_Lab source and selected text column.
+- Native shell and Python APIs are implemented in v0.0.56. Review status is editable in the shell; span corrections, merge/split and reusable correction rules remain available through the existing Python APIs. No automatic relation inference or ML_Lab registration occurs. Browser acceptance remains pending.
+- Next roadmap phase is modeling (NLP-05/06) or semantic analysis (NLP-08), according to current priority.

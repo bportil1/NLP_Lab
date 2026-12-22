@@ -91,7 +91,7 @@ Primary current-research milestone.
 - [x] **NLP-07N** — Source-bound sparse action presence and frequency matrices with uncertainty policies
 - [x] **NLP-07O** — Source-bound action, parameter, argument and relation tables with explicit links
 - [x] **NLP-07P** — Source-bound procedural feature integration into ML_Lab (typed exchange; owner registration remains explicit)
-- [ ] **NLP-07Q** — Complete procedural analysis workbench
+- [x] **NLP-07Q** — Integrated local procedural workbench, review, inspection and explicit exports (live browser acceptance pending)
 
 ## Phase 6 — Similarity and semantic analysis
 

@@ -37,3 +37,14 @@ h1 { font-size: 1.2rem; margin: 0; }
 #linguistic-review input,#linguistic-review textarea {display:block; width:min(100%,38rem); padding:.4rem;}
 #linguistic-review-count {font-weight:600;}
 #linguistic-review-message {white-space:pre-wrap;}
+
+#procedural-tools {margin:1rem 0;padding:1rem;background:white;border:1px solid #cad5dc;border-radius:6px;}
+#procedural-tools label {display:block;margin:.65rem 0 .25rem;font-weight:600;}
+#procedural-tools textarea {width:min(100%,48rem);font-family:monospace;padding:.5rem;}
+#procedural-tools button {margin:.5rem .3rem;padding:.45rem .7rem;cursor:pointer;}
+#procedural-tools pre {white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7fa;padding:.7rem;}
+#procedure-actions {overflow:auto;}
+#procedure-actions table {border-collapse:collapse;width:100%;}
+#procedure-actions td,#procedure-actions th {border-bottom:1px solid #cad5dc;padding:.4rem;text-align:left;}
+#procedural-tools[aria-busy=true] #procedure-message::before {content:'◌ ';display:inline-block;animation:procedure-spin 1s linear infinite;}
+@keyframes procedure-spin {to {transform:rotate(360deg);}}

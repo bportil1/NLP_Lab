@@ -89,6 +89,53 @@
         <button id="linguistic-review-export" type="button" disabled>Validate and export review JSON</button>
         <p id="linguistic-review-message" role="status" aria-live="polite"></p>
       </section>
+      <section id="procedural-tools" hidden aria-labelledby="procedural-title">
+        <h3 id="procedural-title">Procedural analysis workbench</h3>
+        <p>Run local candidate extraction on the selected corpus. Define verbs and canonical terms explicitly. Commas and other boundaries are interpreted conservatively.</p>
+        <label for="procedure-config">Local rules (JSON, editable example)</label>
+        <textarea id="procedure-config" rows="14" spellcheck="false">{
+  "verbs": ["inspect", "check", "reset"],
+  "terms": [
+    {"canonical_id": "inspect", "label": "Inspect", "aliases": ["inspect"]},
+    {"canonical_id": "check", "label": "Check", "aliases": ["check"]},
+    {"canonical_id": "reset", "label": "Reset", "aliases": ["reset"]}
+  ],
+  "target_markers": {},
+  "detail_cues": [],
+  "units": [],
+  "english_execution": false
+}</textarea>
+        <button id="procedure-run" type="button">Run local analysis</button>
+        <p id="procedure-message" role="status" aria-live="polite">Select a corpus and configure rules before running.</p>
+        <div id="procedure-results" hidden>
+          <h4>Source records</h4>
+          <button id="procedure-prev" type="button">Previous page</button>
+          <button id="procedure-next" type="button">Next page</button>
+          <label for="procedure-record">Record</label>
+          <select id="procedure-record"></select>
+          <button id="procedure-inspect" type="button">Inspect record</button>
+          <pre id="procedure-source"></pre>
+          <div id="procedure-actions"></div>
+          <details><summary>Sequence and annotation details</summary><pre id="procedure-detail"></pre></details>
+          <h4>Action review</h4>
+          <label for="procedure-action">Action</label>
+          <select id="procedure-action"></select>
+          <label for="procedure-reviewer">Reviewer ID</label>
+          <input id="procedure-reviewer" type="text">
+          <label for="procedure-status">Decision</label>
+          <select id="procedure-status"><option value="accepted">Accept</option><option value="rejected">Reject</option><option value="needs_review">Needs review</option></select>
+          <label for="procedure-note">Note</label>
+          <input id="procedure-note" type="text">
+          <button id="procedure-review" type="button">Apply review to draft</button>
+          <h4>Local exports</h4>
+          <button id="procedure-bundle" type="button">Download workbench JSON</button>
+          <button id="procedure-tables" type="button">Download linked tables JSON</button>
+          <label for="procedure-column">ML_Lab text column ID</label>
+          <input id="procedure-column" type="text" placeholder="Selected source column ID">
+          <button id="procedure-ml" type="button">Download ML_Lab exchange and audit</button>
+          <p>ML_Lab transfer requires an explicitly opened ML_Lab export and a selected text column. Downloads remain local.</p>
+        </div>
+      </section>
       <section aria-labelledby="inventory-title"><h3 id="inventory-title">Workbench inventory</h3>
         <p>Planning metadata only. These entries are not executable analytical operations.</p>
         <div id="inventory"></div>

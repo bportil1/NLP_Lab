@@ -7,6 +7,7 @@ from .web import create_server
 from .ingestion import ingest_native_file
 from .contracts import ContractError
 from .matrix_selection import open_matrix_text_files
+from .ml_transfer import open_ml_lab_transfer_files
 from .ml_transfer import (preview_ml_lab_transfer, ml_lab_transfer_request,
                           finalize_ml_lab_transfer, publish_ml_lab_transfer,
                           MLTransferPublicationError)
@@ -89,12 +90,14 @@ def main():
         transfer = _open_cli_ml(args) if args.ml_source is not None else None
         workspace = (transfer.workspace if transfer is not None else
                      open_matrix_text_files(args.matrix, args.manifest) if args.matrix is not None else None)
+        if transfer is None and workspace is not None and workspace.available.binding.owner == 'ml_lab':
+            transfer = open_ml_lab_transfer_files(args.matrix, args.manifest)
     except MLTransferPublicationError as exc:
         print(json.dumps(exc.receipt, default=str), file=sys.stderr)
         parser.error(str(exc))
     except ContractError as exc:
         parser.error(str(exc))
-    with create_server(args.port, matrix_workspace=workspace, corpus=native.corpus if native else None) as server:
+    with create_server(args.port, matrix_workspace=workspace, corpus=native.corpus if native else None, ml_transfer=transfer) as server:
         print(f'NLP_Lab: http://127.0.0.1:{server.server_port}/', flush=True)
         try:
             server.serve_forever()

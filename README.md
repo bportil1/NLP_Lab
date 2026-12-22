@@ -1476,3 +1476,53 @@ supported. A caller may set `max_materialized_cells` for the wide export.
 
 The transfer is a local, read-only exchange. ML_Lab publication and activation
 remain separate owner operations.
+
+
+### NLP-07Q — Procedural analysis workbench
+
+Open a native corpus or select text columns from an explicit matrix export,
+then choose **Procedural Analysis**. Edit the local rules and run analysis.
+The example verbs are editable. Each term has a canonical ID, label and literal
+aliases. Optional target markers map verbs to target introducers, such as
+`{"move": ["to"]}`. Optional detail cues use objects such as
+`{"role": "condition", "text": "if"}`. Units are literal strings.
+English execution cues are opt-in and produce candidates requiring review.
+
+Inspect a source record to see spans, canonical IDs, interpretation facets,
+arguments and recorded sequence information. Apply a reviewer decision to
+create a new draft. Changing rules or the corpus clears the displayed draft.
+Review status is editable in the shell. The existing action review APIs support
+span correction, merging, splitting and reusable batch rules.
+
+Download the complete workbench or linked tables as JSON. For an explicitly
+opened ML_Lab export, enter the selected text column ID to download a JSON
+envelope containing the typed exchange and audit manifest. This does not
+register or activate a dataset in ML_Lab. Browser downloads are local files.
+
+The same workflow is available from Python.
+
+```python
+from nlp_lab.procedural_workbench import (
+    run_procedural_workbench, validate_workbench, review_procedural_workbench,
+    export_workbench_ml,
+)
+
+rules = {
+    "verbs": ["inspect", "reset"],
+    "terms": [
+        {"canonical_id": "inspect", "label": "Inspect", "aliases": ["inspect"]},
+        {"canonical_id": "reset", "label": "Reset", "aliases": ["reset"]},
+    ],
+    "target_markers": {}, "detail_cues": [], "units": [],
+    "english_execution": False,
+}
+draft = run_procedural_workbench(corpus, rules)
+bundle = draft.bundle()
+validate_workbench(bundle, corpus)
+# For a corpus bound to the original ML_Lab transfer:
+# transfer = export_workbench_ml(draft, corpus, source, text_column_id="procedure")
+```
+
+Counts describe selected annotations. Mention order does not establish execution
+order. Review and source checks establish consistency with the supplied corpus;
+they do not authenticate reviewer identity or establish that an action occurred.

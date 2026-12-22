@@ -10,6 +10,7 @@ import json
 from urllib.parse import urlsplit
 
 from . import __version__
+from .procedural_routes import ROUTES as PROCEDURAL_ROUTES, handle_procedural
 from .runtime import policy_status, shared_ui_compatible
 from .contracts import ContractError
 from .ingestion import _strict_json
@@ -41,7 +42,7 @@ WORKBENCHES = (
 )
 SHARED_ASSETS = ('lab_workflow_rail.mjs', 'lab_workflow_rail.css', 'interactive_graph_view.mjs', 'interactive_graph_view.css', 'table_component.mjs',
                  'table_view.mjs', 'table_exports.mjs', 'table.css', 'matrix_inspector.mjs', 'matrix.css')
-OWN_ASSETS = ('index.html', 'app.mjs', 'app.css', 'linguistic_review.mjs')
+OWN_ASSETS = ('index.html', 'app.mjs', 'app.css', 'linguistic_review.mjs', 'procedural_workbench.mjs')
 MIME = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
         '.css': 'text/css; charset=utf-8'}
 
@@ -72,7 +73,7 @@ def shell_state(matrix_workspace=None) -> dict:
             'active_dataset': None, 'matrix_open': matrix_workspace is not None,
             'analysis_ready': False, 'policy': policy_status(),
             'workbenches': [{'id': key, 'label': label, 'description': description,
-                             'sprint': sprint, 'status': 'Available' if key in ('corpus', 'linguistic') else 'Planned'}
+                             'sprint': sprint, 'status': 'Available' if key in ('corpus', 'linguistic', 'procedural') else 'Planned'}
                             for key, label, description, sprint in WORKBENCHES]}
 
 
@@ -201,7 +202,7 @@ class ShellHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # Only a stateless, read-only selection operation is implemented.
-        if self.path not in ('/api/matrix/selection', '/api/corpus/project', '/api/linguistic/graph', '/api/linguistic/review'):
+        if self.path not in ('/api/matrix/selection', '/api/corpus/project', '/api/linguistic/graph', '/api/linguistic/review') and self.path not in PROCEDURAL_ROUTES:
             self.send_error(501, 'Unsupported method')
             return
         port = self.server.server_port
@@ -225,6 +226,9 @@ class ShellHandler(BaseHTTPRequestHandler):
             if len(body) != int(length):
                 raise ContractError('Incomplete request body')
             proposal = _strict_json(body.decode('utf-8'))
+            if self.path in PROCEDURAL_ROUTES:
+                self._json(200, handle_procedural(self.server, self.path, proposal))
+                return
             if self.path == '/api/linguistic/review':
                 if (not isinstance(proposal, dict) or set(proposal) !=
                         {'corpus_sha256', 'record_id', 'analysis', 'projection_sha256', 'decisions'}):
@@ -298,13 +302,15 @@ class ShellHandler(BaseHTTPRequestHandler):
     do_HEAD = _get
 
 
-def create_server(port: int = 0, *, matrix_workspace: MatrixTextWorkspace | None = None, corpus: TextCorpus | None = None) -> ThreadingHTTPServer:
+def create_server(port: int = 0, *, matrix_workspace: MatrixTextWorkspace | None = None, corpus: TextCorpus | None = None, ml_transfer=None) -> ThreadingHTTPServer:
     """Explicitly create a local server. Importing the package starts nothing."""
     if matrix_workspace is not None and not isinstance(matrix_workspace, MatrixTextWorkspace):
         raise TypeError('An explicitly opened MatrixTextWorkspace is required')
     server = ThreadingHTTPServer(('127.0.0.1', port), ShellHandler)
     if corpus is not None and not isinstance(corpus, TextCorpus):
         raise TypeError('An explicit canonical TextCorpus is required')
+    server.ml_transfer = ml_transfer
+    server.procedural_session = None
     server.matrix_workspace = matrix_workspace
     server.corpus_lock = RLock()
     server.corpus_workspace = open_corpus_workspace(corpus) if corpus is not None else None

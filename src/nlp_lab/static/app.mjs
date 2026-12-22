@@ -79,12 +79,15 @@ async function start() {
     if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
     return data;
   }
+  const {mountProceduralWorkbench} = await import('./procedural_workbench.mjs');
+  const proceduralUI = mountProceduralWorkbench({byId, request:jsonRequest, corpusSha:()=>activeCorpusSha});
   async function refreshCorpus() {
     try {
       const profile = await jsonRequest('api/corpus/profile');
       sourceSha = sourceSha || profile.corpus_sha256;
       if (activeCorpusSha !== profile.corpus_sha256) {
         activeCorpusSha = profile.corpus_sha256;
+        proceduralUI.reset();
         ++linguisticGeneration; reviewController?.destroy(); reviewController = null; graphWorkbench?.destroy(); graphWorkbench = null;
         byId('linguistic-graph').replaceChildren();
         byId('linguistic-detail').textContent = 'Select a graph node to inspect its original source span.';
@@ -204,6 +207,7 @@ async function start() {
     byId('matrix-selection').hidden = selected !== 'corpus' || !state.matrix_open;
     byId('corpus-tools').hidden = selected !== 'corpus';
     byId('linguistic-tools').hidden = selected !== 'linguistic';
+    byId('procedural-tools').hidden = selected !== 'procedural';
     byId('dataset-context').textContent = state.matrix_open
       ? 'Explicit matrix export opened for text-column selection; no dataset registered.'
       : 'No dataset loaded';
@@ -211,6 +215,7 @@ async function start() {
     byId('workbench-description').textContent = item.description;
     byId('workbench-status').textContent = selected === 'corpus' && matrixReady
       ? 'Matrix text-column selection available; inspect the corpus after applying a layout.'
+      : selected === 'procedural' ? 'Configure local rules and run the selected corpus explicitly.'
       : selected === 'linguistic' ? 'Choose a record from the current corpus page and explicitly run a local candidate analysis.'
       : `Planned (${item.sprint}). No analytical engine is available for this workbench yet.`;
   }
