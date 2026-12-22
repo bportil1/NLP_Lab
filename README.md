@@ -1607,3 +1607,21 @@ Use `build_procedure_cluster_tree(corpus, procedural, options)` for canonical
 action-frequency trees. Its links identify retained original records.
 Tree cuts reuse the fitted merges. Scaling must be set to none. Dense memory
 budgets exclude estimator working memory.
+
+
+### NLP-06E — Statistical topics
+
+```python
+from nlp_lab.count_vectorization import fit_transform_count_corpus
+from nlp_lab.statistical_topics import TopicOptions, fit_statistical_topics, inspect_topic
+
+vocabulary, counts = fit_transform_count_corpus(corpus)
+result = fit_statistical_topics(corpus, counts, vocabulary,
+                                TopicOptions(2, method="lda", missing="drop"))
+terms = inspect_topic(result, 0, top_terms=10)
+```
+
+Choose `lda` or `nmf`. Local scikit-learn and SciPy are required for fitting.
+Weights are method-specific. Topic IDs are local to the fitted run.
+This patch exports fitted components and document weights; it does not
+provide inference on new documents.

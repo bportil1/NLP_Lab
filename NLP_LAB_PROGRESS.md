@@ -439,3 +439,10 @@
 - Supports ward, complete, average and single linkage with explicit dense budgets.
 - Tree cuts retain source record IDs; procedure trees retain action-feature provenance and source links.
 - Version 0.0.60. Next NLP-06E conventional statistical topic modeling.
+
+## NLP-06E — Conventional statistical topic modeling
+
+- Added local LDA and NMF over source-bound sparse count matrices.
+- Retains topic components, document weights, vocabulary and excluded records.
+- Missing input requires an explicit policy. Empty documents remain unassigned.
+- Version 0.0.61. Next NLP-06F embedding-based topic discovery.
