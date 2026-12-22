@@ -89,6 +89,49 @@
         <button id="linguistic-review-export" type="button" disabled>Validate and export review JSON</button>
         <p id="linguistic-review-message" role="status" aria-live="polite"></p>
       </section>
+      <section id="reference-tools" hidden aria-labelledby="reference-title">
+        <h3 id="reference-title">Reference annotations</h3>
+        <p>Create a source-bound dataset or load a saved local draft.</p>
+        <label for="reference-spec">Reference specification</label>
+        <textarea id="reference-spec" rows="7" spellcheck="false">{
+  "dataset_id": "reference-01",
+  "task": "spans",
+  "labels": ["segment"],
+  "minimum_reviewers": 2,
+  "allow_overlap": false
+}</textarea>
+        <label for="reference-selection">Record IDs as JSON, or "all"</label>
+        <textarea id="reference-selection" rows="1">"all"</textarea>
+        <button id="reference-create" type="button">Create reference dataset</button>
+        <label for="reference-file">Load reference dataset</label>
+        <input id="reference-file" type="file" accept=".json,application/json">
+        <button id="reference-prev" type="button">Previous records</button>
+        <button id="reference-next" type="button">Next records</button>
+        <label for="reference-records">Record</label>
+        <select id="reference-records"></select>
+        <label for="reference-source">Original text</label>
+        <textarea id="reference-source" rows="4" readonly></textarea>
+        <label for="reference-reviewer">Reviewer ID</label>
+        <input id="reference-reviewer" type="text">
+        <label for="reference-role">Role</label>
+        <select id="reference-role"><option value="annotator">Annotator</option><option value="adjudicator">Adjudicator</option></select>
+        <label for="reference-state">Decision</label>
+        <select id="reference-state"><option value="annotated">Annotated</option><option value="unresolved">Unresolved</option></select>
+        <label for="reference-value">Annotation value as JSON</label>
+        <textarea id="reference-value" rows="3">[]</textarea>
+        <label for="reference-span-label">Span label</label>
+        <input id="reference-span-label" type="text" value="segment">
+        <button id="reference-span" type="button">Add selected source span</button>
+        <label for="reference-note">Review note</label>
+        <input id="reference-note" type="text">
+        <button id="reference-append" type="button">Append decision</button>
+        <details><summary>Review history and evidence IDs</summary><pre id="reference-history"></pre></details>
+        <button id="reference-download" type="button" disabled>Download dataset</button>
+        <label><input id="reference-complete" type="checkbox" checked> Require complete annotations</label>
+        <button id="reference-project" type="button">Prepare reference projection</button>
+        <button id="reference-project-download" type="button" disabled>Download projection</button>
+        <p id="reference-message" role="status" aria-live="polite"></p>
+      </section>
       <section id="experiment-tools" hidden aria-labelledby="experiment-title">
         <h3 id="experiment-title">Reproducible experiments</h3>
         <p>Prepare a plan from the current Modeling configuration. Preparation does not train a model.</p>

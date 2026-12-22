@@ -610,3 +610,12 @@
 - Added native Experiments controls to pin, load, validate, run and download plans and results.
 - Runtime metadata does not guarantee bitwise reproducibility. External dependency code and hardware are not fully fingerprinted.
 - Version 0.0.82. Next NLP-09B reference annotations and ground-truth dataset management.
+
+## NLP-09B — Reference annotations and ground-truth datasets
+
+- Added source-bound reference datasets for spans, single/multilabel decisions and numeric targets.
+- Added append-only reviewer histories, explicit supersession and evidence-linked adjudication.
+- Exact agreement requires the configured reviewer count. Unreviewed, pending, unresolved and disagreement states remain distinct.
+- Added validated reference projections and native Experiments review, import and download controls.
+- Projections can require complete annotations. Source changes and altered review histories are rejected.
+- Version 0.0.83. Next NLP-09C segmentation accuracy evaluation.

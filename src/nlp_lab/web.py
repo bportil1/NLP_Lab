@@ -10,6 +10,7 @@ import json
 from urllib.parse import urlsplit
 
 from . import __version__
+from .reference_routes import ROUTES as REFERENCE_ROUTES, handle_reference
 from .experiment_routes import ROUTES as EXPERIMENT_ROUTES, handle_experiment
 from .modeling_routes import ROUTES as MODELING_ROUTES, handle_modeling
 from .procedural_routes import ROUTES as PROCEDURAL_ROUTES, handle_procedural
@@ -44,7 +45,7 @@ WORKBENCHES = (
 )
 SHARED_ASSETS = ('lab_workflow_rail.mjs', 'lab_workflow_rail.css', 'interactive_graph_view.mjs', 'interactive_graph_view.css', 'table_component.mjs',
                  'table_view.mjs', 'table_exports.mjs', 'table.css', 'matrix_inspector.mjs', 'matrix.css')
-OWN_ASSETS = ('index.html', 'app.mjs', 'app.css', 'linguistic_review.mjs', 'procedural_workbench.mjs', 'modeling_workbench.mjs', 'experiment_workbench.mjs')
+OWN_ASSETS = ('index.html', 'app.mjs', 'app.css', 'linguistic_review.mjs', 'procedural_workbench.mjs', 'modeling_workbench.mjs', 'experiment_workbench.mjs', 'reference_workbench.mjs')
 MIME = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
         '.css': 'text/css; charset=utf-8'}
 
@@ -204,7 +205,7 @@ class ShellHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # Only a stateless, read-only selection operation is implemented.
-        if self.path not in ('/api/matrix/selection', '/api/corpus/project', '/api/linguistic/graph', '/api/linguistic/review') and self.path not in PROCEDURAL_ROUTES and self.path not in MODELING_ROUTES and self.path not in EXPERIMENT_ROUTES:
+        if self.path not in ('/api/matrix/selection', '/api/corpus/project', '/api/linguistic/graph', '/api/linguistic/review') and self.path not in PROCEDURAL_ROUTES and self.path not in MODELING_ROUTES and self.path not in EXPERIMENT_ROUTES and self.path not in REFERENCE_ROUTES:
             self.send_error(501, 'Unsupported method')
             return
         port = self.server.server_port
@@ -228,6 +229,9 @@ class ShellHandler(BaseHTTPRequestHandler):
             if len(body) != int(length):
                 raise ContractError('Incomplete request body')
             proposal = _strict_json(body.decode('utf-8'))
+            if self.path in REFERENCE_ROUTES:
+                self._json(200, handle_reference(self.server, self.path, proposal))
+                return
             if self.path in EXPERIMENT_ROUTES:
                 self._json(200, handle_experiment(self.server, self.path, proposal))
                 return

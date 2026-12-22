@@ -2031,3 +2031,38 @@ rejected by default. Use `strict_runtime=False` only when deliberately
 allowing drift. The run records the comparison. Package versions and Python
 source hashes cannot certify identical results across hardware or dependency
 builds. Plans contain target decisions and may be sensitive. Store them locally.
+
+### NLP-09B — Reference annotations and ground-truth datasets
+
+Open **Experiments → Reference annotations** to create a dataset for all
+current corpus records or an explicit JSON array of record IDs. Load and
+download reference drafts as local JSON. Select a record, identify the reviewer
+and append a decision. For span tasks, select original text and add a labeled
+span. Offsets count Unicode code points.
+
+```python
+from nlp_lab.reference_datasets import (
+    ReferenceSpec, create_reference_dataset, append_reference_event,
+    reference_projection,
+)
+
+spec = ReferenceSpec("segments", "spans", ("segment",), minimum_reviewers=2)
+rid = corpus.records[0].record_id
+draft = create_reference_dataset(corpus, spec, (rid,))
+draft = append_reference_event(
+    draft, corpus, record_id=rid, reviewer="reviewer-1", role="annotator",
+    state="annotated", value=[{"start": 0, "end": 4, "label": "segment"}],
+)
+projection = reference_projection(draft, corpus)
+```
+
+Tasks are `spans`, `single_label`, `multi_label` and `numeric`.
+An empty span or multilabel array is an explicit negative annotation.
+Use `state="unresolved"` with a null value when a reviewer cannot decide.
+Revisions must cite the reviewer's prior event via `supersedes`.
+Adjudications cite all current annotator event IDs as `evidence_event_ids`.
+A later annotator revision invalidates an earlier adjudication. Agreement
+uses exact normalized values, including numeric JSON representation.
+Use `require_complete=True` on projection to reject incomplete datasets.
+Reviewer IDs and checksums provide provenance consistency without authenticating
+reviewers. Keep annotation files local.

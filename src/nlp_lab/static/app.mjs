@@ -85,6 +85,8 @@ async function start() {
   const {mountExperimentWorkbench} = await import('./experiment_workbench.mjs');
   const experimentUI = mountExperimentWorkbench({byId, request:jsonRequest,
     corpusSha:()=>activeCorpusSha, modelingConfig:()=>modelingUI.getConfig()});
+  const {mountReferenceWorkbench} = await import('./reference_workbench.mjs');
+  const referenceUI = mountReferenceWorkbench({byId, request:jsonRequest, corpusSha:()=>activeCorpusSha});
   const proceduralUI = mountProceduralWorkbench({byId, request:jsonRequest, corpusSha:()=>activeCorpusSha});
   async function refreshCorpus() {
     try {
@@ -92,7 +94,7 @@ async function start() {
       sourceSha = sourceSha || profile.corpus_sha256;
       if (activeCorpusSha !== profile.corpus_sha256) {
         activeCorpusSha = profile.corpus_sha256;
-        proceduralUI.reset(); modelingUI.reset(); experimentUI.reset();
+        proceduralUI.reset(); modelingUI.reset(); experimentUI.reset(); referenceUI.reset();
         ++linguisticGeneration; reviewController?.destroy(); reviewController = null; graphWorkbench?.destroy(); graphWorkbench = null;
         byId('linguistic-graph').replaceChildren();
         byId('linguistic-detail').textContent = 'Select a graph node to inspect its original source span.';
@@ -215,6 +217,7 @@ async function start() {
     byId('procedural-tools').hidden = selected !== 'procedural';
     byId('modeling-tools').hidden = selected !== 'modeling';
     byId('experiment-tools').hidden = selected !== 'experiments';
+    byId('reference-tools').hidden = selected !== 'experiments';
     byId('dataset-context').textContent = state.matrix_open
       ? 'Explicit matrix export opened for text-column selection; no dataset registered.'
       : 'No dataset loaded';
