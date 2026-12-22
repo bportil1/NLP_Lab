@@ -1,7 +1,7 @@
 // Explicit local plan preparation, validation and replay.
 export function mountExperimentWorkbench({byId, request, corpusSha, modelingConfig}) {
   const el=name=>byId('experiment-'+name);
-  let generation=0, busy=false, result=null, comparison=null, comparisonSnapshot=null, llmRequest=null, methodResult=null;
+  let generation=0, busy=false, result=null, comparison=null, comparisonSnapshot=null, llmRequest=null, methodResult=null, splitAudit=null, guarded=null, splitSnapshot=null, foldResult=null, proposal=null;
   const message=s=>{el('message').textContent=s;};
   const post=(route,data)=>request('api/experiments/'+route,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
@@ -13,7 +13,13 @@ export function mountExperimentWorkbench({byId, request, corpusSha, modelingConf
     llmRequest=null; methodResult=null;
     el('llm-download').disabled=true; el('method-download').disabled=true; el('method-output').textContent='';
   }
+  function clearSplit(){
+    splitAudit=null; guarded=null; splitSnapshot=null; foldResult=null; proposal=null;
+    for(const name of ['split-run','split-download','guarded-download','fold-run','fold-download','proposal-download']) el(name).disabled=true;
+    el('split-output').textContent='';
+  }
   function reset(){
+    clearSplit();
     clearMethods(); el('llm-file').value='';
     clearComparison();
     ++generation; busy=false; result=null; el('plan').value=''; el('output').textContent='';
@@ -117,5 +123,64 @@ export function mountExperimentWorkbench({byId, request, corpusSha, modelingConf
     message('Method comparison completed locally.');
   }));
   el('method-download').addEventListener('click',()=>{if(methodResult) download(methodResult,'nlp-method-comparison.json');});
+  for(const name of ['train-fraction','validation-fraction','split-seed']){
+    el(name).addEventListener('input',clearSplit);
+  }
+  el('split-propose').addEventListener('click',()=>void execute(async current=>{
+    clearSplit();
+    const source=sha(), snapshot=JSON.stringify(['split-settings','train-fraction','validation-fraction','split-seed'].map(n=>el(n).value));
+    const settings=JSON.parse(el('split-settings').value);
+    const data=await post('propose-split',{corpus_sha256:source,policy:settings.policy,groups:settings.groups,
+      train_fraction:Number(el('train-fraction').value),validation_fraction:Number(el('validation-fraction').value),
+      seed:Number(el('split-seed').value)});
+    if(!current() || source!==corpusSha() || snapshot!==JSON.stringify(
+      ['split-settings','train-fraction','validation-fraction','split-seed'].map(n=>el(n).value))) return;
+    proposal=data; el('proposal-download').disabled=false;
+    el('split-output').textContent=JSON.stringify({splits:data.splits,safe:data.safe,
+      violations:data.violations},null,2);
+    message('Proposal prepared. Copy the selected IDs into Modeling before auditing.');
+  }));
+  el('proposal-download').addEventListener('click',()=>{if(proposal) download(proposal,'nlp-split-proposal.json');});
+  el('split-settings').addEventListener('input',clearSplit);
+  el('split-audit').addEventListener('click',()=>void execute(async current=>{
+    clearSplit();
+    const source=sha(), config=modelingConfig(), snapshot=el('split-settings').value;
+    const settings=JSON.parse(snapshot);
+    const splits={train:config.options.train_ids,validation:settings.validation_ids,test:config.options.test_ids};
+    const data=await post('audit-split',{corpus_sha256:source,splits,policy:settings.policy,
+      groups:settings.groups,timestamps:settings.timestamps});
+    if(!current() || source!==corpusSha() || snapshot!==el('split-settings').value ||
+       JSON.stringify(config)!==JSON.stringify(modelingConfig())) return;
+    splitAudit=data; splitSnapshot=JSON.stringify([source,config,snapshot]);
+    el('split-download').disabled=false; el('split-run').disabled=!data.safe;
+    el('fold-run').disabled=!data.safe || !Array.isArray(settings.folds) || settings.folds.length<2;
+    el('split-output').textContent=JSON.stringify({safe:data.safe,counts:data.counts,
+      violations:data.violations,warnings:data.warnings},null,2);
+    message(data.safe?'Holdout audit passed.':'Holdout audit found violations.');
+  }));
+  el('split-run').addEventListener('click',()=>void execute(async current=>{
+    const source=sha(), config=modelingConfig(), snapshot=el('split-settings').value;
+    if(!splitAudit?.safe || splitSnapshot!==JSON.stringify([source,config,snapshot])){
+      clearSplit(); throw new Error('Audit the current split first.');
+    }
+    const data=await post('run-guarded',{corpus_sha256:source,config,audit:splitAudit});
+    if(!current() || splitSnapshot!==JSON.stringify([corpusSha(),modelingConfig(),el('split-settings').value])) return;
+    guarded=data; el('guarded-download').disabled=false; message('Guarded modeling run completed.');
+  }));
+  el('split-download').addEventListener('click',()=>{if(splitAudit) download(splitAudit,'nlp-split-audit.json');});
+  el('guarded-download').addEventListener('click',()=>{if(guarded) download(guarded,'nlp-guarded-run.json');});
+  el('fold-run').addEventListener('click',()=>void execute(async current=>{
+    const source=sha(), config=modelingConfig(), snapshot=el('split-settings').value;
+    if(!splitAudit?.safe || splitSnapshot!==JSON.stringify([source,config,snapshot])){
+      clearSplit(); throw new Error('Audit the current split first.');
+    }
+    const data=await post('run-folds',{corpus_sha256:source,config,audit:splitAudit,folds:JSON.parse(snapshot).folds});
+    if(!current() || splitSnapshot!==JSON.stringify([corpusSha(),modelingConfig(),el('split-settings').value])) return;
+    foldResult=data; el('fold-download').disabled=false;
+    el('split-output').textContent=JSON.stringify({metrics:data.metrics,
+      unvalidated_training_ids:data.unvalidated_training_ids,scope:data.scope},null,2);
+    message('Isolated outer fold evaluation completed.');
+  }));
+  el('fold-download').addEventListener('click',()=>{if(foldResult) download(foldResult,'nlp-fold-evaluation.json');});
   reset(); return {reset};
 }

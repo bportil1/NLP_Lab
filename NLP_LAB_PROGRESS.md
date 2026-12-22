@@ -678,3 +678,11 @@
 - Added common-cohort metrics and explicit abstention handling.
 - Added local Experiments controls and JSON downloads.
 - Version 0.0.90. Next NLP-09J training/test separation and data leakage prevention.
+
+## NLP-09J — Training/test separation and data leakage prevention
+
+- Added source-bound split audits for duplicate text, group overlap, missing records and optional chronology.
+- Added deterministic group-preserving split proposals and guarded modeling runs.
+- Added explicit outer-fold evaluation with fold-local text vectorizers and a fixed parameter combination.
+- Added local Experiments controls and JSON exports.
+- Version 0.0.91. Next NLP-09K computational performance and resource benchmarking.

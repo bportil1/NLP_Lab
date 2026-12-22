@@ -227,6 +227,31 @@
         <button id="experiment-method-run" type="button">Compare methods locally</button>
         <button id="experiment-method-download" type="button" disabled>Download method comparison</button>
         <pre id="experiment-method-output"></pre>
+        <h4>Training and holdout separation</h4>
+        <p>Audit the Modeling train/test IDs with optional validation IDs, group IDs and timestamps.</p>
+        <label for="experiment-split-settings">Split audit settings as JSON</label>
+        <textarea id="experiment-split-settings" rows="8" spellcheck="false">{
+  "policy": {"duplicates": "normalized", "require_groups": false, "temporal": false, "require_complete": false},
+  "validation_ids": [],
+  "groups": {},
+  "timestamps": {},
+  "folds": []
+}</textarea>
+        <label for="experiment-train-fraction">Proposed training fraction</label>
+        <input id="experiment-train-fraction" type="number" min="0" max="1" step="0.01" value="0.7">
+        <label for="experiment-validation-fraction">Proposed validation fraction</label>
+        <input id="experiment-validation-fraction" type="number" min="0" max="1" step="0.01" value="0.15">
+        <label for="experiment-split-seed">Proposal seed</label>
+        <input id="experiment-split-seed" type="number" step="1" value="42">
+        <button id="experiment-split-propose" type="button">Propose grouped split</button>
+        <button id="experiment-proposal-download" type="button" disabled>Download proposal</button>
+        <button id="experiment-split-audit" type="button">Audit Modeling split</button>
+        <button id="experiment-split-run" type="button" disabled>Run with audited split</button>
+        <button id="experiment-fold-run" type="button" disabled>Evaluate isolated folds</button>
+        <button id="experiment-fold-download" type="button" disabled>Download fold evaluation</button>
+        <button id="experiment-split-download" type="button" disabled>Download audit</button>
+        <button id="experiment-guarded-download" type="button" disabled>Download guarded run</button>
+        <pre id="experiment-split-output"></pre>
         <p id="experiment-message" role="status" aria-live="polite"></p>
         <pre id="experiment-output"></pre>
       </section>

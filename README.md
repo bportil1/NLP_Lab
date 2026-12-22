@@ -2256,3 +2256,38 @@ responses. Missing LLM responses are reported as not supplied. With
 `unavailable="exclude"`, abstained or failed records are excluded from every
 method's metrics. Holdout scores are descriptive. ML_Lab's internal CV uses
 vectors fitted on the full training split.
+
+### NLP-09J — Training/test separation and leakage checks
+
+```python
+from nlp_lab.split_audit import (
+    SplitPolicy, audit_splits, run_guarded_modeling, run_audited_folds,
+)
+
+audit = audit_splits(
+    corpus, {"train": train_ids, "validation": validation_ids, "test": test_ids},
+    SplitPolicy(duplicates="normalized", require_groups=True),
+    groups=record_group_ids,
+)
+run = run_guarded_modeling(corpus, None, modeling_config, audit)
+# Optional explicit outer folds within train_ids only.
+fold_report = run_audited_folds(corpus, modeling_config, audit, folds)
+```
+
+The audit checks record overlap, duplicate text across splits and supplied
+groups. Optional temporal checks require timezone-aware ISO 8601 timestamps
+with strictly increasing split boundaries. Missing text is a violation.
+Blank text and unassigned records are reported. Set `require_complete` to
+reject unassigned records. Group IDs and timestamps are caller-supplied.
+
+The guarded run verifies the audit and exact Modeling train/test membership.
+Grouped proposals preserve connected duplicate and group components.
+Temporal proposals require an explicit split instead. Proposals do not change
+the Modeling configuration.
+
+Outer folds use `{"train": [...], "validation": [...]}` records within the
+training split. Each fold fits its own text vocabulary and IDF. A single fixed
+parameter combination is required. ML_Lab internal CV remains ungrouped and
+uses full fold-training vectors. Outer evaluation does not certify the
+internal CV scores. The Experiments panel supports audits, proposals, guarded
+runs and fold reports with local JSON downloads.
