@@ -564,3 +564,12 @@
 - Optional missing indicators and unseen-category indicators retain distinct states.
 - Uses the existing ML_Lab classification bridge and structured target support.
 - Version 0.0.77. Next NLP-05H relationships between extracted actions, procedures and dataset variables.
+
+## NLP-05H — Procedural associations with dataset variables
+
+- Added source-bound action presence and frequency associations with selected matrix variables.
+- Explicit procedure memberships support group-indicator associations.
+- Numeric variables use Pearson correlation. Categorical variables use Cramér's V on presence indicators.
+- Pairwise missing values are excluded and contributing record IDs are retained.
+- Undefined statistics remain null. Results are descriptive and do not establish causality.
+- Version 0.0.78. Next NLP-05I outcome and duration modeling using combined features.

@@ -1917,3 +1917,25 @@ the training mean and an indicator. Categories have separate missing and unseen
 indicators. The default missing policy is `error`. Structured predictors for
 all observed corpus rows are validated during transformation. Text and
 structured features are retained in the result with their source revision.
+
+### NLP-05H — Procedural associations with dataset variables
+
+```python
+from nlp_lab.procedural_associations import AssociationConfig, analyze_procedural_associations
+
+report = analyze_procedural_associations(
+    source, corpus, procedural, text_column_id="procedure",
+    config=AssociationConfig(numeric=("duration",), categorical=("equipment",),
+                             action_statuses=("accepted",)),
+    procedure_membership=(),  # optional (corpus record ID, procedure ID) pairs
+)
+```
+
+The corpus must select one text column from the same ML_Lab transfer.
+Actions require explicit canonical IDs. Candidate actions require an explicit
+status selection. Procedure groups come from supplied membership pairs.
+Numeric associations use Pearson r for action presence, frequency and group
+indicators. Categorical associations use Cramér's V for presence and membership.
+Each result includes contributing record IDs and pairwise sample counts.
+Missing pairs are excluded and constant variables yield null scores.
+These descriptive statistics do not establish causality or significance.
