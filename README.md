@@ -2091,3 +2091,27 @@ The report includes per-record matches and micro precision, recall and F1.
 Undefined metrics are null. Unresolved references raise an error by default.
 Set `incomplete="exclude"` to list and exclude them. The native Experiments
 panel also supports evaluation and local JSON download.
+
+### NLP-09D — Entity and action extraction evaluation
+
+```python
+from nlp_lab.extraction_evaluation import (
+    ExtractionEvaluationConfig, evaluate_entity_extraction, evaluate_action_extraction,
+)
+
+entity_report = evaluate_entity_extraction(corpus, reference_dataset, ner_artifact)
+action_report = evaluate_action_extraction(
+    corpus, reference_dataset, procedure_artifact,
+    ExtractionEvaluationConfig(label_mode="span", min_iou=0.5, ambiguous="exclude"),
+)
+```
+
+Use reviewed span references with offsets in original Unicode code points.
+Exact and overlap metrics use one-to-one maximum-cardinality matching.
+Overlap uses intersection over union. Ties are deterministic, with no guarantee
+of maximum total overlap. Typed action evaluation requires canonical IDs on
+all predicted actions. Span-only evaluation ignores labels. Undefined metrics
+are null. Incomplete references and unsuccessful predictions raise by default
+and can be explicitly excluded. Ambiguous action rows can also be included
+explicitly. The Experiments panel supports local rule-based candidates and
+downloads the report as JSON.

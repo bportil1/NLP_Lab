@@ -629,3 +629,11 @@
 - Reports per-record matches, micro counts and undefined metrics as null.
 - Added local Experiments controls for evaluation and JSON download.
 - Version 0.0.84. Next NLP-09D entity and action extraction evaluation.
+
+## NLP-09D — Entity and action extraction evaluation
+
+- Added source-bound exact and intersection-over-union span matching for entities and actions.
+- Added typed and span-only scoring, per-label and micro metrics, and match witnesses.
+- Added explicit policies for incomplete references, unsuccessful predictions and ambiguous actions.
+- Added local Experiments controls and evaluation JSON download.
+- Version 0.0.85. Next NLP-09E normalization and semantic equivalence evaluation.

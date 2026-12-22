@@ -1,11 +1,16 @@
 """Local reference dataset operations. The browser retains the draft."""
+from dataclasses import fields
 from .contracts import ContractError
+from .extraction_evaluation import (ExtractionEvaluationConfig, evaluate_entity_extraction,
+                                    evaluate_action_extraction)
+from .named_entities import LocalRuleNERProvider, recognize_entities
+from .action_extraction import ActionExtractionConfig, extract_action_candidates
 from .reference_datasets import (parse_reference_spec, create_reference_dataset,
     validate_reference_dataset, append_reference_event, reference_record_details, reference_projection)
 from .segmentation_evaluation import (SegmentationEvaluationConfig, parse_candidate_config,
                                       run_segmentation_evaluation)
 
-ROUTES = frozenset('/api/references/' + op for op in ('create', 'validate', 'append', 'inspect', 'project', 'evaluate'))
+ROUTES = frozenset('/api/references/' + op for op in ('create', 'validate', 'append', 'inspect', 'project', 'evaluate', 'evaluate-extraction'))
 
 
 def handle_reference(server, path, data):
@@ -36,6 +41,36 @@ def handle_reference(server, path, data):
         result = reference_record_details(data['dataset'], corpus, data['record_id'])
     elif path == '/api/references/project' and keys == base | {'dataset', 'require_complete'}:
         result = reference_projection(data['dataset'], corpus, require_complete=data['require_complete'])
+    elif path == '/api/references/evaluate-extraction' and keys == base | {'dataset', 'candidate', 'options'}:
+        candidate, options = data['candidate'], data['options']
+        if (not isinstance(candidate, dict) or set(candidate) != {'kind', 'options'}
+                or not isinstance(candidate['options'], dict) or not isinstance(options, dict)
+                or set(options) - {f.name for f in fields(ExtractionEvaluationConfig)}):
+            raise ContractError('Invalid extraction evaluation request')
+        try:
+            config = ExtractionEvaluationConfig(**options)
+            settings = candidate['options']
+            if candidate['kind'] == 'entities':
+                if set(settings) - {'gazetteer', 'case_sensitive', 'pattern_labels', 'language'}:
+                    raise ContractError('Invalid entity candidate settings')
+                provider = LocalRuleNERProvider(gazetteer=settings.get('gazetteer'),
+                                                case_sensitive=settings.get('case_sensitive', False))
+                candidate_result = recognize_entities(corpus, provider, settings={
+                    k: v for k, v in settings.items() if k in ('pattern_labels', 'language')})
+                result = evaluate_entity_extraction(corpus, data['dataset'], candidate_result, config)
+            elif candidate['kind'] == 'actions':
+                if set(settings) - {f.name for f in fields(ActionExtractionConfig)}:
+                    raise ContractError('Invalid action candidate settings')
+                settings = dict(settings)
+                if not isinstance(settings.get('action_verbs'), list):
+                    raise ContractError('action_verbs must be an array')
+                settings['action_verbs'] = tuple(settings['action_verbs'])
+                candidate_result = extract_action_candidates(corpus, ActionExtractionConfig(**settings))
+                result = evaluate_action_extraction(corpus, data['dataset'], candidate_result, config)
+            else:
+                raise ContractError('Unknown extraction candidate kind')
+        except (TypeError, ValueError) as exc:
+            raise ContractError(f'Invalid extraction settings: {exc}') from exc
     elif path == '/api/references/evaluate' and keys == base | {'dataset', 'candidate', 'options'}:
         options = data['options']
         if not isinstance(options, dict) or set(options) != {'reference_label', 'boundary_tolerance', 'incomplete'}:

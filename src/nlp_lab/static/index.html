@@ -139,6 +139,16 @@
         <button id="reference-evaluate" type="button">Evaluate segmentation</button>
         <button id="reference-evaluation-download" type="button" disabled>Download evaluation</button>
         <pre id="reference-evaluation-result"></pre>
+        <h4>Entity and action extraction evaluation</h4>
+        <label for="reference-extraction">Candidate and evaluation options as JSON</label>
+        <textarea id="reference-extraction" rows="10" spellcheck="false">{
+  "candidate": {"kind": "entities", "options": {"gazetteer": {"Pump A": "PRODUCT"}}},
+  "options": {"label_mode": "label", "min_iou": 0.5, "incomplete": "error", "unsuccessful": "error", "ambiguous": "error"}
+}</textarea>
+        <p>For actions, set kind to "actions", options to {"action_verbs":["open","close"]} and label_mode to "span".</p>
+        <button id="reference-extraction-run" type="button">Evaluate extraction</button>
+        <button id="reference-extraction-download" type="button" disabled>Download extraction evaluation</button>
+        <pre id="reference-extraction-result"></pre>
         <p id="reference-message" role="status" aria-live="polite"></p>
       </section>
       <section id="experiment-tools" hidden aria-labelledby="experiment-title">
