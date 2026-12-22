@@ -1831,3 +1831,20 @@ result = classify_text(
 Use the explicit split in `SupervisedOptions`. Count or TF-IDF fitting uses
 training records only. Inner cross-validation shares this training vocabulary;
 strict fold-specific preprocessing requires a separate pipeline per fold.
+
+
+### NLP-05D — Structured classification
+
+```python
+from nlp_lab.structured_classification import classify_targets
+
+result = classify_targets(corpus, vectors, annotations, spec, decisions,
+                          options, parameter_grid={"alpha": [1.0]},
+                          include_ancestors=True)
+```
+
+For single-label multiclass targets, leave ancestor expansion disabled.
+For multilabel targets, each label receives a binary model. Constant
+training targets use constant predictions. Ancestor expansion affects
+truth labels; inspect `hierarchy_violations` for inconsistent predictions.
+The training and held-out split remains explicit.

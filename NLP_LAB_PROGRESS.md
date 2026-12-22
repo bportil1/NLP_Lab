@@ -531,3 +531,11 @@
 - Vocabulary and IDF fit only on explicitly selected training records. Held-out text is transformed with the fitted vocabulary.
 - Retains fitted text model, source revisions and classification metrics. Inner cross-validation shares the training vocabulary.
 - Version 0.0.73. Next NLP-05D multiclass, multilabel and hierarchical classification.
+
+## NLP-05D — Structured classification
+
+- Added single-label multiclass delegation and multilabel binary relevance using ML_Lab.
+- Optional ancestor expansion applies to reviewed targets. Independent predictions report hierarchy violations.
+- Constant training labels use explicit constant predictors. Reports include per-label F1 and micro F1.
+- Source alignment, split membership and dense budgets are checked. Version 0.0.74.
+- Next NLP-05E sentiment and contextual classification.

@@ -114,5 +114,7 @@ def run_ml_supervised(corpus, vectors, annotations, spec, decisions, options, *,
             'best_params': result.best_params, 'cv_folds_used': result.cv_folds_used,
             'best_cv_score': result.best_cv_score, 'metrics': result.metrics,
             'candidates': candidates, 'preprocessing': result.preprocessing,
-            'failed_candidates': result.failed_candidates}
+            'failed_candidates': result.failed_candidates,
+            'test_predictions': [{'record_id': row['record_id'], 'label': str(label)}
+                for row, label in zip(prepared['test'], result.fitted_model.predict(xe))]}
     return {**body, 'result_sha256': _json_digest(body)}
