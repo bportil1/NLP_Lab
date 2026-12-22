@@ -182,5 +182,35 @@ export function mountExperimentWorkbench({byId, request, corpusSha, modelingConf
     message('Isolated outer fold evaluation completed.');
   }));
   el('fold-download').addEventListener('click',()=>{if(foldResult) download(foldResult,'nlp-fold-evaluation.json');});
+  el('benchmark-add-classification').addEventListener('click',()=>{
+    try{
+      const cases=JSON.parse(el('benchmark-cases').value);
+      if(!Array.isArray(cases)) throw new Error('Benchmark cases must be an array.');
+      const config=modelingConfig();
+      if(config.task!=='classification' || config.predictors!==null || config.options.n_jobs!==1)
+        throw new Error('Choose text-only classification with n_jobs=1 in Modeling.');
+      let name='classification', i=2;
+      while(cases.some(c=>c.name===name)) name='classification-'+i++;
+      cases.push({name,task:'classification',config});
+      el('benchmark-cases').value=JSON.stringify(cases,null,2); clearBenchmark();
+      message('Classification case added. Run benchmarks when ready.');
+    }catch(error){message(error.message);}
+  });
+  for(const name of ['benchmark-cases','benchmark-options']){
+    el(name).addEventListener('input',clearBenchmark);
+  }
+  el('benchmark-run').addEventListener('click',()=>void execute(async current=>{
+    clearBenchmark();
+    const source=sha(), cases=el('benchmark-cases').value, options=el('benchmark-options').value;
+    const data=await post('benchmark',{corpus_sha256:source,cases:JSON.parse(cases),options:JSON.parse(options)});
+    if(!current() || source!==corpusSha() || cases!==el('benchmark-cases').value ||
+       options!==el('benchmark-options').value) return;
+    benchmark=data; el('benchmark-download').disabled=false;
+    el('benchmark-output').textContent=JSON.stringify({results:data.results.map(r=>({
+      name:r.name,status:r.status,summary:r.summary,error:r.error,speedup_vs_first:r.speedup_vs_first})),
+      scope:data.scope},null,2);
+    message('Local benchmark complete.');
+  }));
+  el('benchmark-download').addEventListener('click',()=>{if(benchmark) download(benchmark,'nlp-resource-benchmark.json');});
   reset(); return {reset};
 }

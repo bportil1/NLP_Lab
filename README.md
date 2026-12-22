@@ -2291,3 +2291,33 @@ parameter combination is required. ML_Lab internal CV remains ungrouped and
 uses full fold-training vectors. Outer evaluation does not certify the
 internal CV scores. The Experiments panel supports audits, proposals, guarded
 runs and fold reports with local JSON downloads.
+
+### NLP-09K — Computational performance and resource benchmarking
+
+```python
+from nlp_lab.benchmarks import BenchmarkOptions, run_benchmarks
+
+# Call from a guarded Python entry point when using multiprocessing.
+if __name__ == "__main__":
+    report = run_benchmarks(corpus, [
+        {"name": "count", "task": "count", "config": {}},
+        {"name": "tfidf", "task": "tfidf", "config": {}},
+    ], BenchmarkOptions(warmups=1, repetitions=3, timeout_seconds=120))
+```
+
+Supported tasks are normalize, tokenize, count, tfidf and classification.
+Classification accepts a text-only single-label Modeling configuration with
+`n_jobs=1`. Each case runs in a fresh spawned process. Warmups and repetitions
+share that process. The timeout covers startup and the entire case.
+Numerical thread limits require local threadpoolctl for classification.
+
+Reports include wall and process CPU time, source-record throughput, output
+hash stability and process peak RSS where available. RSS is a lifetime
+high-water mark including imports and warmups. Optional Python allocation
+tracing adds overhead and excludes native allocations. Speedup is reported
+only for cases sharing the first case's task. Workload differences still
+affect comparability.
+
+The Experiments panel runs benchmarks explicitly and downloads JSON locally.
+GPU telemetry and hardware discovery are disabled. No model or dependency
+downloads are performed.

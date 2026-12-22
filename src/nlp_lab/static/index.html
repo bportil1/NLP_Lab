@@ -252,6 +252,19 @@
         <button id="experiment-split-download" type="button" disabled>Download audit</button>
         <button id="experiment-guarded-download" type="button" disabled>Download guarded run</button>
         <pre id="experiment-split-output"></pre>
+        <h4>Local performance benchmarks</h4>
+        <p>Runs selected CPU workloads in isolated processes. Classification uses its own explicit Modeling configuration. No GPU probing is performed.</p>
+        <label for="experiment-benchmark-cases">Benchmark cases as JSON</label>
+        <textarea id="experiment-benchmark-cases" rows="5" spellcheck="false">[
+  {"name":"normalize","task":"normalize","config":{"case":"casefold","strip_edges":true}},
+  {"name":"tfidf","task":"tfidf","config":{}}
+]</textarea>
+        <button id="experiment-benchmark-add-classification" type="button">Add current Modeling classification</button>
+        <label for="experiment-benchmark-options">Execution controls as JSON</label>
+        <textarea id="experiment-benchmark-options" rows="3" spellcheck="false">{"warmups":1,"repetitions":3,"timeout_seconds":120,"threads":1,"trace_python":false}</textarea>
+        <button id="experiment-benchmark-run" type="button">Run local benchmarks</button>
+        <button id="experiment-benchmark-download" type="button" disabled>Download benchmark report</button>
+        <pre id="experiment-benchmark-output"></pre>
         <p id="experiment-message" role="status" aria-live="polite"></p>
         <pre id="experiment-output"></pre>
       </section>

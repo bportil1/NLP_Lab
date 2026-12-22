@@ -686,3 +686,11 @@
 - Added explicit outer-fold evaluation with fold-local text vectorizers and a fixed parameter combination.
 - Added local Experiments controls and JSON exports.
 - Version 0.0.91. Next NLP-09K computational performance and resource benchmarking.
+
+## NLP-09K — Computational performance and resource benchmarking
+
+- Added isolated local benchmarks for normalization, tokenization, count, TF-IDF and text classification.
+- Added warmups, repetitions, case timeouts, optional numerical thread limits and Python allocation tracing.
+- Added wall/CPU timing, throughput, process peak memory and output stability reports.
+- Added Experiments controls and JSON downloads. GPU probing remains disabled.
+- Version 0.0.92. Next NLP-09L experiment comparison, persistence and reproducible exports.

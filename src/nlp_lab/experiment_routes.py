@@ -1,12 +1,13 @@
 """Loopback experiment planning and replay routes."""
 from .contracts import ContractError
+from .benchmarks import parse_benchmark_options, run_benchmarks
 from .experiments import prepare_experiment, validate_experiment, run_experiment
 from .comparative_experiments import run_comparative_experiment
 from .method_comparison import prepare_llm_request, compare_methods
 from .split_audit import (audit_splits, parse_split_policy, propose_grouped_splits, run_guarded_modeling, run_audited_folds)
 
 ROUTES = frozenset(('/api/experiments/prepare', '/api/experiments/validate', '/api/experiments/run', '/api/experiments/compare', '/api/experiments/llm-request', '/api/experiments/compare-methods', '/api/experiments/audit-split',
-                    '/api/experiments/propose-split', '/api/experiments/run-guarded', '/api/experiments/run-folds'))
+                    '/api/experiments/propose-split', '/api/experiments/run-guarded', '/api/experiments/run-folds', '/api/experiments/benchmark'))
 
 
 def handle_experiment(server, path, data):
@@ -15,7 +16,9 @@ def handle_experiment(server, path, data):
     if view is None or not isinstance(data, dict) or data.get('corpus_sha256') != view.corpus.corpus_sha256:
         raise ContractError('Corpus missing or revision changed')
     corpus = view.corpus
-    if path == '/api/experiments/audit-split' and set(data) == {
+    if path == '/api/experiments/benchmark' and set(data) == {'corpus_sha256', 'cases', 'options'}:
+        result = run_benchmarks(corpus, data['cases'], parse_benchmark_options(data['options']))
+    elif path == '/api/experiments/audit-split' and set(data) == {
             'corpus_sha256', 'splits', 'policy', 'groups', 'timestamps'}:
         result = audit_splits(corpus, data['splits'], parse_split_policy(data['policy']),
                               groups=data['groups'], timestamps=data['timestamps'])
