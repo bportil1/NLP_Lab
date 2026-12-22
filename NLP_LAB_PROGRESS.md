@@ -459,3 +459,10 @@
 - Added ranked statistical topic vocabulary and source-aligned lexical frequency reports for embedding clusters.
 - Embedding reports retain document frequency, token counts and noise flags. Vocabulary inspection uses the fitted count model.
 - Version 0.0.63. Next NLP-06H frequent action combinations and co-occurrence analysis.
+
+## NLP-06H — Frequent action combinations
+
+- Added unordered action itemsets, per-procedure support, pair confidence and lift.
+- Repeated actions count once per procedure. Observed empty procedures contribute to the denominator.
+- Unknown rows are excluded; partial rows require explicit inclusion. Results retain source IDs and validate against the action matrix.
+- Version 0.0.64. Next NLP-06I frequent sequential pattern discovery.

@@ -1659,3 +1659,22 @@ embedding_terms = inspect_embedding_vocabulary(
 Statistical weights come from the fitted topic model. Embedding cluster terms
 are ranked by observed count, with document frequencies reported separately.
 These terms support human interpretation; no topic names are inferred.
+
+
+### NLP-06H — Action co-occurrence
+
+```python
+from nlp_lab.action_matrix import build_action_matrix
+from nlp_lab.action_cooccurrence import CooccurrenceOptions, analyze_action_combinations
+
+matrix = build_action_matrix(corpus, procedural)
+report = analyze_action_combinations(
+    corpus, procedural, matrix, options=CooccurrenceOptions(max_size=2, min_count=2)
+)
+```
+
+Support uses eligible procedures, including observed empty ones. Pair confidence
+is the fraction of procedures containing the antecedent that also contain the
+consequent. Lift compares joint support to independent support. These are
+unordered annotation associations. Larger itemsets can be expensive; choose
+`max_size` deliberately. Pass the original matrix configuration when nondefault.
