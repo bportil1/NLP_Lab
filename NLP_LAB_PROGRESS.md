@@ -722,3 +722,13 @@
 - Configuration controls navigation only. It grants no provider permissions and opens no data.
 - Host-side Computation Lab wiring remains unverified. Version 0.0.96.
 - Next NLP-11D — Bidirectional ML_Lab artifact interoperability.
+
+## NLP-11D — Bidirectional ML_Lab artifact interoperability
+
+- Added typed Shared matrix exports from native or matrix-bound NLP corpora, with optional numeric features.
+- Preserved record identity, input states, feature lineage and source checksums. Original text is opt-in.
+- Added local bundle persistence, source replay validation and optional real ML_Lab decoder verification.
+- Added source-bound ML prediction import for supported classification and clustering results and workbench wrappers.
+- Added Modeling controls for explicit matrix download and prediction import.
+- ML_Lab project registration remains a separate owner operation. Raw unbound ML outputs are rejected.
+- Version 0.0.97. Next NLP-11E — Shared project, dataset and scientific context integration.

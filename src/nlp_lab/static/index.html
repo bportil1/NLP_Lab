@@ -282,6 +282,13 @@
       </section>
       <section id="modeling-tools" hidden aria-labelledby="modeling-title">
         <h3 id="modeling-title">Classification and predictive modeling</h3>
+        <h4>ML_Lab exchange</h4>
+        <p>Export the current corpus as a typed local matrix or import a source-bound modeling result.</p>
+        <label><input id="model-exchange-text" type="checkbox"> Include original text in export</label>
+        <button id="model-exchange-export" type="button">Download matrix exchange</button>
+        <input id="model-exchange-file" type="file" accept=".json,application/json">
+        <button id="model-exchange-import" type="button">Validate and download predictions</button>
+        <p id="model-exchange-status" role="status"></p>
         <p>Load records, assign train/test splits and class labels, then edit the configuration.
           Regression and combined predictors require an opened ML_Lab transfer.</p>
         <button id="model-load" type="button">Load current corpus</button>

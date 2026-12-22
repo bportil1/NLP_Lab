@@ -20,6 +20,7 @@ export function mountModelingWorkbench({byId, request, corpusSha}) {
   function config(){return JSON.parse(el('config').value);}
   function reset(){
     ++generation; busy=false; page=null; bundle=null;
+    el('exchange-text').checked=false; el('exchange-file').value=''; el('exchange-status').textContent='';
     el('config').value=JSON.stringify(template(),null,2);
     el('records').replaceChildren(); el('result').textContent='';
     el('export').disabled=true; el('run').disabled=false;
@@ -106,5 +107,35 @@ export function mountModelingWorkbench({byId, request, corpusSha}) {
     const link=document.createElement('a'); link.href=url; link.download='nlp-modeling-result.json';
     link.click(); URL.revokeObjectURL(url);
   });
+  function downloadExchange(value, name) {
+    const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+    const link=document.createElement('a'); link.href=url; link.download=name;
+    link.click(); URL.revokeObjectURL(url);
+  }
+  const exchangeStatus=el('exchange-status');
+  for (const action of ['export','import']) {
+    el('exchange-'+action).addEventListener('click',()=>void execute(async current=>{
+      const sha=corpusSha();
+      if (!sha) throw new Error('Open a corpus first.');
+      exchangeStatus.textContent='Validating local exchange…';
+      try {
+        let data;
+        if(action==='export') {
+          data=await post('ml-exchange',{corpus_sha256:sha,include_text:el('exchange-text').checked});
+        } else {
+          const file=el('exchange-file').files[0];
+          if(!file) throw new Error('Select a source-bound JSON result.');
+          const result=JSON.parse(await file.text());
+          data=await post('import-ml-result',{corpus_sha256:sha,result});
+        }
+        if(!current() || sha!==corpusSha()) return;
+        downloadExchange(data,action==='export'?'nlp-ml-exchange.json':'nlp-imported-predictions.json');
+        exchangeStatus.textContent='Local export prepared. No dataset was registered.';
+      } catch(error) {
+        exchangeStatus.textContent=error.message;
+        throw error;
+      }
+    }));
+  }
   reset(); return {reset, getConfig:config};
 }

@@ -2383,3 +2383,22 @@ Workbench visibility affects navigation. Scientific APIs and permission policy
 remain independent. No data is opened and no analysis is launched by configuration.
 The host must explicitly pass the composition to each module; hosted acceptance
 has not yet been verified.
+
+### NLP-11D — ML_Lab artifact exchange
+
+In Modeling, download a typed matrix exchange for the active corpus. Original
+text is included only when explicitly selected. Import a source-bound NLP/ML
+classification or clustering result to download validated predictions.
+
+The `nlp_lab.ml_exchange` API additionally accepts a source-bound numerical
+representation and optional feature labels. `build_ml_exchange` produces a
+portable bundle; `write_ml_exchange` writes a new local file, and
+`read_ml_exchange` can replay against the original corpus and representation.
+`verify_ml_decoder` optionally checks the actual local ML_Lab decoder.
+
+The bundle contains the Shared matrix payload and its NLP lineage.
+`import_ml_result` accepts supported source-bound NLP/ML result projections,
+including workbench wrappers. It preserves missing predictions as absent rows.
+Unbound external models and arbitrary raw ML result tables are unsupported.
+Checksums establish consistency. No dataset is registered or activated in
+ML_Lab by these operations. Existing owner publication remains explicit.
