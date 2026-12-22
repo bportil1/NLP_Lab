@@ -1797,3 +1797,20 @@ Use `mode="multi"` for multiple labels and optional parent IDs for hierarchy.
 Parents are descriptive and are not automatically assigned. A null decision
 label set means unresolved; omitted decisions are unreviewed. An empty tuple
 is a reviewed empty multilabel target. Training splits remain explicit.
+
+
+### NLP-05B — Supervised ML_Lab interoperability
+
+```python
+from nlp_lab.ml_supervised import SupervisedOptions, run_ml_supervised
+
+options = SupervisedOptions("ridge", train_ids=tuple(train_record_ids),
+                            test_ids=tuple(test_record_ids), max_dense_cells=1_000_000)
+result = run_ml_supervised(corpus, vectors, annotations, spec, decisions,
+                           options, parameter_grid={"alpha": [1.0]})
+```
+
+Supply disjoint source IDs and a locally installed ML_Lab. This bridge
+supports single-label targets. Fit vocabulary and other learned transformations
+on training data only before transforming held-out records. The bridge checks
+source alignment and split overlap; it cannot certify upstream leakage absence.

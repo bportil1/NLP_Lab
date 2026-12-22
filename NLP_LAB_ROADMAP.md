@@ -126,7 +126,7 @@ Primary current-research milestone.
 ## Phase 8 — Supervised modeling
 
 - [x] **NLP-05A** — Source-bound classification targets and annotation decisions
-- [ ] **NLP-05B** — ML_Lab supervised-learning interoperability
+- [x] **NLP-05B** — Local ML_Lab single-label classification bridge
 - [ ] **NLP-05C** — Conventional text classification
 - [ ] **NLP-05D** — Multiclass, multilabel and hierarchical classification
 - [ ] **NLP-05E** — Sentiment and contextual classification

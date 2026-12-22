@@ -516,3 +516,11 @@
 - Explicit reviewer decisions retain source IDs, text hashes, notes and unresolved/unreviewed states.
 - Annotation artifacts are checksum-pinned and validated against source decisions. No implicit parent labels or training splits are generated.
 - Version 0.0.71. Next NLP-05B ML_Lab supervised-learning interoperability.
+
+## NLP-05B — ML_Lab supervised-learning interoperability
+
+- Added explicit train/test record selection and single-label ML_Lab classification search.
+- Validates annotation revisions, feature identities, disjoint splits and caller-selected dense budgets.
+- Local owner search performs cross-validation on training data and reports held-out metrics.
+- Multilabel targets remain available for annotation; this owner bridge currently supports single-label classification.
+- Version 0.0.72. Next NLP-05C conventional text classification.
