@@ -2513,3 +2513,10 @@ The native Python APIs need no optional scientific packages for the checked
 operations. The standalone/hosted UI still requires compatible local
 PAH_Shared assets. ML_Lab transfer requires its explicitly installed owner.
 Use `python -m nlp_lab --check` to inspect UI readiness separately.
+
+### NLP-11J — Procedural acceptance
+
+Run `python -m nlp_lab.procedural_acceptance` for a JSON report and exit status.
+The synthetic fixture exercises irregular clauses, source-bound review,
+feature projections and evaluation against explicitly declared spans.
+It does not establish accuracy on your own data or certify the hosted UI.

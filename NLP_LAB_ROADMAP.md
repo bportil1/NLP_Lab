@@ -176,7 +176,7 @@ Primary current-research milestone.
 - [x] **NLP-11G** — Independent instances and workspace isolation (per-server scopes and request validation; hosted acceptance pending)
 - [x] **NLP-11H** — Revision-bound ordered chunk processing and resumable cursors (streaming ingestion and parallel execution remain open)
 - [x] **NLP-11I** — Isolated native offline smoke checks and optional dependency guards (representative paths only)
-- [ ] **NLP-11J** — Complete end-to-end procedural analysis acceptance
+- [x] **NLP-11J** — Synthetic native end-to-end procedural acceptance (hosted and real-data validation pending)
 - [ ] **NLP-11K** — Root-level README, USER_MANUAL and INSTALL documentation
 - [ ] **NLP-11L** — Release readiness and final regression validation
 

@@ -781,3 +781,13 @@
 - Checked corpus creation, tokenization, local embeddings, chunk processing and manifest discovery without Shared, ML_Lab or scientific packages.
 - The diagnostic does not install packages or change the host process. Python audit hooks are not an OS sandbox and do not certify every workflow or third-party provider.
 - Version 0.0.102. Next NLP-11J — Complete end-to-end procedural analysis acceptance.
+
+## NLP-11J — End-to-end procedural acceptance
+
+- Added a repeatable synthetic native acceptance runner covering ingestion, corpus export, irregular clause extraction, source spans, review replay, linked tables, feature missingness and reference evaluation.
+- Reference clauses are explicitly declared in the fixture. The evaluation excludes missing records and includes ambiguous candidate records. The fixture supplies no precedence relations.
+- Added CLI execution via `python -m nlp_lab.procedural_acceptance` with a checksummed JSON report and failure exit status.
+- Optional local Shared transfer is covered by an integrated regression test. No owner publication occurs.
+- Synthetic acceptance does not establish real-data accuracy, full UI acceptance or hosted installation readiness.
+- Integrated nonbrowser regression: 632 tests run, 2 skipped; two browser tests excluded due to unavailable Chromium.
+- Version 0.0.103. Next NLP-11K — Root-level README, USER_MANUAL and INSTALL documentation.
