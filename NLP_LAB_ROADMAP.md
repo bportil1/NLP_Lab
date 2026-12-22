@@ -130,7 +130,7 @@ Primary current-research milestone.
 - [x] **NLP-05C** — Training-only count and TF-IDF text classification
 - [x] **NLP-05D** — Multiclass, multilabel and hierarchical classification
 - [x] **NLP-05E** — Sentiment and contextual classification
-- [ ] **NLP-05F** — Action and procedure classification
+- [x] **NLP-05F** — Action and procedure classification
 - [ ] **NLP-05G** — Combined textual and non-textual predictor matrices
 - [ ] **NLP-05H** — Relationships between extracted actions, procedures and associated dataset variables
 - [ ] **NLP-05I** — Outcome and duration modeling using combined features

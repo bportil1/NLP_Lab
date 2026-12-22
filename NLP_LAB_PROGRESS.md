@@ -547,3 +547,11 @@
 - Context cues retain their labels. Ties, insufficient evidence and missing text remain unclassified.
 - Rule scores are uncalibrated. Validation checks the corpus and rule revision by recomputation.
 - Version 0.0.75. Next NLP-05F action and procedure classification.
+
+## NLP-05F — Action and procedure classification
+
+- Added source-linked projections for action occurrences and whole procedure text.
+- Added explicit unit annotations and train/test splits with ML_Lab classification.
+- Count and TF-IDF models fit training units only. Units from the same source record cannot cross the split.
+- Accepted actions are the default. Candidate and ambiguous inclusion require explicit settings.
+- Version 0.0.76. Next NLP-05G combined textual and non-textual predictor matrices.

@@ -1867,3 +1867,27 @@ Inspect each row's state, scores and source offsets. The longest matching cue
 wins at each token. Sentiment negation and modifiers use a preceding-token
 window bounded by punctuation. The rule scores are uncalibrated and language
 dependent. Ties and missing evidence produce no label.
+
+### NLP-05F — Action and procedure classification
+
+```python
+from nlp_lab.procedural_classification import project_classification_units, classify_procedural
+
+projected, links, excluded = project_classification_units(
+    corpus, procedural, unit="action", review_statuses=("accepted",)
+)
+result = classify_procedural(
+    corpus, procedural, spec, decisions, options,
+    unit="action", parameter_grid={"alpha": [1.0]},
+    review_statuses=("accepted",)
+)
+```
+
+Use action IDs for target decisions and split IDs with `unit="action"`.
+Use original source record IDs with `unit="procedure"`. Select
+`review_statuses=("candidate",)` explicitly to include extracted candidates.
+Ambiguous source analyses are excluded unless `include_ambiguous=True`.
+Training and test units must come from distinct source records. Vocabulary
+and IDF are fitted on training units. The result links predictions back to
+original text spans. Multilabel targets and optional ancestor expansion use
+the structured classification interface.
