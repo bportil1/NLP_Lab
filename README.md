@@ -1589,3 +1589,21 @@ Use `unit="action"` to cluster individual candidate text spans with count vector
 Procedure clustering uses canonical action frequencies from observed rows.
 Assignments link to the original source record and, for actions, source spans.
 Review the retained links and ML_Lab exclusion list before interpreting clusters.
+
+
+### NLP-06D — Hierarchical clustering
+
+```python
+from nlp_lab.hierarchical_clustering import build_cluster_tree, cut_cluster_tree
+from nlp_lab.ml_clustering import ClusteringOptions
+
+options = ClusteringOptions("agglomerative", max_dense_cells=1_000_000,
+                            missing="drop", zero="drop")
+tree = build_cluster_tree(corpus, vectors, options, linkage="ward")
+cut = cut_cluster_tree(tree, clusters=2)
+```
+
+Use `build_procedure_cluster_tree(corpus, procedural, options)` for canonical
+action-frequency trees. Its links identify retained original records.
+Tree cuts reuse the fitted merges. Scaling must be set to none. Dense memory
+budgets exclude estimator working memory.

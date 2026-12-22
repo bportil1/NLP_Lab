@@ -432,3 +432,10 @@
 - Added action-occurrence text clustering and per-procedure canonical action frequency clustering through the ML_Lab bridge.
 - Assignments retain original record IDs and action spans. Procedure vectors omit unknown or ambiguous rows.
 - Version 0.0.59. Next NLP-06D hierarchical text and procedure clustering.
+
+## NLP-06D — Hierarchical text and procedure clustering
+
+- Added full agglomerative merge trees using the local ML_Lab estimator registry.
+- Supports ward, complete, average and single linkage with explicit dense budgets.
+- Tree cuts retain source record IDs; procedure trees retain action-feature provenance and source links.
+- Version 0.0.60. Next NLP-06E conventional statistical topic modeling.
