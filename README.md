@@ -1814,3 +1814,20 @@ Supply disjoint source IDs and a locally installed ML_Lab. This bridge
 supports single-label targets. Fit vocabulary and other learned transformations
 on training data only before transforming held-out records. The bridge checks
 source alignment and split overlap; it cannot certify upstream leakage absence.
+
+
+### NLP-05C — Conventional text classification
+
+```python
+from nlp_lab.text_classification import TextClassificationConfig, classify_text
+
+result = classify_text(
+    corpus, annotations, spec, decisions, options,
+    parameter_grid={"alpha": [1.0]},
+    text_config=TextClassificationConfig("tfidf")
+)
+```
+
+Use the explicit split in `SupervisedOptions`. Count or TF-IDF fitting uses
+training records only. Inner cross-validation shares this training vocabulary;
+strict fold-specific preprocessing requires a separate pipeline per fold.

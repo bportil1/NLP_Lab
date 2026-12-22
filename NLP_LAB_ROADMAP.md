@@ -127,7 +127,7 @@ Primary current-research milestone.
 
 - [x] **NLP-05A** — Source-bound classification targets and annotation decisions
 - [x] **NLP-05B** — Local ML_Lab single-label classification bridge
-- [ ] **NLP-05C** — Conventional text classification
+- [x] **NLP-05C** — Training-only count and TF-IDF text classification
 - [ ] **NLP-05D** — Multiclass, multilabel and hierarchical classification
 - [ ] **NLP-05E** — Sentiment and contextual classification
 - [ ] **NLP-05F** — Action and procedure classification

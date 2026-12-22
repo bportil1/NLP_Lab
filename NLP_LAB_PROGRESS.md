@@ -524,3 +524,10 @@
 - Local owner search performs cross-validation on training data and reports held-out metrics.
 - Multilabel targets remain available for annotation; this owner bridge currently supports single-label classification.
 - Version 0.0.72. Next NLP-05C conventional text classification.
+
+## NLP-05C — Conventional text classification
+
+- Added count and TF-IDF classification using the local ML_Lab supervised bridge.
+- Vocabulary and IDF fit only on explicitly selected training records. Held-out text is transformed with the fitted vocabulary.
+- Retains fitted text model, source revisions and classification metrics. Inner cross-validation shares the training vocabulary.
+- Version 0.0.73. Next NLP-05D multiclass, multilabel and hierarchical classification.
