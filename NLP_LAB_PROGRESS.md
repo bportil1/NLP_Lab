@@ -509,3 +509,10 @@
 - Added JSON and CSV exports for transition views and tabular projections for combinations, sequences, variants, unusual records and statistical topic weights.
 - Exports return local text without writing files. Graph source mappings preserve action and relation evidence.
 - Version 0.0.70. This concludes the NLP-06 patch series. Next NLP-05A annotation and classification-target management.
+
+## NLP-05A — Annotation and classification-target management
+
+- Added single-label and multilabel target specifications with validated parent hierarchies.
+- Explicit reviewer decisions retain source IDs, text hashes, notes and unresolved/unreviewed states.
+- Annotation artifacts are checksum-pinned and validated against source decisions. No implicit parent labels or training splits are generated.
+- Version 0.0.71. Next NLP-05B ML_Lab supervised-learning interoperability.

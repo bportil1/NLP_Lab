@@ -1778,3 +1778,22 @@ nondefault. The graph projection retains source mappings. CSV exports are
 sparse tables; JSON retains structured values and provenance. Writing files
 remains an explicit caller operation. The graph projection is available to
 the Shared viewer through the Python API.
+
+
+### NLP-05A — Classification targets
+
+```python
+from nlp_lab.classification_targets import (
+    TargetLabel, TargetSpec, TargetDecision, build_target_annotations,
+)
+
+spec = TargetSpec("category", (TargetLabel("check", "Check"),
+                              TargetLabel("repair", "Repair")))
+decisions = (TargetDecision(corpus.records[0].record_id, ("check",), "reviewer"),)
+annotations = build_target_annotations(corpus, spec, decisions)
+```
+
+Use `mode="multi"` for multiple labels and optional parent IDs for hierarchy.
+Parents are descriptive and are not automatically assigned. A null decision
+label set means unresolved; omitted decisions are unreviewed. An empty tuple
+is a reviewed empty multilabel target. Training splits remain explicit.

@@ -125,7 +125,7 @@ Primary current-research milestone.
 
 ## Phase 8 — Supervised modeling
 
-- [ ] **NLP-05A** — Annotation and classification-target management
+- [x] **NLP-05A** — Source-bound classification targets and annotation decisions
 - [ ] **NLP-05B** — ML_Lab supervised-learning interoperability
 - [ ] **NLP-05C** — Conventional text classification
 - [ ] **NLP-05D** — Multiclass, multilabel and hierarchical classification
